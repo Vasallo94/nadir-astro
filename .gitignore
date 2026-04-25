@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+pytest-cache-files-*/
+
+# Editor / agent local state
+.claude/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# uv / venv
+.venv/
+uv.lock.local
+
+# env
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data / artifacts
+*.fits
+*.ser
+*.avi
+*.tiff
+data/raw/
+data/tmp/

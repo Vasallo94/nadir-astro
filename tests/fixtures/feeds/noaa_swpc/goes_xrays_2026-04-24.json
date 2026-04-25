@@ -1,0 +1,6446 @@
+[
+  {
+    "time_tag": "2026-04-24T14:46:00Z",
+    "satellite": 18,
+    "flux": 7.512056754421792e-08,
+    "observed_flux": 1.2153890338595374e-07,
+    "electron_correction": 4.6418332289022146e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:46:00Z",
+    "satellite": 18,
+    "flux": 2.508679699531058e-06,
+    "observed_flux": 2.5360070594615536e-06,
+    "electron_correction": 2.7327438090196665e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:47:00Z",
+    "satellite": 18,
+    "flux": 6.927131579459456e-08,
+    "observed_flux": 1.1624084805816892e-07,
+    "electron_correction": 4.6969528710860686e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:47:00Z",
+    "satellite": 18,
+    "flux": 2.442767254251521e-06,
+    "observed_flux": 2.469818127792678e-06,
+    "electron_correction": 2.705087354115676e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:48:00Z",
+    "satellite": 18,
+    "flux": 6.976794253432672e-08,
+    "observed_flux": 1.1617866846336256e-07,
+    "electron_correction": 4.6410725929035834e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:48:00Z",
+    "satellite": 18,
+    "flux": 2.4039591153268702e-06,
+    "observed_flux": 2.4307687453983817e-06,
+    "electron_correction": 2.680981836533647e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:49:00Z",
+    "satellite": 18,
+    "flux": 8.562347630913791e-08,
+    "observed_flux": 1.3197944781495607e-07,
+    "electron_correction": 4.635597505853184e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:49:00Z",
+    "satellite": 18,
+    "flux": 2.4691828457434895e-06,
+    "observed_flux": 2.4956125344033353e-06,
+    "electron_correction": 2.642975438504891e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:50:00Z",
+    "satellite": 18,
+    "flux": 9.376368126368106e-08,
+    "observed_flux": 1.4024244876509329e-07,
+    "electron_correction": 4.647876750141222e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:50:00Z",
+    "satellite": 18,
+    "flux": 2.5279243800468976e-06,
+    "observed_flux": 2.5546664801368024e-06,
+    "electron_correction": 2.6742100089904852e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:51:00Z",
+    "satellite": 18,
+    "flux": 9.691976998738028e-08,
+    "observed_flux": 1.4360547595515527e-07,
+    "electron_correction": 4.668570596777499e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:51:00Z",
+    "satellite": 18,
+    "flux": 2.5824640488281148e-06,
+    "observed_flux": 2.6090453957294812e-06,
+    "electron_correction": 2.6581522760693588e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:52:00Z",
+    "satellite": 18,
+    "flux": 8.852396149450215e-08,
+    "observed_flux": 1.343167497225295e-07,
+    "electron_correction": 4.579279178074103e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:52:00Z",
+    "satellite": 18,
+    "flux": 2.5631097742007114e-06,
+    "observed_flux": 2.589802079455694e-06,
+    "electron_correction": 2.6692339005762733e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:53:00Z",
+    "satellite": 18,
+    "flux": 7.791390999045689e-08,
+    "observed_flux": 1.2406111693508137e-07,
+    "electron_correction": 4.6147210497338165e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:53:00Z",
+    "satellite": 18,
+    "flux": 2.4973028303065803e-06,
+    "observed_flux": 2.523739112803014e-06,
+    "electron_correction": 2.643627006193583e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:54:00Z",
+    "satellite": 18,
+    "flux": 6.880220126959102e-08,
+    "observed_flux": 1.1470984162542663e-07,
+    "electron_correction": 4.590764390854929e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:54:00Z",
+    "satellite": 18,
+    "flux": 2.4141857011272805e-06,
+    "observed_flux": 2.440945991111221e-06,
+    "electron_correction": 2.676029708936767e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:55:00Z",
+    "satellite": 18,
+    "flux": 6.175671529717874e-08,
+    "observed_flux": 1.076807549793557e-07,
+    "electron_correction": 4.5924039682176954e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:55:00Z",
+    "satellite": 18,
+    "flux": 2.3494144443247933e-06,
+    "observed_flux": 2.3757872895657783e-06,
+    "electron_correction": 2.6372800832064058e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:56:00Z",
+    "satellite": 18,
+    "flux": 5.968457372773628e-08,
+    "observed_flux": 1.0543780604166386e-07,
+    "electron_correction": 4.5753228761213904e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:56:00Z",
+    "satellite": 18,
+    "flux": 2.3011939447314944e-06,
+    "observed_flux": 2.3275504190678475e-06,
+    "electron_correction": 2.6356351767731212e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:57:00Z",
+    "satellite": 18,
+    "flux": 5.3382432696480464e-08,
+    "observed_flux": 1.0038608877493971e-07,
+    "electron_correction": 4.7003652525745565e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:57:00Z",
+    "satellite": 18,
+    "flux": 2.2400454326998442e-06,
+    "observed_flux": 2.2664087282464607e-06,
+    "electron_correction": 2.6363419891595186e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:58:00Z",
+    "satellite": 18,
+    "flux": 5.289194504598527e-08,
+    "observed_flux": 9.914225529428222e-08,
+    "electron_correction": 4.6250310248296955e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:58:00Z",
+    "satellite": 18,
+    "flux": 2.198832135036355e-06,
+    "observed_flux": 2.225395746791037e-06,
+    "electron_correction": 2.65635975438272e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:59:00Z",
+    "satellite": 18,
+    "flux": 5.28884704920074e-08,
+    "observed_flux": 9.9215291982091e-08,
+    "electron_correction": 4.6326817937369924e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T14:59:00Z",
+    "satellite": 18,
+    "flux": 2.167628053939552e-06,
+    "observed_flux": 2.193786485804594e-06,
+    "electron_correction": 2.6158376797980054e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:00:00Z",
+    "satellite": 18,
+    "flux": 4.9698442694534606e-08,
+    "observed_flux": 9.701723513444449e-08,
+    "electron_correction": 4.7318792439909885e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:00:00Z",
+    "satellite": 18,
+    "flux": 2.1422902136691846e-06,
+    "observed_flux": 2.168680794056854e-06,
+    "electron_correction": 2.6390525320607594e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:01:00Z",
+    "satellite": 18,
+    "flux": 5.048859463840927e-08,
+    "observed_flux": 9.698290170945256e-08,
+    "electron_correction": 4.6494307071043295e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:01:00Z",
+    "satellite": 18,
+    "flux": 2.1082819330331404e-06,
+    "observed_flux": 2.1345861114241416e-06,
+    "electron_correction": 2.6304190825499063e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:02:00Z",
+    "satellite": 18,
+    "flux": 4.6370146833396575e-08,
+    "observed_flux": 9.333447081871782e-08,
+    "electron_correction": 4.6964323985321244e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:02:00Z",
+    "satellite": 18,
+    "flux": 2.082638957290328e-06,
+    "observed_flux": 2.108779881382361e-06,
+    "electron_correction": 2.61410075808044e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:03:00Z",
+    "satellite": 18,
+    "flux": 4.485199411874419e-08,
+    "observed_flux": 9.218324237281195e-08,
+    "electron_correction": 4.733124825406776e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:03:00Z",
+    "satellite": 18,
+    "flux": 2.0550069166347384e-06,
+    "observed_flux": 2.081029606415541e-06,
+    "electron_correction": 2.602250326333433e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:04:00Z",
+    "satellite": 18,
+    "flux": 4.4327101988983486e-08,
+    "observed_flux": 9.166828363049717e-08,
+    "electron_correction": 4.7341181641513685e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:04:00Z",
+    "satellite": 18,
+    "flux": 2.0321620013419306e-06,
+    "observed_flux": 2.0585994207067415e-06,
+    "electron_correction": 2.643739449581517e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:05:00Z",
+    "satellite": 18,
+    "flux": 4.3423742823733846e-08,
+    "observed_flux": 9.111587218058048e-08,
+    "electron_correction": 4.7692129356846635e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:05:00Z",
+    "satellite": 18,
+    "flux": 2.017010046984069e-06,
+    "observed_flux": 2.0437339571799384e-06,
+    "electron_correction": 2.6723844470666336e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:06:00Z",
+    "satellite": 18,
+    "flux": 4.455290181226701e-08,
+    "observed_flux": 9.174726756100426e-08,
+    "electron_correction": 4.7194365748737255e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:06:00Z",
+    "satellite": 18,
+    "flux": 2.00203112399322e-06,
+    "observed_flux": 2.029143161053071e-06,
+    "electron_correction": 2.711203705985099e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:07:00Z",
+    "satellite": 18,
+    "flux": 4.5755445654549476e-08,
+    "observed_flux": 9.324388372533576e-08,
+    "electron_correction": 4.748843451807261e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:07:00Z",
+    "satellite": 18,
+    "flux": 2.0072418465133524e-06,
+    "observed_flux": 2.034704493780737e-06,
+    "electron_correction": 2.7462741414296943e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:08:00Z",
+    "satellite": 18,
+    "flux": 4.1249112570085344e-08,
+    "observed_flux": 8.991301569949428e-08,
+    "electron_correction": 4.866389957669526e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:08:00Z",
+    "satellite": 18,
+    "flux": 1.995607590288273e-06,
+    "observed_flux": 2.0232112092344323e-06,
+    "electron_correction": 2.7603608288018222e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:09:00Z",
+    "satellite": 18,
+    "flux": 4.623077387577723e-08,
+    "observed_flux": 9.408898904439411e-08,
+    "electron_correction": 4.78582116159032e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:09:00Z",
+    "satellite": 18,
+    "flux": 1.9866602087859064e-06,
+    "observed_flux": 2.014954361584387e-06,
+    "electron_correction": 2.8294305565168543e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:10:00Z",
+    "satellite": 18,
+    "flux": 4.4649087982406854e-08,
+    "observed_flux": 9.388723043457503e-08,
+    "electron_correction": 4.9238142452168177e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:10:00Z",
+    "satellite": 18,
+    "flux": 1.9975987015641294e-06,
+    "observed_flux": 2.0257948563084938e-06,
+    "electron_correction": 2.819613165172541e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:11:00Z",
+    "satellite": 18,
+    "flux": 4.6538886522284884e-08,
+    "observed_flux": 9.577587434250745e-08,
+    "electron_correction": 4.923698426750889e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:11:00Z",
+    "satellite": 18,
+    "flux": 2.0026111542392755e-06,
+    "observed_flux": 2.0315226265665842e-06,
+    "electron_correction": 2.8911475880022408e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:12:00Z",
+    "satellite": 18,
+    "flux": 4.6526388075562863e-08,
+    "observed_flux": 9.557916769153962e-08,
+    "electron_correction": 4.905277961597676e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:12:00Z",
+    "satellite": 18,
+    "flux": 1.9937872366426745e-06,
+    "observed_flux": 2.022757598751923e-06,
+    "electron_correction": 2.8970363885605366e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:13:00Z",
+    "satellite": 18,
+    "flux": 4.3746318567627895e-08,
+    "observed_flux": 9.31238872681206e-08,
+    "electron_correction": 4.93775687004927e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:13:00Z",
+    "satellite": 18,
+    "flux": 1.9766764580708696e-06,
+    "observed_flux": 2.005905344049097e-06,
+    "electron_correction": 2.9228846898377014e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:14:00Z",
+    "satellite": 18,
+    "flux": 4.404501297017305e-08,
+    "observed_flux": 9.35770856358431e-08,
+    "electron_correction": 4.953207266567006e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:14:00Z",
+    "satellite": 18,
+    "flux": 1.9731410247914027e-06,
+    "observed_flux": 2.002465635086992e-06,
+    "electron_correction": 2.9324713324285767e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:15:00Z",
+    "satellite": 18,
+    "flux": 4.665929154157311e-08,
+    "observed_flux": 9.556498525853385e-08,
+    "electron_correction": 4.890569016424706e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:15:00Z",
+    "satellite": 18,
+    "flux": 1.982687308554887e-06,
+    "observed_flux": 2.0124364255025284e-06,
+    "electron_correction": 2.9749081420504808e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:16:00Z",
+    "satellite": 18,
+    "flux": 4.863371216856649e-08,
+    "observed_flux": 9.847559567788267e-08,
+    "electron_correction": 4.9841883509316176e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:16:00Z",
+    "satellite": 18,
+    "flux": 1.9941253412980586e-06,
+    "observed_flux": 2.02402316062944e-06,
+    "electron_correction": 2.989794012364655e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:17:00Z",
+    "satellite": 18,
+    "flux": 6.162854049307498e-08,
+    "observed_flux": 1.1176680203561773e-07,
+    "electron_correction": 5.013826154254275e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:17:00Z",
+    "satellite": 18,
+    "flux": 2.095183617711882e-06,
+    "observed_flux": 2.125041646650061e-06,
+    "electron_correction": 2.9858000516469474e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:18:00Z",
+    "satellite": 18,
+    "flux": 8.89810891635534e-08,
+    "observed_flux": 1.393747766087472e-07,
+    "electron_correction": 5.0393680339766433e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:18:00Z",
+    "satellite": 18,
+    "flux": 2.2398382952815155e-06,
+    "observed_flux": 2.2701190118823433e-06,
+    "electron_correction": 3.028067041555005e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:19:00Z",
+    "satellite": 18,
+    "flux": 1.1006131472868219e-07,
+    "observed_flux": 1.6049328621647874e-07,
+    "electron_correction": 5.0431975040510224e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:19:00Z",
+    "satellite": 18,
+    "flux": 2.4160058273992036e-06,
+    "observed_flux": 2.446481175866211e-06,
+    "electron_correction": 3.047544083756293e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:20:00Z",
+    "satellite": 18,
+    "flux": 9.30550925204443e-08,
+    "observed_flux": 1.4342616339035885e-07,
+    "electron_correction": 5.037106376448719e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:20:00Z",
+    "satellite": 18,
+    "flux": 2.41264638134453e-06,
+    "observed_flux": 2.443272933305707e-06,
+    "electron_correction": 3.062645959062138e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:21:00Z",
+    "satellite": 18,
+    "flux": 7.219721709361693e-08,
+    "observed_flux": 1.2188340292595967e-07,
+    "electron_correction": 4.9686185832342744e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:21:00Z",
+    "satellite": 18,
+    "flux": 2.2819110654381802e-06,
+    "observed_flux": 2.3129462078941287e-06,
+    "electron_correction": 3.1035146008662196e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:22:00Z",
+    "satellite": 18,
+    "flux": 5.873283726032241e-08,
+    "observed_flux": 1.0934939354001472e-07,
+    "electron_correction": 5.0616552726978625e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:22:00Z",
+    "satellite": 18,
+    "flux": 2.178204795200145e-06,
+    "observed_flux": 2.2097110559116118e-06,
+    "electron_correction": 3.15061754463386e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:23:00Z",
+    "satellite": 18,
+    "flux": 5.454446139196989e-08,
+    "observed_flux": 1.0614754586413255e-07,
+    "electron_correction": 5.1603084472162664e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:23:00Z",
+    "satellite": 18,
+    "flux": 2.125347464243532e-06,
+    "observed_flux": 2.1566329451161437e-06,
+    "electron_correction": 3.128547376718416e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:24:00Z",
+    "satellite": 18,
+    "flux": 5.1059554806442975e-08,
+    "observed_flux": 1.0189736343590994e-07,
+    "electron_correction": 5.0837805076753284e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:24:00Z",
+    "satellite": 18,
+    "flux": 2.0590821350197075e-06,
+    "observed_flux": 2.0908244096062845e-06,
+    "electron_correction": 3.174227103386329e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:25:00Z",
+    "satellite": 18,
+    "flux": 5.00968937444668e-08,
+    "observed_flux": 1.014923682873814e-07,
+    "electron_correction": 5.139547099020092e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:25:00Z",
+    "satellite": 18,
+    "flux": 2.0154191133769928e-06,
+    "observed_flux": 2.047032239715918e-06,
+    "electron_correction": 3.1613090811788425e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:26:00Z",
+    "satellite": 18,
+    "flux": 4.839013456603425e-08,
+    "observed_flux": 9.947626011808097e-08,
+    "electron_correction": 5.1086121999333045e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:26:00Z",
+    "satellite": 18,
+    "flux": 1.977101874217624e-06,
+    "observed_flux": 2.0088275505258935e-06,
+    "electron_correction": 3.1725672755555934e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:27:00Z",
+    "satellite": 18,
+    "flux": 4.918748430782216e-08,
+    "observed_flux": 1.0006735351453244e-07,
+    "electron_correction": 5.087987275942396e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:27:00Z",
+    "satellite": 18,
+    "flux": 1.976927023861208e-06,
+    "observed_flux": 2.0087875327590154e-06,
+    "electron_correction": 3.186047337067066e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:28:00Z",
+    "satellite": 18,
+    "flux": 5.052493534662972e-08,
+    "observed_flux": 1.0179955722833256e-07,
+    "electron_correction": 5.127461832898916e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:28:00Z",
+    "satellite": 18,
+    "flux": 1.9854342099279165e-06,
+    "observed_flux": 2.0173201846773736e-06,
+    "electron_correction": 3.188585750990569e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:29:00Z",
+    "satellite": 18,
+    "flux": 5.0450452704353665e-08,
+    "observed_flux": 1.0181159382227634e-07,
+    "electron_correction": 5.136114467063635e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:29:00Z",
+    "satellite": 18,
+    "flux": 1.9661499663925497e-06,
+    "observed_flux": 1.9976839666924207e-06,
+    "electron_correction": 3.153390437660164e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:30:00Z",
+    "satellite": 18,
+    "flux": 5.1173792314784805e-08,
+    "observed_flux": 1.0288870555541507e-07,
+    "electron_correction": 5.171490968791659e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:30:00Z",
+    "satellite": 18,
+    "flux": 1.9574160887714243e-06,
+    "observed_flux": 1.9889000668626977e-06,
+    "electron_correction": 3.1484162832384754e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:31:00Z",
+    "satellite": 18,
+    "flux": 5.119554202792642e-08,
+    "observed_flux": 1.0252882276517994e-07,
+    "electron_correction": 5.133327718453984e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:31:00Z",
+    "satellite": 18,
+    "flux": 1.981467448786134e-06,
+    "observed_flux": 2.0131515157117974e-06,
+    "electron_correction": 3.1684084689231895e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:32:00Z",
+    "satellite": 18,
+    "flux": 5.4622486089783706e-08,
+    "observed_flux": 1.0575922004818494e-07,
+    "electron_correction": 5.113673395840124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:32:00Z",
+    "satellite": 18,
+    "flux": 1.9986473489552736e-06,
+    "observed_flux": 2.0302288703533122e-06,
+    "electron_correction": 3.1581539161607e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:33:00Z",
+    "satellite": 18,
+    "flux": 5.1176751725279246e-08,
+    "observed_flux": 1.0314175824532867e-07,
+    "electron_correction": 5.196500652004943e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:33:00Z",
+    "satellite": 18,
+    "flux": 1.9936364878958557e-06,
+    "observed_flux": 2.0250479337846627e-06,
+    "electron_correction": 3.1411449441520745e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:34:00Z",
+    "satellite": 18,
+    "flux": 5.11332878261328e-08,
+    "observed_flux": 1.0230156277657443e-07,
+    "electron_correction": 5.116827139772795e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:34:00Z",
+    "satellite": 18,
+    "flux": 1.976483190446743e-06,
+    "observed_flux": 2.0080715330550447e-06,
+    "electron_correction": 3.1588356819156616e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:35:00Z",
+    "satellite": 18,
+    "flux": 5.607905251281409e-08,
+    "observed_flux": 1.0742573408606404e-07,
+    "electron_correction": 5.134668512596363e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:35:00Z",
+    "satellite": 18,
+    "flux": 2.013675612033694e-06,
+    "observed_flux": 2.045313294729567e-06,
+    "electron_correction": 3.163762229974054e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:36:00Z",
+    "satellite": 18,
+    "flux": 5.611801867644317e-08,
+    "observed_flux": 1.0724605203904503e-07,
+    "electron_correction": 5.1128033362601855e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:36:00Z",
+    "satellite": 18,
+    "flux": 2.039250603047549e-06,
+    "observed_flux": 2.0708394004032016e-06,
+    "electron_correction": 3.1588761828516e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:37:00Z",
+    "satellite": 18,
+    "flux": 5.422149840228485e-08,
+    "observed_flux": 1.047866149406218e-07,
+    "electron_correction": 5.056511653833695e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:37:00Z",
+    "satellite": 18,
+    "flux": 2.0086465610802406e-06,
+    "observed_flux": 2.0405750547070056e-06,
+    "electron_correction": 3.192842967791876e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:38:00Z",
+    "satellite": 18,
+    "flux": 5.249677315077861e-08,
+    "observed_flux": 1.0370040826046534e-07,
+    "electron_correction": 5.120363866240041e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:38:00Z",
+    "satellite": 18,
+    "flux": 1.9647500266728457e-06,
+    "observed_flux": 1.996643732127268e-06,
+    "electron_correction": 3.18936486110033e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:39:00Z",
+    "satellite": 18,
+    "flux": 5.552237425376916e-08,
+    "observed_flux": 1.0726841992436675e-07,
+    "electron_correction": 5.1746045670597596e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:39:00Z",
+    "satellite": 18,
+    "flux": 1.952588718268089e-06,
+    "observed_flux": 1.984508571695187e-06,
+    "electron_correction": 3.19198250053887e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:40:00Z",
+    "satellite": 18,
+    "flux": 6.92056829620924e-08,
+    "observed_flux": 1.2021119744076714e-07,
+    "electron_correction": 5.100551092596106e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:40:00Z",
+    "satellite": 18,
+    "flux": 2.0357749690447235e-06,
+    "observed_flux": 2.0678255623352015e-06,
+    "electron_correction": 3.205067855560628e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:41:00Z",
+    "satellite": 18,
+    "flux": 5.540625735989124e-08,
+    "observed_flux": 1.0533761951592169e-07,
+    "electron_correction": 4.9931365708744124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:41:00Z",
+    "satellite": 18,
+    "flux": 1.974005044758087e-06,
+    "observed_flux": 2.006272097787587e-06,
+    "electron_correction": 3.2267060134927306e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:42:00Z",
+    "satellite": 18,
+    "flux": 5.0999908296489593e-08,
+    "observed_flux": 1.0124734473038188e-07,
+    "electron_correction": 5.024743998660597e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:42:00Z",
+    "satellite": 18,
+    "flux": 1.913677351694787e-06,
+    "observed_flux": 1.946170641531353e-06,
+    "electron_correction": 3.24932507567155e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:43:00Z",
+    "satellite": 18,
+    "flux": 5.498825217387093e-08,
+    "observed_flux": 1.0590397181431399e-07,
+    "electron_correction": 5.091571964044306e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:43:00Z",
+    "satellite": 18,
+    "flux": 1.9243882434238913e-06,
+    "observed_flux": 1.9578358205762925e-06,
+    "electron_correction": 3.3447676628384215e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:44:00Z",
+    "satellite": 18,
+    "flux": 5.3753044682025575e-08,
+    "observed_flux": 1.0513336690110009e-07,
+    "electron_correction": 5.1380322219074515e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:44:00Z",
+    "satellite": 18,
+    "flux": 1.923250238178298e-06,
+    "observed_flux": 1.957324684553896e-06,
+    "electron_correction": 3.407440729574773e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:45:00Z",
+    "satellite": 18,
+    "flux": 5.013622228489112e-08,
+    "observed_flux": 1.0203154232613088e-07,
+    "electron_correction": 5.1895320041239756e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:45:00Z",
+    "satellite": 18,
+    "flux": 1.8897974314313615e-06,
+    "observed_flux": 1.9247447653469862e-06,
+    "electron_correction": 3.494733391562477e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:46:00Z",
+    "satellite": 18,
+    "flux": 4.7919982648636505e-08,
+    "observed_flux": 1.002374432346187e-07,
+    "electron_correction": 5.231746058598219e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:46:00Z",
+    "satellite": 18,
+    "flux": 1.8635399783306639e-06,
+    "observed_flux": 1.8986604573001387e-06,
+    "electron_correction": 3.512051449661158e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:47:00Z",
+    "satellite": 18,
+    "flux": 4.199779723990105e-08,
+    "observed_flux": 9.451634497281702e-08,
+    "electron_correction": 5.2518547732915977e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:47:00Z",
+    "satellite": 18,
+    "flux": 1.7908861309479107e-06,
+    "observed_flux": 1.825967615332047e-06,
+    "electron_correction": 3.50814630678542e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:48:00Z",
+    "satellite": 18,
+    "flux": 4.0287044811293526e-08,
+    "observed_flux": 9.33689463522569e-08,
+    "electron_correction": 5.308190154096337e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:48:00Z",
+    "satellite": 18,
+    "flux": 1.727601215861796e-06,
+    "observed_flux": 1.7626127828407334e-06,
+    "electron_correction": 3.5011581189792196e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:49:00Z",
+    "satellite": 18,
+    "flux": 3.883851817931827e-08,
+    "observed_flux": 9.16728026822966e-08,
+    "electron_correction": 5.2834284502978335e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:49:00Z",
+    "satellite": 18,
+    "flux": 1.6837007024150807e-06,
+    "observed_flux": 1.7183911040774547e-06,
+    "electron_correction": 3.469041232051495e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:50:00Z",
+    "satellite": 18,
+    "flux": 3.6227977062708305e-08,
+    "observed_flux": 8.873366397210702e-08,
+    "electron_correction": 5.250568335668504e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:50:00Z",
+    "satellite": 18,
+    "flux": 1.6552050965401577e-06,
+    "observed_flux": 1.6899490447030985e-06,
+    "electron_correction": 3.474390197766297e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:51:00Z",
+    "satellite": 18,
+    "flux": 3.82777578522564e-08,
+    "observed_flux": 9.091502306546317e-08,
+    "electron_correction": 5.2637265213206774e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:51:00Z",
+    "satellite": 18,
+    "flux": 1.6731111145418254e-06,
+    "observed_flux": 1.70827001966245e-06,
+    "electron_correction": 3.5158844724492155e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:52:00Z",
+    "satellite": 18,
+    "flux": 3.830686878814049e-08,
+    "observed_flux": 9.16194622391231e-08,
+    "electron_correction": 5.331259700369628e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:52:00Z",
+    "satellite": 18,
+    "flux": 1.68035558090196e-06,
+    "observed_flux": 1.7158497485070257e-06,
+    "electron_correction": 3.549413207792895e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:53:00Z",
+    "satellite": 18,
+    "flux": 3.727382136275992e-08,
+    "observed_flux": 9.025509939419862e-08,
+    "electron_correction": 5.2981278031438706e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:53:00Z",
+    "satellite": 18,
+    "flux": 1.6498311197210569e-06,
+    "observed_flux": 1.6851815871632425e-06,
+    "electron_correction": 3.535043191504883e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:54:00Z",
+    "satellite": 18,
+    "flux": 3.48550059925401e-08,
+    "observed_flux": 8.720135014073094e-08,
+    "electron_correction": 5.234634414819084e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:54:00Z",
+    "satellite": 18,
+    "flux": 1.6045418078647344e-06,
+    "observed_flux": 1.640085088183696e-06,
+    "electron_correction": 3.554321637011526e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:55:00Z",
+    "satellite": 18,
+    "flux": 3.591614472497895e-08,
+    "observed_flux": 8.864690670407072e-08,
+    "electron_correction": 5.273076197909177e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:55:00Z",
+    "satellite": 18,
+    "flux": 1.5713721950305626e-06,
+    "observed_flux": 1.6077185591711896e-06,
+    "electron_correction": 3.6346335718917544e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:56:00Z",
+    "satellite": 18,
+    "flux": 4.023780064699167e-08,
+    "observed_flux": 9.226234709558412e-08,
+    "electron_correction": 5.2024546448592446e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:56:00Z",
+    "satellite": 18,
+    "flux": 1.57759211560915e-06,
+    "observed_flux": 1.6137336160682025e-06,
+    "electron_correction": 3.614157506603988e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:57:00Z",
+    "satellite": 18,
+    "flux": 4.4158401379945644e-08,
+    "observed_flux": 9.794179334221553e-08,
+    "electron_correction": 5.378339551498357e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:57:00Z",
+    "satellite": 18,
+    "flux": 1.624306378289475e-06,
+    "observed_flux": 1.661066448832571e-06,
+    "electron_correction": 3.676009541209169e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:58:00Z",
+    "satellite": 18,
+    "flux": 4.9145558733698635e-08,
+    "observed_flux": 1.015943595916724e-07,
+    "electron_correction": 5.2448800857973765e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:58:00Z",
+    "satellite": 18,
+    "flux": 1.661097485339269e-06,
+    "observed_flux": 1.6980279724521097e-06,
+    "electron_correction": 3.693039829499867e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:59:00Z",
+    "satellite": 18,
+    "flux": 7.34814733505118e-08,
+    "observed_flux": 1.2736326482354343e-07,
+    "electron_correction": 5.388178792031795e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T15:59:00Z",
+    "satellite": 18,
+    "flux": 1.7896718418342061e-06,
+    "observed_flux": 1.8270594637215254e-06,
+    "electron_correction": 3.738767162531076e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:00:00Z",
+    "satellite": 18,
+    "flux": 1.7341608327114955e-07,
+    "observed_flux": 2.2677271260818088e-07,
+    "electron_correction": 5.33566186788903e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:00:00Z",
+    "satellite": 18,
+    "flux": 2.25563826461439e-06,
+    "observed_flux": 2.293378884132835e-06,
+    "electron_correction": 3.774072254714156e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:01:00Z",
+    "satellite": 18,
+    "flux": 3.009742783888214e-07,
+    "observed_flux": 3.5463315839479037e-07,
+    "electron_correction": 5.365888000596897e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:01:00Z",
+    "satellite": 18,
+    "flux": 3.0218743631849065e-06,
+    "observed_flux": 3.0601536309404764e-06,
+    "electron_correction": 3.82794169695444e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:02:00Z",
+    "satellite": 18,
+    "flux": 2.762014617019304e-07,
+    "observed_flux": 3.299876141227287e-07,
+    "electron_correction": 5.378616663165303e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:02:00Z",
+    "satellite": 18,
+    "flux": 3.2649404602125287e-06,
+    "observed_flux": 3.3031287784979213e-06,
+    "electron_correction": 3.818827920554213e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:03:00Z",
+    "satellite": 18,
+    "flux": 2.7206093022869027e-07,
+    "observed_flux": 3.2585734288659296e-07,
+    "electron_correction": 5.379641621061637e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:03:00Z",
+    "satellite": 18,
+    "flux": 3.3977489692915697e-06,
+    "observed_flux": 3.4363199574727332e-06,
+    "electron_correction": 3.857092778503102e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:04:00Z",
+    "satellite": 18,
+    "flux": 2.3365953438769793e-07,
+    "observed_flux": 2.8753083824994974e-07,
+    "electron_correction": 5.387130030953813e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:04:00Z",
+    "satellite": 18,
+    "flux": 3.360360778970062e-06,
+    "observed_flux": 3.3988544601015747e-06,
+    "electron_correction": 3.849375573850011e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:05:00Z",
+    "satellite": 18,
+    "flux": 2.1674715355857188e-07,
+    "observed_flux": 2.705031079131004e-07,
+    "electron_correction": 5.37559401436738e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:05:00Z",
+    "satellite": 18,
+    "flux": 3.3079238619393436e-06,
+    "observed_flux": 3.3463088584539946e-06,
+    "electron_correction": 3.838480111539866e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:06:00Z",
+    "satellite": 18,
+    "flux": 3.040355522898608e-07,
+    "observed_flux": 3.582417207326216e-07,
+    "electron_correction": 5.420615423190611e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:06:00Z",
+    "satellite": 18,
+    "flux": 3.7191680348769296e-06,
+    "observed_flux": 3.7569932374026394e-06,
+    "electron_correction": 3.782530555440644e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:07:00Z",
+    "satellite": 18,
+    "flux": 2.764915336683771e-07,
+    "observed_flux": 3.2988810971801286e-07,
+    "electron_correction": 5.339656894420841e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:07:00Z",
+    "satellite": 18,
+    "flux": 3.7116669773240574e-06,
+    "observed_flux": 3.7496415643545333e-06,
+    "electron_correction": 3.7974476896351916e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:08:00Z",
+    "satellite": 18,
+    "flux": 2.2120535447811562e-07,
+    "observed_flux": 2.755293451173202e-07,
+    "electron_correction": 5.432397287563617e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:08:00Z",
+    "satellite": 18,
+    "flux": 3.4584165859996574e-06,
+    "observed_flux": 3.495995542834862e-06,
+    "electron_correction": 3.757888578093116e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:09:00Z",
+    "satellite": 18,
+    "flux": 1.9523560013112728e-07,
+    "observed_flux": 2.496934996543132e-07,
+    "electron_correction": 5.445791373404063e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:09:00Z",
+    "satellite": 18,
+    "flux": 3.246579581173137e-06,
+    "observed_flux": 3.283562136857654e-06,
+    "electron_correction": 3.6982502393811956e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:10:00Z",
+    "satellite": 18,
+    "flux": 1.7486102876773657e-07,
+    "observed_flux": 2.288684584073053e-07,
+    "electron_correction": 5.400742608685505e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:10:00Z",
+    "satellite": 18,
+    "flux": 3.086433480348205e-06,
+    "observed_flux": 3.123523129033856e-06,
+    "electron_correction": 3.70896984236424e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:11:00Z",
+    "satellite": 18,
+    "flux": 1.5980171497176343e-07,
+    "observed_flux": 2.1440452258048026e-07,
+    "electron_correction": 5.4602796950575794e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:11:00Z",
+    "satellite": 18,
+    "flux": 2.964179202535888e-06,
+    "observed_flux": 3.000843435074785e-06,
+    "electron_correction": 3.6664435043576304e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:12:00Z",
+    "satellite": 18,
+    "flux": 1.4594510844290198e-07,
+    "observed_flux": 2.003354353519171e-07,
+    "electron_correction": 5.439032690901513e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:12:00Z",
+    "satellite": 18,
+    "flux": 2.842281446646666e-06,
+    "observed_flux": 2.8786137136194156e-06,
+    "electron_correction": 3.633242684486504e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:13:00Z",
+    "satellite": 18,
+    "flux": 1.344959486004882e-07,
+    "observed_flux": 1.885428133618916e-07,
+    "electron_correction": 5.404686831411709e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:13:00Z",
+    "satellite": 18,
+    "flux": 2.722673116295482e-06,
+    "observed_flux": 2.759259132290026e-06,
+    "electron_correction": 3.658613323409554e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:14:00Z",
+    "satellite": 18,
+    "flux": 1.1699980007051636e-07,
+    "observed_flux": 1.7196119017626188e-07,
+    "electron_correction": 5.496139721117288e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:14:00Z",
+    "satellite": 18,
+    "flux": 2.6235065888613462e-06,
+    "observed_flux": 2.6601187528285664e-06,
+    "electron_correction": 3.661205383309607e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:15:00Z",
+    "satellite": 18,
+    "flux": 1.0764332358803586e-07,
+    "observed_flux": 1.6268366209715168e-07,
+    "electron_correction": 5.5040345614543185e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:15:00Z",
+    "satellite": 18,
+    "flux": 2.541933326938306e-06,
+    "observed_flux": 2.5787642243813025e-06,
+    "electron_correction": 3.6830773098017744e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:16:00Z",
+    "satellite": 18,
+    "flux": 1.0232288616407459e-07,
+    "observed_flux": 1.5695603394760838e-07,
+    "electron_correction": 5.463314423082011e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:16:00Z",
+    "satellite": 18,
+    "flux": 2.477588395777275e-06,
+    "observed_flux": 2.5143358470813837e-06,
+    "electron_correction": 3.674737669712158e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:17:00Z",
+    "satellite": 18,
+    "flux": 9.396350719725888e-08,
+    "observed_flux": 1.502970832234496e-07,
+    "electron_correction": 5.6333572473477034e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:17:00Z",
+    "satellite": 18,
+    "flux": 2.4373471205763053e-06,
+    "observed_flux": 2.4741962079133373e-06,
+    "electron_correction": 3.684915483859186e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:18:00Z",
+    "satellite": 18,
+    "flux": 8.516474281350384e-08,
+    "observed_flux": 1.4088885791352368e-07,
+    "electron_correction": 5.57241222054472e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:18:00Z",
+    "satellite": 18,
+    "flux": 2.3695806703472044e-06,
+    "observed_flux": 2.406547082500765e-06,
+    "electron_correction": 3.696628070315455e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:19:00Z",
+    "satellite": 18,
+    "flux": 8.000756679393817e-08,
+    "observed_flux": 1.358505699045054e-07,
+    "electron_correction": 5.584301021599458e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:19:00Z",
+    "satellite": 18,
+    "flux": 2.30177397497755e-06,
+    "observed_flux": 2.338525064260466e-06,
+    "electron_correction": 3.675102178135603e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:20:00Z",
+    "satellite": 18,
+    "flux": 8.214631463943078e-08,
+    "observed_flux": 1.3694341305381386e-07,
+    "electron_correction": 5.479709486166939e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:20:00Z",
+    "satellite": 18,
+    "flux": 2.2832352897239616e-06,
+    "observed_flux": 2.3198156213766197e-06,
+    "electron_correction": 3.658024994024345e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:21:00Z",
+    "satellite": 18,
+    "flux": 7.739264873407592e-08,
+    "observed_flux": 1.3287954914176225e-07,
+    "electron_correction": 5.5486903960400014e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:21:00Z",
+    "satellite": 18,
+    "flux": 2.246883923362475e-06,
+    "observed_flux": 2.283813046233263e-06,
+    "electron_correction": 3.6929190372347875e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:22:00Z",
+    "satellite": 18,
+    "flux": 7.089334985721507e-08,
+    "observed_flux": 1.2586730235852883e-07,
+    "electron_correction": 5.497395960674112e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:22:00Z",
+    "satellite": 18,
+    "flux": 2.186629217248992e-06,
+    "observed_flux": 2.223724550276529e-06,
+    "electron_correction": 3.7095201577130865e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:23:00Z",
+    "satellite": 18,
+    "flux": 6.818700626354257e-08,
+    "observed_flux": 1.232845079357503e-07,
+    "electron_correction": 5.5097505224921406e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:23:00Z",
+    "satellite": 18,
+    "flux": 2.1386058506323025e-06,
+    "observed_flux": 2.1756252408522414e-06,
+    "electron_correction": 3.701936890365687e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:24:00Z",
+    "satellite": 18,
+    "flux": 6.44033733010474e-08,
+    "observed_flux": 1.1964333168634766e-07,
+    "electron_correction": 5.523995483258659e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:24:00Z",
+    "satellite": 18,
+    "flux": 2.0966331248928327e-06,
+    "observed_flux": 2.1337323232728522e-06,
+    "electron_correction": 3.709912377303226e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:25:00Z",
+    "satellite": 18,
+    "flux": 6.569601396222424e-08,
+    "observed_flux": 1.21941667430292e-07,
+    "electron_correction": 5.6245657020781437e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:25:00Z",
+    "satellite": 18,
+    "flux": 2.063388365058927e-06,
+    "observed_flux": 2.101144445987302e-06,
+    "electron_correction": 3.7756016979528795e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:26:00Z",
+    "satellite": 18,
+    "flux": 6.419111997502114e-08,
+    "observed_flux": 1.2009834904347372e-07,
+    "electron_correction": 5.590723262116626e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:26:00Z",
+    "satellite": 18,
+    "flux": 2.0309150841058e-06,
+    "observed_flux": 2.0684976789198117e-06,
+    "electron_correction": 3.75826161302939e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:27:00Z",
+    "satellite": 18,
+    "flux": 6.188901124914992e-08,
+    "observed_flux": 1.1865158455748315e-07,
+    "electron_correction": 5.676257686104691e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:27:00Z",
+    "satellite": 18,
+    "flux": 2.016129656112753e-06,
+    "observed_flux": 2.0540503555821488e-06,
+    "electron_correction": 3.792080605080628e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:28:00Z",
+    "satellite": 18,
+    "flux": 6.218881765107653e-08,
+    "observed_flux": 1.1795794563340678e-07,
+    "electron_correction": 5.5769135087757604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:28:00Z",
+    "satellite": 18,
+    "flux": 2.015243808273226e-06,
+    "observed_flux": 2.053305706795072e-06,
+    "electron_correction": 3.8061887863705124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:29:00Z",
+    "satellite": 18,
+    "flux": 5.881705433807838e-08,
+    "observed_flux": 1.1582322656522592e-07,
+    "electron_correction": 5.7006175779861223e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:29:00Z",
+    "satellite": 18,
+    "flux": 1.9876508758898126e-06,
+    "observed_flux": 2.0256773041182896e-06,
+    "electron_correction": 3.802644954475909e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:30:00Z",
+    "satellite": 18,
+    "flux": 5.530043978296817e-08,
+    "observed_flux": 1.1151599466074913e-07,
+    "electron_correction": 5.621555487778096e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:30:00Z",
+    "satellite": 18,
+    "flux": 1.9497531411616364e-06,
+    "observed_flux": 1.9878787043126067e-06,
+    "electron_correction": 3.8125591572679696e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:31:00Z",
+    "satellite": 18,
+    "flux": 5.4261622750573224e-08,
+    "observed_flux": 1.109441001290179e-07,
+    "electron_correction": 5.668248093115835e-08,
+    "electron_contaminaton": true,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:31:00Z",
+    "satellite": 18,
+    "flux": 1.9453593722573714e-06,
+    "observed_flux": 1.983592255783151e-06,
+    "electron_correction": 3.823289063120683e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:32:00Z",
+    "satellite": 18,
+    "flux": 5.744669095975041e-08,
+    "observed_flux": 1.1486514495118172e-07,
+    "electron_correction": 5.741845043871763e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:32:00Z",
+    "satellite": 18,
+    "flux": 1.97419899450324e-06,
+    "observed_flux": 2.01272973754385e-06,
+    "electron_correction": 3.853058316849456e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:33:00Z",
+    "satellite": 18,
+    "flux": 5.866051822067675e-08,
+    "observed_flux": 1.1572115710123398e-07,
+    "electron_correction": 5.7060635327843556e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:33:00Z",
+    "satellite": 18,
+    "flux": 1.987163841477013e-06,
+    "observed_flux": 2.0250986381142866e-06,
+    "electron_correction": 3.793486413883329e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:34:00Z",
+    "satellite": 18,
+    "flux": 6.20294997588644e-08,
+    "observed_flux": 1.1896182172677072e-07,
+    "electron_correction": 5.693232196790632e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:34:00Z",
+    "satellite": 18,
+    "flux": 2.0246209260221804e-06,
+    "observed_flux": 2.0628115180443274e-06,
+    "electron_correction": 3.819064176013853e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:35:00Z",
+    "satellite": 18,
+    "flux": 8.027779330177509e-08,
+    "observed_flux": 1.3731796855154244e-07,
+    "electron_correction": 5.7040171697053665e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:35:00Z",
+    "satellite": 18,
+    "flux": 2.147583472833503e-06,
+    "observed_flux": 2.1854068563698092e-06,
+    "electron_correction": 3.7823419063443e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:36:00Z",
+    "satellite": 18,
+    "flux": 9.375287390867015e-08,
+    "observed_flux": 1.507590781102408e-07,
+    "electron_correction": 5.7006200648856975e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:36:00Z",
+    "satellite": 18,
+    "flux": 2.3071677333064144e-06,
+    "observed_flux": 2.3449047148460522e-06,
+    "electron_correction": 3.773692469621892e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:37:00Z",
+    "satellite": 18,
+    "flux": 8.546830798650262e-08,
+    "observed_flux": 1.4169198436775332e-07,
+    "electron_correction": 5.62236763812507e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:37:00Z",
+    "satellite": 18,
+    "flux": 2.3015149963612203e-06,
+    "observed_flux": 2.3390218757413095e-06,
+    "electron_correction": 3.75069681979312e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:38:00Z",
+    "satellite": 18,
+    "flux": 7.740845830994658e-08,
+    "observed_flux": 1.3443431612358836e-07,
+    "electron_correction": 5.702586136635546e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:38:00Z",
+    "satellite": 18,
+    "flux": 2.248838427476585e-06,
+    "observed_flux": 2.286270273543778e-06,
+    "electron_correction": 3.7431810540056176e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:39:00Z",
+    "satellite": 18,
+    "flux": 7.37579384235687e-08,
+    "observed_flux": 1.3069791293673916e-07,
+    "electron_correction": 5.6939978065884134e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:39:00Z",
+    "satellite": 18,
+    "flux": 2.208444129792042e-06,
+    "observed_flux": 2.2459403226093855e-06,
+    "electron_correction": 3.749610755221511e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:40:00Z",
+    "satellite": 18,
+    "flux": 7.29387181763741e-08,
+    "observed_flux": 1.2967736040536693e-07,
+    "electron_correction": 5.673864933442019e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:40:00Z",
+    "satellite": 18,
+    "flux": 2.190617578889942e-06,
+    "observed_flux": 2.227785898867296e-06,
+    "electron_correction": 3.71683128719269e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:41:00Z",
+    "satellite": 18,
+    "flux": 8.118402661239088e-08,
+    "observed_flux": 1.382448857611962e-07,
+    "electron_correction": 5.706085914880532e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:41:00Z",
+    "satellite": 18,
+    "flux": 2.2461204025603365e-06,
+    "observed_flux": 2.282963123434456e-06,
+    "electron_correction": 3.6842710215978514e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:42:00Z",
+    "satellite": 18,
+    "flux": 1.5495122340780654e-07,
+    "observed_flux": 2.1164849783872342e-07,
+    "electron_correction": 5.669726377277584e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:42:00Z",
+    "satellite": 18,
+    "flux": 2.59251874012989e-06,
+    "observed_flux": 2.629321215863456e-06,
+    "electron_correction": 3.6802369152155734e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:43:00Z",
+    "satellite": 18,
+    "flux": 2.7611375230662816e-07,
+    "observed_flux": 3.3391512488378794e-07,
+    "electron_correction": 5.7801365471732424e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:43:00Z",
+    "satellite": 18,
+    "flux": 3.2687148632248864e-06,
+    "observed_flux": 3.305634663774981e-06,
+    "electron_correction": 3.6919772128385375e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:44:00Z",
+    "satellite": 18,
+    "flux": 2.757695938271354e-07,
+    "observed_flux": 3.3316652547910053e-07,
+    "electron_correction": 5.7396924546537775e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:44:00Z",
+    "satellite": 18,
+    "flux": 3.4647273423615843e-06,
+    "observed_flux": 3.5019279494008515e-06,
+    "electron_correction": 3.7200759805955386e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:45:00Z",
+    "satellite": 18,
+    "flux": 2.3148541572481918e-07,
+    "observed_flux": 2.888204448936449e-07,
+    "electron_correction": 5.733502916882571e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:45:00Z",
+    "satellite": 18,
+    "flux": 3.366899363754783e-06,
+    "observed_flux": 3.4038632747979136e-06,
+    "electron_correction": 3.696393946484022e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:46:00Z",
+    "satellite": 18,
+    "flux": 1.8839982374174724e-07,
+    "observed_flux": 2.451437239869847e-07,
+    "electron_correction": 5.674391090337849e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:46:00Z",
+    "satellite": 18,
+    "flux": 3.1936274353938643e-06,
+    "observed_flux": 3.2304224077961408e-06,
+    "electron_correction": 3.6795047009263726e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:47:00Z",
+    "satellite": 18,
+    "flux": 1.5158194344166986e-07,
+    "observed_flux": 2.0848929693784157e-07,
+    "electron_correction": 5.690735704888539e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:47:00Z",
+    "satellite": 18,
+    "flux": 2.986751269418164e-06,
+    "observed_flux": 3.023749513886287e-06,
+    "electron_correction": 3.699818762470386e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:48:00Z",
+    "satellite": 18,
+    "flux": 1.264862987682136e-07,
+    "observed_flux": 1.8430850445838587e-07,
+    "electron_correction": 5.782220213745859e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:48:00Z",
+    "satellite": 18,
+    "flux": 2.8022325295751216e-06,
+    "observed_flux": 2.8391621071932605e-06,
+    "electron_correction": 3.692970196311762e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:49:00Z",
+    "satellite": 18,
+    "flux": 1.103740103758355e-07,
+    "observed_flux": 1.6742917807732738e-07,
+    "electron_correction": 5.705516770149188e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:49:00Z",
+    "satellite": 18,
+    "flux": 2.650926262504072e-06,
+    "observed_flux": 2.688182121346472e-06,
+    "electron_correction": 3.725601516180177e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:50:00Z",
+    "satellite": 18,
+    "flux": 9.599941108717758e-08,
+    "observed_flux": 1.5348960857863858e-07,
+    "electron_correction": 5.7490190386033646e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:50:00Z",
+    "satellite": 18,
+    "flux": 2.547925532780937e-06,
+    "observed_flux": 2.5854003524727887e-06,
+    "electron_correction": 3.747477705928759e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:51:00Z",
+    "satellite": 18,
+    "flux": 9.169337289449686e-08,
+    "observed_flux": 1.4856941277230362e-07,
+    "electron_correction": 5.687603987780676e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:51:00Z",
+    "satellite": 18,
+    "flux": 2.4759676762187155e-06,
+    "observed_flux": 2.513660319891642e-06,
+    "electron_correction": 3.7692721832627285e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:52:00Z",
+    "satellite": 18,
+    "flux": 8.367263859554441e-08,
+    "observed_flux": 1.4136364256955858e-07,
+    "electron_correction": 5.7691007526727844e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:52:00Z",
+    "satellite": 18,
+    "flux": 2.39472251450934e-06,
+    "observed_flux": 2.4325522645085584e-06,
+    "electron_correction": 3.782968249765872e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:53:00Z",
+    "satellite": 18,
+    "flux": 8.009275376252845e-08,
+    "observed_flux": 1.38259565574117e-07,
+    "electron_correction": 5.816680825887488e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:53:00Z",
+    "satellite": 18,
+    "flux": 2.338135800528107e-06,
+    "observed_flux": 2.3766149297443917e-06,
+    "electron_correction": 3.847919671784439e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:54:00Z",
+    "satellite": 18,
+    "flux": 7.627079412486637e-08,
+    "observed_flux": 1.3503145623872115e-07,
+    "electron_correction": 5.876066566656846e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:54:00Z",
+    "satellite": 18,
+    "flux": 2.292609906362486e-06,
+    "observed_flux": 2.3314157715503825e-06,
+    "electron_correction": 3.880589005689217e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:55:00Z",
+    "satellite": 18,
+    "flux": 7.179660599376803e-08,
+    "observed_flux": 1.2963239726104803e-07,
+    "electron_correction": 5.783579481999368e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:55:00Z",
+    "satellite": 18,
+    "flux": 2.2332890239340486e-06,
+    "observed_flux": 2.2718888885719934e-06,
+    "electron_correction": 3.859976871467552e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:56:00Z",
+    "satellite": 18,
+    "flux": 7.38889909257523e-08,
+    "observed_flux": 1.3278672383876255e-07,
+    "electron_correction": 5.889773291301026e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:56:00Z",
+    "satellite": 18,
+    "flux": 2.2393601284420583e-06,
+    "observed_flux": 2.27758141591039e-06,
+    "electron_correction": 3.8221319442754975e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:57:00Z",
+    "satellite": 18,
+    "flux": 7.597076034926431e-08,
+    "observed_flux": 1.3376582330693054e-07,
+    "electron_correction": 5.779506651037991e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:57:00Z",
+    "satellite": 18,
+    "flux": 2.261499048472615e-06,
+    "observed_flux": 2.3000827695796033e-06,
+    "electron_correction": 3.858367847442423e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:58:00Z",
+    "satellite": 18,
+    "flux": 8.347267055341945e-08,
+    "observed_flux": 1.408721459483786e-07,
+    "electron_correction": 5.7399471842245475e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:58:00Z",
+    "satellite": 18,
+    "flux": 2.31416015594732e-06,
+    "observed_flux": 2.352751380385598e-06,
+    "electron_correction": 3.8591139173149713e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:59:00Z",
+    "satellite": 18,
+    "flux": 8.456973432657833e-08,
+    "observed_flux": 1.4293026140421716e-07,
+    "electron_correction": 5.8360530630352514e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T16:59:00Z",
+    "satellite": 18,
+    "flux": 2.320265139132971e-06,
+    "observed_flux": 2.3581364985147957e-06,
+    "electron_correction": 3.787128477483748e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:00:00Z",
+    "satellite": 18,
+    "flux": 8.629690739780926e-08,
+    "observed_flux": 1.442004133878072e-07,
+    "electron_correction": 5.790349888457058e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:00:00Z",
+    "satellite": 18,
+    "flux": 2.3218628939503105e-06,
+    "observed_flux": 2.3596467144670896e-06,
+    "electron_correction": 3.778384183306116e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:01:00Z",
+    "satellite": 18,
+    "flux": 9.955967072983185e-08,
+    "observed_flux": 1.5715531276327965e-07,
+    "electron_correction": 5.759564913887516e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:01:00Z",
+    "satellite": 18,
+    "flux": 2.3982649963727454e-06,
+    "observed_flux": 2.435945361867198e-06,
+    "electron_correction": 3.768026957118309e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:02:00Z",
+    "satellite": 18,
+    "flux": 1.3508135054962622e-07,
+    "observed_flux": 1.9274551732451073e-07,
+    "electron_correction": 5.766415611674347e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:02:00Z",
+    "satellite": 18,
+    "flux": 2.6475279355508974e-06,
+    "observed_flux": 2.6852521841647103e-06,
+    "electron_correction": 3.772412782154788e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:03:00Z",
+    "satellite": 18,
+    "flux": 1.3538166854232259e-07,
+    "observed_flux": 1.9337205969804927e-07,
+    "electron_correction": 5.7990387603013005e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:03:00Z",
+    "satellite": 18,
+    "flux": 2.7106063953397097e-06,
+    "observed_flux": 2.7477340154291596e-06,
+    "electron_correction": 3.7127740881715e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:04:00Z",
+    "satellite": 18,
+    "flux": 1.3192355652336119e-07,
+    "observed_flux": 1.8978201410391193e-07,
+    "electron_correction": 5.785845047512339e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:04:00Z",
+    "satellite": 18,
+    "flux": 2.699913693504641e-06,
+    "observed_flux": 2.737199338298524e-06,
+    "electron_correction": 3.728584729856266e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:05:00Z",
+    "satellite": 18,
+    "flux": 1.36358551117155e-07,
+    "observed_flux": 1.9416899021962308e-07,
+    "electron_correction": 5.781043910246808e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:05:00Z",
+    "satellite": 18,
+    "flux": 2.7336939183442155e-06,
+    "observed_flux": 2.771310164462193e-06,
+    "electron_correction": 3.7616096904002916e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:06:00Z",
+    "satellite": 18,
+    "flux": 1.496458992278349e-07,
+    "observed_flux": 2.0724698401863861e-07,
+    "electron_correction": 5.7601088343517404e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:06:00Z",
+    "satellite": 18,
+    "flux": 2.779243686745758e-06,
+    "observed_flux": 2.8169902179797646e-06,
+    "electron_correction": 3.774654899757479e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:07:00Z",
+    "satellite": 18,
+    "flux": 1.759716070637296e-07,
+    "observed_flux": 2.344320222391616e-07,
+    "electron_correction": 5.846041872814567e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:07:00Z",
+    "satellite": 18,
+    "flux": 2.929690253949957e-06,
+    "observed_flux": 2.9669993182324106e-06,
+    "electron_correction": 3.7308961253756934e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:08:00Z",
+    "satellite": 18,
+    "flux": 2.274247634659332e-07,
+    "observed_flux": 2.8517879968603665e-07,
+    "electron_correction": 5.775402200924873e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:08:00Z",
+    "satellite": 18,
+    "flux": 3.1984552606445504e-06,
+    "observed_flux": 3.2359989745600615e-06,
+    "electron_correction": 3.754373523179311e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:09:00Z",
+    "satellite": 18,
+    "flux": 3.101629033608333e-07,
+    "observed_flux": 3.6859512420051033e-07,
+    "electron_correction": 5.8432206628822314e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:09:00Z",
+    "satellite": 18,
+    "flux": 3.6220562833477743e-06,
+    "observed_flux": 3.6593594359146664e-06,
+    "electron_correction": 3.730322717387935e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:10:00Z",
+    "satellite": 18,
+    "flux": 4.5650895685867e-07,
+    "observed_flux": 5.147335855326673e-07,
+    "electron_correction": 5.822462156857e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:10:00Z",
+    "satellite": 18,
+    "flux": 4.316653303249041e-06,
+    "observed_flux": 4.353566055215197e-06,
+    "electron_correction": 3.6912513934339586e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:11:00Z",
+    "satellite": 18,
+    "flux": 6.349923751258757e-07,
+    "observed_flux": 6.93675019647344e-07,
+    "electron_correction": 5.8682648074182e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:11:00Z",
+    "satellite": 18,
+    "flux": 5.21634001415805e-06,
+    "observed_flux": 5.253632934909547e-06,
+    "electron_correction": 3.7292817722800464e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:12:00Z",
+    "satellite": 18,
+    "flux": 8.017943287086382e-07,
+    "observed_flux": 8.598800036452303e-07,
+    "electron_correction": 5.8085642962169004e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:12:00Z",
+    "satellite": 18,
+    "flux": 6.21814342594007e-06,
+    "observed_flux": 6.255213065742282e-06,
+    "electron_correction": 3.7069874281314696e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:13:00Z",
+    "satellite": 18,
+    "flux": 8.480146789224818e-07,
+    "observed_flux": 9.06545039924822e-07,
+    "electron_correction": 5.853031836977607e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:13:00Z",
+    "satellite": 18,
+    "flux": 6.845084953965852e-06,
+    "observed_flux": 6.8825365815428086e-06,
+    "electron_correction": 3.745197574289705e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:14:00Z",
+    "satellite": 18,
+    "flux": 8.058518119469227e-07,
+    "observed_flux": 8.64000298861356e-07,
+    "electron_correction": 5.814847980900595e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:14:00Z",
+    "satellite": 18,
+    "flux": 7.03010937286308e-06,
+    "observed_flux": 7.0670739660272375e-06,
+    "electron_correction": 3.6964497240887795e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:15:00Z",
+    "satellite": 18,
+    "flux": 7.635959491381072e-07,
+    "observed_flux": 8.223694294429151e-07,
+    "electron_correction": 5.8773462541239496e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:15:00Z",
+    "satellite": 18,
+    "flux": 7.087916401360417e-06,
+    "observed_flux": 7.125039246602682e-06,
+    "electron_correction": 3.712290208568447e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:16:00Z",
+    "satellite": 18,
+    "flux": 7.200857226052904e-07,
+    "observed_flux": 7.789107030475861e-07,
+    "electron_correction": 5.88249946531505e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:16:00Z",
+    "satellite": 18,
+    "flux": 6.9949778662703466e-06,
+    "observed_flux": 7.032168923615245e-06,
+    "electron_correction": 3.719096497434293e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:17:00Z",
+    "satellite": 18,
+    "flux": 7.003685595918796e-07,
+    "observed_flux": 7.587183858959179e-07,
+    "electron_correction": 5.834984406760668e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:17:00Z",
+    "satellite": 18,
+    "flux": 6.850508725619875e-06,
+    "observed_flux": 6.887589279358508e-06,
+    "electron_correction": 3.708014872927379e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:18:00Z",
+    "satellite": 18,
+    "flux": 6.67638687446015e-07,
+    "observed_flux": 7.25991469607834e-07,
+    "electron_correction": 5.8352799925387444e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:18:00Z",
+    "satellite": 18,
+    "flux": 6.667125944659347e-06,
+    "observed_flux": 6.704033694404643e-06,
+    "electron_correction": 3.690753302976191e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:19:00Z",
+    "satellite": 18,
+    "flux": 6.272989594435785e-07,
+    "observed_flux": 6.856200798210921e-07,
+    "electron_correction": 5.832109906123151e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:19:00Z",
+    "satellite": 18,
+    "flux": 6.4835430748644285e-06,
+    "observed_flux": 6.520199349324685e-06,
+    "electron_correction": 3.665633840910232e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:20:00Z",
+    "satellite": 18,
+    "flux": 5.79212269258278e-07,
+    "observed_flux": 6.383534127962776e-07,
+    "electron_correction": 5.914113287985856e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:20:00Z",
+    "satellite": 18,
+    "flux": 6.25089251116151e-06,
+    "observed_flux": 6.287608357524732e-06,
+    "electron_correction": 3.671618742373539e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:21:00Z",
+    "satellite": 18,
+    "flux": 5.349638740881346e-07,
+    "observed_flux": 5.93193192344188e-07,
+    "electron_correction": 5.822930759791234e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:21:00Z",
+    "satellite": 18,
+    "flux": 6.022012257744791e-06,
+    "observed_flux": 6.05885998083977e-06,
+    "electron_correction": 3.684784743995806e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:22:00Z",
+    "satellite": 18,
+    "flux": 4.898222982774314e-07,
+    "observed_flux": 5.477684794641391e-07,
+    "electron_correction": 5.794618829213505e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:22:00Z",
+    "satellite": 18,
+    "flux": 5.7703723541635554e-06,
+    "observed_flux": 5.807333764096256e-06,
+    "electron_correction": 3.696115769002972e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:23:00Z",
+    "satellite": 18,
+    "flux": 4.3797555804303556e-07,
+    "observed_flux": 4.958198474014353e-07,
+    "electron_correction": 5.7844278700258656e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:23:00Z",
+    "satellite": 18,
+    "flux": 5.4936208471190184e-06,
+    "observed_flux": 5.530412181542488e-06,
+    "electron_correction": 3.6791316659900986e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:24:00Z",
+    "satellite": 18,
+    "flux": 3.905117296199023e-07,
+    "observed_flux": 4.486651619117765e-07,
+    "electron_correction": 5.815341808101948e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:24:00Z",
+    "satellite": 18,
+    "flux": 5.209946266404586e-06,
+    "observed_flux": 5.246510681899963e-06,
+    "electron_correction": 3.656472458146709e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:25:00Z",
+    "satellite": 18,
+    "flux": 3.477151722108829e-07,
+    "observed_flux": 4.0654930444361526e-07,
+    "electron_correction": 5.8834125127305015e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:25:00Z",
+    "satellite": 18,
+    "flux": 4.9570121518627275e-06,
+    "observed_flux": 4.993670245312387e-06,
+    "electron_correction": 3.665839898303602e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:26:00Z",
+    "satellite": 18,
+    "flux": 3.102496748397243e-07,
+    "observed_flux": 3.690858818572451e-07,
+    "electron_correction": 5.883620701752079e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:26:00Z",
+    "satellite": 18,
+    "flux": 4.736948540084995e-06,
+    "observed_flux": 4.7734083636896685e-06,
+    "electron_correction": 3.6459887553519366e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:27:00Z",
+    "satellite": 18,
+    "flux": 2.737159263688227e-07,
+    "observed_flux": 3.3287236078649585e-07,
+    "electron_correction": 5.915644152310051e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:27:00Z",
+    "satellite": 18,
+    "flux": 4.503372565523023e-06,
+    "observed_flux": 4.540095233096508e-06,
+    "electron_correction": 3.6722401119959613e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:28:00Z",
+    "satellite": 18,
+    "flux": 2.4748234750404663e-07,
+    "observed_flux": 3.059921027670498e-07,
+    "electron_correction": 5.8509748157575814e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:28:00Z",
+    "satellite": 18,
+    "flux": 4.308841198508162e-06,
+    "observed_flux": 4.345703018771019e-06,
+    "electron_correction": 3.6861692365164345e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:29:00Z",
+    "satellite": 18,
+    "flux": 2.235761655811075e-07,
+    "observed_flux": 2.828758738360193e-07,
+    "electron_correction": 5.929971536033918e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:29:00Z",
+    "satellite": 18,
+    "flux": 4.1362259253219236e-06,
+    "observed_flux": 4.173414708930068e-06,
+    "electron_correction": 3.718868413216114e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:30:00Z",
+    "satellite": 18,
+    "flux": 2.0325020955169748e-07,
+    "observed_flux": 2.616750407469226e-07,
+    "electron_correction": 5.8424831195225124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:30:00Z",
+    "satellite": 18,
+    "flux": 3.965724772569956e-06,
+    "observed_flux": 4.003018148068804e-06,
+    "electron_correction": 3.7293229837587205e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:31:00Z",
+    "satellite": 18,
+    "flux": 1.8624116648879863e-07,
+    "observed_flux": 2.454279126595793e-07,
+    "electron_correction": 5.918673551263964e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:31:00Z",
+    "satellite": 18,
+    "flux": 3.833751634374494e-06,
+    "observed_flux": 3.870768068736652e-06,
+    "electron_correction": 3.701631712260678e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:32:00Z",
+    "satellite": 18,
+    "flux": 1.7237867666608508e-07,
+    "observed_flux": 2.3181115693660104e-07,
+    "electron_correction": 5.943248027051595e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:32:00Z",
+    "satellite": 18,
+    "flux": 3.7176178011577576e-06,
+    "observed_flux": 3.7547065403487068e-06,
+    "electron_correction": 3.7088629056825084e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:33:00Z",
+    "satellite": 18,
+    "flux": 1.6250118051175377e-07,
+    "observed_flux": 2.2145093225844903e-07,
+    "electron_correction": 5.894974819398158e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:33:00Z",
+    "satellite": 18,
+    "flux": 3.6009823816129938e-06,
+    "observed_flux": 3.638357384261326e-06,
+    "electron_correction": 3.737502396461423e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:34:00Z",
+    "satellite": 18,
+    "flux": 1.5151003651681094e-07,
+    "observed_flux": 2.1048452936156536e-07,
+    "electron_correction": 5.8974489292040744e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:34:00Z",
+    "satellite": 18,
+    "flux": 3.49034121427394e-06,
+    "observed_flux": 3.527675744408043e-06,
+    "electron_correction": 3.733459763566316e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:35:00Z",
+    "satellite": 18,
+    "flux": 1.514405454372536e-07,
+    "observed_flux": 2.1030457730830676e-07,
+    "electron_correction": 5.88640247656258e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:35:00Z",
+    "satellite": 18,
+    "flux": 3.4429335755703505e-06,
+    "observed_flux": 3.4800482353603e-06,
+    "electron_correction": 3.711464557909494e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:36:00Z",
+    "satellite": 18,
+    "flux": 1.4230357692213147e-07,
+    "observed_flux": 2.0189230554024107e-07,
+    "electron_correction": 5.95887286181096e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:36:00Z",
+    "satellite": 18,
+    "flux": 3.3678984436846804e-06,
+    "observed_flux": 3.4054935440508416e-06,
+    "electron_correction": 3.7595103918874884e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:37:00Z",
+    "satellite": 18,
+    "flux": 1.3674915066985704e-07,
+    "observed_flux": 1.9555898234102642e-07,
+    "electron_correction": 5.880983167116938e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:37:00Z",
+    "satellite": 18,
+    "flux": 3.2876710065465886e-06,
+    "observed_flux": 3.325006218801718e-06,
+    "electron_correction": 3.733536857453146e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:38:00Z",
+    "satellite": 18,
+    "flux": 1.275481338325335e-07,
+    "observed_flux": 1.8669098267309892e-07,
+    "electron_correction": 5.914284528785174e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:38:00Z",
+    "satellite": 18,
+    "flux": 3.2039413326856447e-06,
+    "observed_flux": 3.2411967367806938e-06,
+    "electron_correction": 3.7255439622185804e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:39:00Z",
+    "satellite": 18,
+    "flux": 1.2207227939597942e-07,
+    "observed_flux": 1.813168779563057e-07,
+    "electron_correction": 5.924459856032627e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:39:00Z",
+    "satellite": 18,
+    "flux": 3.1255938210961176e-06,
+    "observed_flux": 3.1629026580048958e-06,
+    "electron_correction": 3.730885111963289e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:40:00Z",
+    "satellite": 18,
+    "flux": 1.2062348275776458e-07,
+    "observed_flux": 1.7999570900428807e-07,
+    "electron_correction": 5.9372233351950854e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:40:00Z",
+    "satellite": 18,
+    "flux": 3.082059038206353e-06,
+    "observed_flux": 3.1196620966511546e-06,
+    "electron_correction": 3.760307620837011e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:41:00Z",
+    "satellite": 18,
+    "flux": 1.217878917714188e-07,
+    "observed_flux": 1.8112137922798865e-07,
+    "electron_correction": 5.933347679842882e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:41:00Z",
+    "satellite": 18,
+    "flux": 3.0514645459334133e-06,
+    "observed_flux": 3.0886697004461894e-06,
+    "electron_correction": 3.7205147407348704e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:42:00Z",
+    "satellite": 18,
+    "flux": 1.2237640589773946e-07,
+    "observed_flux": 1.8125848555428092e-07,
+    "electron_correction": 5.888208320925514e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:42:00Z",
+    "satellite": 18,
+    "flux": 3.0228197829273995e-06,
+    "observed_flux": 3.0601684102293802e-06,
+    "electron_correction": 3.734846032443784e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:43:00Z",
+    "satellite": 18,
+    "flux": 1.3515550278953015e-07,
+    "observed_flux": 1.9407724494158174e-07,
+    "electron_correction": 5.892175281019263e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:43:00Z",
+    "satellite": 18,
+    "flux": 3.0999945010989904e-06,
+    "observed_flux": 3.137187150059617e-06,
+    "electron_correction": 3.719274133118233e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:44:00Z",
+    "satellite": 18,
+    "flux": 1.3530753051327338e-07,
+    "observed_flux": 1.938726654771017e-07,
+    "electron_correction": 5.8565134963828314e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:44:00Z",
+    "satellite": 18,
+    "flux": 3.1030010632093763e-06,
+    "observed_flux": 3.1405450044985628e-06,
+    "electron_correction": 3.7543951947327514e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:45:00Z",
+    "satellite": 18,
+    "flux": 1.2879671373866586e-07,
+    "observed_flux": 1.8827137182597653e-07,
+    "electron_correction": 5.947465808731067e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:45:00Z",
+    "satellite": 18,
+    "flux": 3.0474955110548763e-06,
+    "observed_flux": 3.0848214009893127e-06,
+    "electron_correction": 3.7326017832128855e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:46:00Z",
+    "satellite": 18,
+    "flux": 1.259953421595128e-07,
+    "observed_flux": 1.8487854447357677e-07,
+    "electron_correction": 5.8883202314063965e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:46:00Z",
+    "satellite": 18,
+    "flux": 3.007486839123885e-06,
+    "observed_flux": 3.0448666166194016e-06,
+    "electron_correction": 3.737985210250372e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:47:00Z",
+    "satellite": 18,
+    "flux": 1.2453362785436184e-07,
+    "observed_flux": 1.8405704338420037e-07,
+    "electron_correction": 5.9523401318983815e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:47:00Z",
+    "satellite": 18,
+    "flux": 2.9787343009957112e-06,
+    "observed_flux": 3.0164942472765688e-06,
+    "electron_correction": 3.77600386514132e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:48:00Z",
+    "satellite": 18,
+    "flux": 1.21511945394559e-07,
+    "observed_flux": 1.814084100715263e-07,
+    "electron_correction": 5.989647178239466e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:48:00Z",
+    "satellite": 18,
+    "flux": 2.953476041511749e-06,
+    "observed_flux": 2.990909933942021e-06,
+    "electron_correction": 3.743396348454553e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:49:00Z",
+    "satellite": 18,
+    "flux": 1.1927959064905735e-07,
+    "observed_flux": 1.791560890751498e-07,
+    "electron_correction": 5.987649132066508e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:49:00Z",
+    "satellite": 18,
+    "flux": 2.9088037081237417e-06,
+    "observed_flux": 2.946572749351617e-06,
+    "electron_correction": 3.7769076755012065e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:50:00Z",
+    "satellite": 18,
+    "flux": 1.2213916988912388e-07,
+    "observed_flux": 1.8209766494692303e-07,
+    "electron_correction": 5.995849505779915e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:50:00Z",
+    "satellite": 18,
+    "flux": 2.894196995839593e-06,
+    "observed_flux": 2.9316665859369095e-06,
+    "electron_correction": 3.746962917716701e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:51:00Z",
+    "satellite": 18,
+    "flux": 1.2242118430094706e-07,
+    "observed_flux": 1.8277251001563855e-07,
+    "electron_correction": 6.035133282011884e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:51:00Z",
+    "satellite": 18,
+    "flux": 2.8985407425352605e-06,
+    "observed_flux": 2.9365201044129208e-06,
+    "electron_correction": 3.79792730598183e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:52:00Z",
+    "satellite": 18,
+    "flux": 1.2139776117692236e-07,
+    "observed_flux": 1.8203934359917184e-07,
+    "electron_correction": 6.064158242224948e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:52:00Z",
+    "satellite": 18,
+    "flux": 2.876854296118836e-06,
+    "observed_flux": 2.914627430072869e-06,
+    "electron_correction": 3.7773343564140305e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:53:00Z",
+    "satellite": 18,
+    "flux": 1.2356403544799832e-07,
+    "observed_flux": 1.8294720405265252e-07,
+    "electron_correction": 5.9383161499226844e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:53:00Z",
+    "satellite": 18,
+    "flux": 2.8480349101300817e-06,
+    "observed_flux": 2.886080437747296e-06,
+    "electron_correction": 3.804546366836803e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:54:00Z",
+    "satellite": 18,
+    "flux": 1.2419019412845955e-07,
+    "observed_flux": 1.8467089546447824e-07,
+    "electron_correction": 6.048070844144604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:54:00Z",
+    "satellite": 18,
+    "flux": 2.851739964171429e-06,
+    "observed_flux": 2.889867346311803e-06,
+    "electron_correction": 3.8127250689967696e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:55:00Z",
+    "satellite": 18,
+    "flux": 1.2705267238288798e-07,
+    "observed_flux": 1.867272487743321e-07,
+    "electron_correction": 5.967457639144413e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:55:00Z",
+    "satellite": 18,
+    "flux": 2.882989747376996e-06,
+    "observed_flux": 2.9209393233031733e-06,
+    "electron_correction": 3.794975711457482e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:56:00Z",
+    "satellite": 18,
+    "flux": 1.305904504533828e-07,
+    "observed_flux": 1.9025566189156962e-07,
+    "electron_correction": 5.966521143818682e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:56:00Z",
+    "satellite": 18,
+    "flux": 2.927284867837443e-06,
+    "observed_flux": 2.965114390462986e-06,
+    "electron_correction": 3.782961144338515e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:57:00Z",
+    "satellite": 18,
+    "flux": 1.3768986661943927e-07,
+    "observed_flux": 1.9805074202849937e-07,
+    "electron_correction": 6.036088251448746e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:57:00Z",
+    "satellite": 18,
+    "flux": 3.0184044135239674e-06,
+    "observed_flux": 3.0561004678020254e-06,
+    "electron_correction": 3.769588374780142e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:58:00Z",
+    "satellite": 18,
+    "flux": 1.51038847207019e-07,
+    "observed_flux": 2.11005982464485e-07,
+    "electron_correction": 5.996714236289336e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:58:00Z",
+    "satellite": 18,
+    "flux": 3.158951813020394e-06,
+    "observed_flux": 3.1963124911271734e-06,
+    "electron_correction": 3.736073850291177e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:59:00Z",
+    "satellite": 18,
+    "flux": 1.7309899646988924e-07,
+    "observed_flux": 2.3335216781106283e-07,
+    "electron_correction": 6.025317844660094e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T17:59:00Z",
+    "satellite": 18,
+    "flux": 3.3302774227195187e-06,
+    "observed_flux": 3.3677513329166686e-06,
+    "electron_correction": 3.747382848473535e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:00:00Z",
+    "satellite": 18,
+    "flux": 2.715947573506128e-07,
+    "observed_flux": 3.3268736387981335e-07,
+    "electron_correction": 6.109261363462792e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:00:00Z",
+    "satellite": 18,
+    "flux": 3.808483825196163e-06,
+    "observed_flux": 3.846290383080486e-06,
+    "electron_correction": 3.7806362485071077e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:01:00Z",
+    "satellite": 18,
+    "flux": 5.657961423821689e-07,
+    "observed_flux": 6.264206717787602e-07,
+    "electron_correction": 6.062452939659124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:01:00Z",
+    "satellite": 18,
+    "flux": 4.9073219088313635e-06,
+    "observed_flux": 4.9455406951892655e-06,
+    "electron_correction": 3.821890715016707e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:02:00Z",
+    "satellite": 18,
+    "flux": 1.3705597439184203e-06,
+    "observed_flux": 1.430920633538335e-06,
+    "electron_correction": 6.036094646333368e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:02:00Z",
+    "satellite": 18,
+    "flux": 7.400237336696591e-06,
+    "observed_flux": 7.438307420670753e-06,
+    "electron_correction": 3.8070265162559735e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:03:00Z",
+    "satellite": 18,
+    "flux": 2.8888630367873702e-06,
+    "observed_flux": 2.949591817014152e-06,
+    "electron_correction": 6.072876601592725e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:03:00Z",
+    "satellite": 18,
+    "flux": 1.1608557542786002e-05,
+    "observed_flux": 1.1646824532363098e-05,
+    "electron_correction": 3.826747985158363e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:04:00Z",
+    "satellite": 18,
+    "flux": 5.056818281445885e-06,
+    "observed_flux": 5.117507043905789e-06,
+    "electron_correction": 6.068883351417753e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:04:00Z",
+    "satellite": 18,
+    "flux": 1.7422331438865513e-05,
+    "observed_flux": 1.746073758113198e-05,
+    "electron_correction": 3.8406195557172396e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:05:00Z",
+    "satellite": 18,
+    "flux": 7.361622465396067e-06,
+    "observed_flux": 7.423389433824923e-06,
+    "electron_correction": 6.176729527851421e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:05:00Z",
+    "satellite": 18,
+    "flux": 2.4081196897896007e-05,
+    "observed_flux": 2.4119552108459175e-05,
+    "electron_correction": 3.835652151451541e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:06:00Z",
+    "satellite": 18,
+    "flux": 9.602881618775427e-06,
+    "observed_flux": 9.602881618775427e-06,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:06:00Z",
+    "satellite": 18,
+    "flux": 3.085067874053493e-05,
+    "observed_flux": 3.0888975743437186e-05,
+    "electron_correction": 3.829371308938789e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:07:00Z",
+    "satellite": 18,
+    "flux": 1.160195461125113e-05,
+    "observed_flux": 1.160195461125113e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:07:00Z",
+    "satellite": 18,
+    "flux": 3.7459245504578575e-05,
+    "observed_flux": 3.749737879843451e-05,
+    "electron_correction": 3.8135606672540234e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:08:00Z",
+    "satellite": 18,
+    "flux": 1.3428920283331536e-05,
+    "observed_flux": 1.3428920283331536e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:08:00Z",
+    "satellite": 18,
+    "flux": 4.3951207771897316e-05,
+    "observed_flux": 4.398940654937178e-05,
+    "electron_correction": 3.820022342893026e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:09:00Z",
+    "satellite": 18,
+    "flux": 1.4659794942417648e-05,
+    "observed_flux": 1.4659794942417648e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:09:00Z",
+    "satellite": 18,
+    "flux": 4.9464455514680594e-05,
+    "observed_flux": 4.950222137267701e-05,
+    "electron_correction": 3.776547075062808e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:10:00Z",
+    "satellite": 18,
+    "flux": 1.5545290807494894e-05,
+    "observed_flux": 1.5545290807494894e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:10:00Z",
+    "satellite": 18,
+    "flux": 5.437085928861052e-05,
+    "observed_flux": 5.440905079012737e-05,
+    "electron_correction": 3.819344129851743e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:11:00Z",
+    "satellite": 18,
+    "flux": 1.5965824786690064e-05,
+    "observed_flux": 1.5965824786690064e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:11:00Z",
+    "satellite": 18,
+    "flux": 5.828119537909515e-05,
+    "observed_flux": 5.831952876178548e-05,
+    "electron_correction": 3.8333517693445174e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:12:00Z",
+    "satellite": 18,
+    "flux": 1.6036308807088062e-05,
+    "observed_flux": 1.6036308807088062e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:12:00Z",
+    "satellite": 18,
+    "flux": 6.138438766356558e-05,
+    "observed_flux": 6.142264464870095e-05,
+    "electron_correction": 3.826126970807309e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:13:00Z",
+    "satellite": 18,
+    "flux": 1.5643912774976343e-05,
+    "observed_flux": 1.5643912774976343e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:13:00Z",
+    "satellite": 18,
+    "flux": 6.31563671049662e-05,
+    "observed_flux": 6.319519161479548e-05,
+    "electron_correction": 3.882893295781287e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:14:00Z",
+    "satellite": 18,
+    "flux": 1.5096118659130298e-05,
+    "observed_flux": 1.5096118659130298e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:14:00Z",
+    "satellite": 18,
+    "flux": 6.39865902485326e-05,
+    "observed_flux": 6.402571307262406e-05,
+    "electron_correction": 3.9122223682852564e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:15:00Z",
+    "satellite": 18,
+    "flux": 1.447951581212692e-05,
+    "observed_flux": 1.447951581212692e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:15:00Z",
+    "satellite": 18,
+    "flux": 6.41196093056351e-05,
+    "observed_flux": 6.415941606974229e-05,
+    "electron_correction": 3.980454721386195e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:16:00Z",
+    "satellite": 18,
+    "flux": 1.3931567082181573e-05,
+    "observed_flux": 1.3931567082181573e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:16:00Z",
+    "satellite": 18,
+    "flux": 6.37946359347552e-05,
+    "observed_flux": 6.383485742844641e-05,
+    "electron_correction": 4.022225752464692e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:17:00Z",
+    "satellite": 18,
+    "flux": 1.3253991710371338e-05,
+    "observed_flux": 1.3253991710371338e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:17:00Z",
+    "satellite": 18,
+    "flux": 6.272285827435553e-05,
+    "observed_flux": 6.276293424889445e-05,
+    "electron_correction": 4.0079250140934164e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:18:00Z",
+    "satellite": 18,
+    "flux": 1.2667755981965456e-05,
+    "observed_flux": 1.2667755981965456e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:18:00Z",
+    "satellite": 18,
+    "flux": 6.150430999696255e-05,
+    "observed_flux": 6.15446551819332e-05,
+    "electron_correction": 4.034552958387394e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:19:00Z",
+    "satellite": 18,
+    "flux": 1.1854860531457234e-05,
+    "observed_flux": 1.1854860531457234e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:19:00Z",
+    "satellite": 18,
+    "flux": 5.9629648603731766e-05,
+    "observed_flux": 5.9669902839232236e-05,
+    "electron_correction": 4.025602606816392e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:20:00Z",
+    "satellite": 18,
+    "flux": 1.0954039680655114e-05,
+    "observed_flux": 1.0954039680655114e-05,
+    "electron_correction": 0.0,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:20:00Z",
+    "satellite": 18,
+    "flux": 5.735280501539819e-05,
+    "observed_flux": 5.739331027143635e-05,
+    "electron_correction": 4.0504062326363055e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:21:00Z",
+    "satellite": 18,
+    "flux": 9.935296475305222e-06,
+    "observed_flux": 9.996988410421181e-06,
+    "electron_correction": 6.16927380292509e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:21:00Z",
+    "satellite": 18,
+    "flux": 5.4713858844479546e-05,
+    "observed_flux": 5.4754364100517705e-05,
+    "electron_correction": 4.0504001930230515e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:22:00Z",
+    "satellite": 18,
+    "flux": 9.142256203631405e-06,
+    "observed_flux": 9.204592970490921e-06,
+    "electron_correction": 6.23363973772939e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:22:00Z",
+    "satellite": 18,
+    "flux": 5.2233786846045405e-05,
+    "observed_flux": 5.22746195201762e-05,
+    "electron_correction": 4.083443627678207e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:23:00Z",
+    "satellite": 18,
+    "flux": 8.31898159958655e-06,
+    "observed_flux": 8.380733561352827e-06,
+    "electron_correction": 6.175219624537931e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:23:00Z",
+    "satellite": 18,
+    "flux": 4.9645535909803584e-05,
+    "observed_flux": 4.96864304295741e-05,
+    "electron_correction": 4.089622152037009e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:24:00Z",
+    "satellite": 18,
+    "flux": 7.534151791332988e-06,
+    "observed_flux": 7.596204795845551e-06,
+    "electron_correction": 6.205279134974262e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:24:00Z",
+    "satellite": 18,
+    "flux": 4.690624336944893e-05,
+    "observed_flux": 4.694786184700206e-05,
+    "electron_correction": 4.161882216635604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:25:00Z",
+    "satellite": 18,
+    "flux": 6.877237410662929e-06,
+    "observed_flux": 6.939802005945239e-06,
+    "electron_correction": 6.256457396602855e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:25:00Z",
+    "satellite": 18,
+    "flux": 4.438845280674286e-05,
+    "observed_flux": 4.4430515117710456e-05,
+    "electron_correction": 4.206057013789177e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:26:00Z",
+    "satellite": 18,
+    "flux": 6.26951396043296e-06,
+    "observed_flux": 6.332499651762191e-06,
+    "electron_correction": 6.298571264551356e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:26:00Z",
+    "satellite": 18,
+    "flux": 4.191205880488269e-05,
+    "observed_flux": 4.195396468276158e-05,
+    "electron_correction": 4.1906726977458675e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:27:00Z",
+    "satellite": 18,
+    "flux": 5.7060424296651036e-06,
+    "observed_flux": 5.769180461356882e-06,
+    "electron_correction": 6.313806011348788e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:27:00Z",
+    "satellite": 18,
+    "flux": 3.953660780098289e-05,
+    "observed_flux": 3.95784190914128e-05,
+    "electron_correction": 4.1811034634520183e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:28:00Z",
+    "satellite": 18,
+    "flux": 5.197345217311522e-06,
+    "observed_flux": 5.2605391829274595e-06,
+    "electron_correction": 6.319390877251863e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:28:00Z",
+    "satellite": 18,
+    "flux": 3.7277779483702034e-05,
+    "observed_flux": 3.731965261977166e-05,
+    "electron_correction": 4.187068824990092e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:29:00Z",
+    "satellite": 18,
+    "flux": 4.706816980615258e-06,
+    "observed_flux": 4.769962743012002e-06,
+    "electron_correction": 6.314577660759824e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:29:00Z",
+    "satellite": 18,
+    "flux": 3.5010118153877556e-05,
+    "observed_flux": 3.505244603729807e-05,
+    "electron_correction": 4.2325947191557134e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:30:00Z",
+    "satellite": 18,
+    "flux": 4.230803369864589e-06,
+    "observed_flux": 4.293717665859731e-06,
+    "electron_correction": 6.291439547112532e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:30:00Z",
+    "satellite": 18,
+    "flux": 3.273082620580681e-05,
+    "observed_flux": 3.27724264934659e-05,
+    "electron_correction": 4.159710442763753e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:31:00Z",
+    "satellite": 18,
+    "flux": 3.806413587881252e-06,
+    "observed_flux": 3.86897681892151e-06,
+    "electron_correction": 6.25632736728221e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:31:00Z",
+    "satellite": 18,
+    "flux": 3.055771958315745e-05,
+    "observed_flux": 3.0599781894125044e-05,
+    "electron_correction": 4.206188464195293e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:32:00Z",
+    "satellite": 18,
+    "flux": 3.4363765735179186e-06,
+    "observed_flux": 3.498616933939047e-06,
+    "electron_correction": 6.224046700253894e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:32:00Z",
+    "satellite": 18,
+    "flux": 2.8533017029985785e-05,
+    "observed_flux": 2.8574630050570704e-05,
+    "electron_correction": 4.161289979265348e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:33:00Z",
+    "satellite": 18,
+    "flux": 3.1048377877596067e-06,
+    "observed_flux": 3.168056764479843e-06,
+    "electron_correction": 6.321904777450982e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:33:00Z",
+    "satellite": 18,
+    "flux": 2.664466592250392e-05,
+    "observed_flux": 2.6686868295655586e-05,
+    "electron_correction": 4.220115457087559e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:34:00Z",
+    "satellite": 18,
+    "flux": 2.7940898235101486e-06,
+    "observed_flux": 2.8567192202899605e-06,
+    "electron_correction": 6.262954599378645e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:34:00Z",
+    "satellite": 18,
+    "flux": 2.4837372620822862e-05,
+    "observed_flux": 2.4879987904569134e-05,
+    "electron_correction": 4.2616651541038664e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:35:00Z",
+    "satellite": 18,
+    "flux": 2.516613221814623e-06,
+    "observed_flux": 2.5806093617575243e-06,
+    "electron_correction": 6.399603336149084e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:35:00Z",
+    "satellite": 18,
+    "flux": 2.315715937584173e-05,
+    "observed_flux": 2.32003894780064e-05,
+    "electron_correction": 4.3229658075460975e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:36:00Z",
+    "satellite": 18,
+    "flux": 2.2717965748597635e-06,
+    "observed_flux": 2.3355141820502467e-06,
+    "electron_correction": 6.371768535018418e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:36:00Z",
+    "satellite": 18,
+    "flux": 2.1583040506811813e-05,
+    "observed_flux": 2.162580130971037e-05,
+    "electron_correction": 4.2761595153706367e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:37:00Z",
+    "satellite": 18,
+    "flux": 2.0368077002785867e-06,
+    "observed_flux": 2.1013145214965334e-06,
+    "electron_correction": 6.450684253422878e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:37:00Z",
+    "satellite": 18,
+    "flux": 2.003865120059345e-05,
+    "observed_flux": 2.0081719412701204e-05,
+    "electron_correction": 4.306763656813928e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:38:00Z",
+    "satellite": 18,
+    "flux": 1.8462218349668547e-06,
+    "observed_flux": 1.909529828481027e-06,
+    "electron_correction": 6.330807877930056e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:38:00Z",
+    "satellite": 18,
+    "flux": 1.870512824098114e-05,
+    "observed_flux": 1.8747939975582995e-05,
+    "electron_correction": 4.281068299860635e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:39:00Z",
+    "satellite": 18,
+    "flux": 1.679045453784056e-06,
+    "observed_flux": 1.74336230429617e-06,
+    "electron_correction": 6.431682919583182e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:39:00Z",
+    "satellite": 18,
+    "flux": 1.7545897208037786e-05,
+    "observed_flux": 1.758877442625817e-05,
+    "electron_correction": 4.2876461492369344e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:40:00Z",
+    "satellite": 18,
+    "flux": 1.5383043319161516e-06,
+    "observed_flux": 1.601996928002336e-06,
+    "electron_correction": 6.369256766447506e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:40:00Z",
+    "satellite": 18,
+    "flux": 1.6504838640685193e-05,
+    "observed_flux": 1.6547177438042127e-05,
+    "electron_correction": 4.233804418163345e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:41:00Z",
+    "satellite": 18,
+    "flux": 1.4049694527784595e-06,
+    "observed_flux": 1.4689780982735101e-06,
+    "electron_correction": 6.400857444077701e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:41:00Z",
+    "satellite": 18,
+    "flux": 1.5545530914096162e-05,
+    "observed_flux": 1.5587900634272955e-05,
+    "electron_correction": 4.236889949993383e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:42:00Z",
+    "satellite": 18,
+    "flux": 1.2801766615666565e-06,
+    "observed_flux": 1.343999997516221e-06,
+    "electron_correction": 6.382326489529078e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:42:00Z",
+    "satellite": 18,
+    "flux": 1.4640520930697676e-05,
+    "observed_flux": 1.4683163499285001e-05,
+    "electron_correction": 4.264313346880044e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:43:00Z",
+    "satellite": 18,
+    "flux": 1.170899736280262e-06,
+    "observed_flux": 1.234803676197771e-06,
+    "electron_correction": 6.390393281208162e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:43:00Z",
+    "satellite": 18,
+    "flux": 1.3808579751639627e-05,
+    "observed_flux": 1.3850757568434346e-05,
+    "electron_correction": 4.2177703107881825e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:44:00Z",
+    "satellite": 18,
+    "flux": 1.0647521548889927e-06,
+    "observed_flux": 1.128181452259014e-06,
+    "electron_correction": 6.342926184288444e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:44:00Z",
+    "satellite": 18,
+    "flux": 1.3007103007112164e-05,
+    "observed_flux": 1.304904799326323e-05,
+    "electron_correction": 4.1944751671962877e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:45:00Z",
+    "satellite": 18,
+    "flux": 9.764397645994904e-07,
+    "observed_flux": 1.0401995496067684e-06,
+    "electron_correction": 6.375974948014118e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:45:00Z",
+    "satellite": 18,
+    "flux": 1.2313383194850758e-05,
+    "observed_flux": 1.2355465514701791e-05,
+    "electron_correction": 4.208203208122541e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:46:00Z",
+    "satellite": 18,
+    "flux": 9.086970749194734e-07,
+    "observed_flux": 9.727344831844675e-07,
+    "electron_correction": 6.403735852700265e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:46:00Z",
+    "satellite": 18,
+    "flux": 1.1766874195018318e-05,
+    "observed_flux": 1.1809422176156659e-05,
+    "electron_correction": 4.2548496281824555e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:47:00Z",
+    "satellite": 18,
+    "flux": 8.400192541557772e-07,
+    "observed_flux": 9.036789947458601e-07,
+    "electron_correction": 6.36597476955103e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:47:00Z",
+    "satellite": 18,
+    "flux": 1.1235918464080896e-05,
+    "observed_flux": 1.1278798410785384e-05,
+    "electron_correction": 4.287964827653923e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:48:00Z",
+    "satellite": 18,
+    "flux": 7.693396355534787e-07,
+    "observed_flux": 8.33510114262026e-07,
+    "electron_correction": 6.417047160311995e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:48:00Z",
+    "satellite": 18,
+    "flux": 1.0675624253053684e-05,
+    "observed_flux": 1.0718146768340375e-05,
+    "electron_correction": 4.2521929088934485e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:49:00Z",
+    "satellite": 18,
+    "flux": 7.133093617994746e-07,
+    "observed_flux": 7.779697739351832e-07,
+    "electron_correction": 6.466043345199068e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:49:00Z",
+    "satellite": 18,
+    "flux": 1.018894818116678e-05,
+    "observed_flux": 1.0231530723103788e-05,
+    "electron_correction": 4.258248154087596e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:50:00Z",
+    "satellite": 18,
+    "flux": 6.790147608626285e-07,
+    "observed_flux": 7.43067516850715e-07,
+    "electron_correction": 6.405277019894129e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:50:00Z",
+    "satellite": 18,
+    "flux": 9.86804752756143e-06,
+    "observed_flux": 9.910213520925026e-06,
+    "electron_correction": 4.216578730620313e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:51:00Z",
+    "satellite": 18,
+    "flux": 6.719541829625086e-07,
+    "observed_flux": 7.354657327596215e-07,
+    "electron_correction": 6.35115355862581e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:51:00Z",
+    "satellite": 18,
+    "flux": 9.685986697149929e-06,
+    "observed_flux": 9.727937140269205e-06,
+    "electron_correction": 4.1951039975174353e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:52:00Z",
+    "satellite": 18,
+    "flux": 6.606589977309341e-07,
+    "observed_flux": 7.242613264679676e-07,
+    "electron_correction": 6.36023500533156e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:52:00Z",
+    "satellite": 18,
+    "flux": 9.483359463047236e-06,
+    "observed_flux": 9.524857887299731e-06,
+    "electron_correction": 4.149839938349942e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:53:00Z",
+    "satellite": 18,
+    "flux": 6.587686698367179e-07,
+    "observed_flux": 7.231910217342374e-07,
+    "electron_correction": 6.442233768666483e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:53:00Z",
+    "satellite": 18,
+    "flux": 9.303448678110726e-06,
+    "observed_flux": 9.344769750896376e-06,
+    "electron_correction": 4.132118291977349e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:54:00Z",
+    "satellite": 18,
+    "flux": 6.556187486239651e-07,
+    "observed_flux": 7.202374945336487e-07,
+    "electron_correction": 6.461878143682043e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:54:00Z",
+    "satellite": 18,
+    "flux": 9.095799214264844e-06,
+    "observed_flux": 9.137545021076221e-06,
+    "electron_correction": 4.174546930357792e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:55:00Z",
+    "satellite": 18,
+    "flux": 6.423862828341953e-07,
+    "observed_flux": 7.053545800772554e-07,
+    "electron_correction": 6.29683114539148e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:55:00Z",
+    "satellite": 18,
+    "flux": 8.851939128362574e-06,
+    "observed_flux": 8.893828635336831e-06,
+    "electron_correction": 4.189011804101028e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:56:00Z",
+    "satellite": 18,
+    "flux": 6.247454962249321e-07,
+    "observed_flux": 6.879430429762579e-07,
+    "electron_correction": 6.319750411876157e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:56:00Z",
+    "satellite": 18,
+    "flux": 8.603933565609623e-06,
+    "observed_flux": 8.645649359095842e-06,
+    "electron_correction": 4.1715541243547705e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:57:00Z",
+    "satellite": 18,
+    "flux": 5.969289986751392e-07,
+    "observed_flux": 6.610436003029463e-07,
+    "electron_correction": 6.41145732060977e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:57:00Z",
+    "satellite": 18,
+    "flux": 8.300517038151156e-06,
+    "observed_flux": 8.341439752257429e-06,
+    "electron_correction": 4.092228778063145e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:58:00Z",
+    "satellite": 18,
+    "flux": 5.637427307192411e-07,
+    "observed_flux": 6.273972985582077e-07,
+    "electron_correction": 6.365459626067604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:58:00Z",
+    "satellite": 18,
+    "flux": 7.941749572637491e-06,
+    "observed_flux": 7.98287510406226e-06,
+    "electron_correction": 4.112538576350744e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:59:00Z",
+    "satellite": 18,
+    "flux": 5.350761398403847e-07,
+    "observed_flux": 5.990726208437991e-07,
+    "electron_correction": 6.399648810884173e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T18:59:00Z",
+    "satellite": 18,
+    "flux": 7.59429576646653e-06,
+    "observed_flux": 7.635620931978337e-06,
+    "electron_correction": 4.132518327537582e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:00:00Z",
+    "satellite": 18,
+    "flux": 5.057663088336994e-07,
+    "observed_flux": 5.697716574104561e-07,
+    "electron_correction": 6.400536989303873e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:00:00Z",
+    "satellite": 18,
+    "flux": 7.242545962071745e-06,
+    "observed_flux": 7.2842340159695596e-06,
+    "electron_correction": 4.1687933105549746e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:01:00Z",
+    "satellite": 18,
+    "flux": 4.7290029669966316e-07,
+    "observed_flux": 5.372893951971491e-07,
+    "electron_correction": 6.438908428663126e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:01:00Z",
+    "satellite": 18,
+    "flux": 6.913561264809687e-06,
+    "observed_flux": 6.955752724024933e-06,
+    "electron_correction": 4.2191420135395674e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:02:00Z",
+    "satellite": 18,
+    "flux": 4.5284281213753275e-07,
+    "observed_flux": 5.161860485713987e-07,
+    "electron_correction": 6.334322932843861e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:02:00Z",
+    "satellite": 18,
+    "flux": 6.661789029749343e-06,
+    "observed_flux": 6.704048701067222e-06,
+    "electron_correction": 4.225957539460978e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:03:00Z",
+    "satellite": 18,
+    "flux": 4.3869536625607e-07,
+    "observed_flux": 5.03109163219051e-07,
+    "electron_correction": 6.441378985755364e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:03:00Z",
+    "satellite": 18,
+    "flux": 6.490846772067016e-06,
+    "observed_flux": 6.533003215736244e-06,
+    "electron_correction": 4.215653959249721e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:04:00Z",
+    "satellite": 18,
+    "flux": 4.2072096562151273e-07,
+    "observed_flux": 4.853342261412763e-07,
+    "electron_correction": 6.461327473061829e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:04:00Z",
+    "satellite": 18,
+    "flux": 6.281286005105358e-06,
+    "observed_flux": 6.322707122308202e-06,
+    "electron_correction": 4.142138720908406e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:05:00Z",
+    "satellite": 18,
+    "flux": 3.968573025758815e-07,
+    "observed_flux": 4.6174756107575377e-07,
+    "electron_correction": 6.489025849987229e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:05:00Z",
+    "satellite": 18,
+    "flux": 6.011940513417358e-06,
+    "observed_flux": 6.053851848264458e-06,
+    "electron_correction": 4.191148050836091e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:06:00Z",
+    "satellite": 18,
+    "flux": 3.7787518181175983e-07,
+    "observed_flux": 4.4223008899280103e-07,
+    "electron_correction": 6.435488586475913e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:06:00Z",
+    "satellite": 18,
+    "flux": 5.7941238083003554e-06,
+    "observed_flux": 5.836250238644425e-06,
+    "electron_correction": 4.2126821142574045e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:07:00Z",
+    "satellite": 18,
+    "flux": 3.6114488466409966e-07,
+    "observed_flux": 4.252191274645156e-07,
+    "electron_correction": 6.407422858956124e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:07:00Z",
+    "satellite": 18,
+    "flux": 5.619819148705574e-06,
+    "observed_flux": 5.661966497427784e-06,
+    "electron_correction": 4.2147522805180415e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:08:00Z",
+    "satellite": 18,
+    "flux": 3.397037460217689e-07,
+    "observed_flux": 4.0386584032603423e-07,
+    "electron_correction": 6.416209430426534e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:08:00Z",
+    "satellite": 18,
+    "flux": 5.448619958769996e-06,
+    "observed_flux": 5.490342118719127e-06,
+    "electron_correction": 4.172231626853318e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:09:00Z",
+    "satellite": 18,
+    "flux": 3.230961453937198e-07,
+    "observed_flux": 3.8759179687986034e-07,
+    "electron_correction": 6.449563727528584e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:09:00Z",
+    "satellite": 18,
+    "flux": 5.2551158660207875e-06,
+    "observed_flux": 5.2968071031500585e-06,
+    "electron_correction": 4.169150358279694e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:10:00Z",
+    "satellite": 18,
+    "flux": 3.043801086732856e-07,
+    "observed_flux": 3.6885251120111207e-07,
+    "electron_correction": 6.447240252782649e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:10:00Z",
+    "satellite": 18,
+    "flux": 5.044677436671918e-06,
+    "observed_flux": 5.08621496919659e-06,
+    "electron_correction": 4.153757160452187e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:11:00Z",
+    "satellite": 18,
+    "flux": 2.959324376661243e-07,
+    "observed_flux": 3.604830851600127e-07,
+    "electron_correction": 6.455065459931575e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:11:00Z",
+    "satellite": 18,
+    "flux": 4.888387593382504e-06,
+    "observed_flux": 4.930257546220673e-06,
+    "electron_correction": 4.1869881783895835e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:12:00Z",
+    "satellite": 18,
+    "flux": 2.882134992887586e-07,
+    "observed_flux": 3.509934458634234e-07,
+    "electron_correction": 6.277993946923743e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:12:00Z",
+    "satellite": 18,
+    "flux": 4.7838939281064086e-06,
+    "observed_flux": 4.825218638870865e-06,
+    "electron_correction": 4.1324849320290014e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:13:00Z",
+    "satellite": 18,
+    "flux": 2.780396641810512e-07,
+    "observed_flux": 3.4197415743619786e-07,
+    "electron_correction": 6.393450036057402e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:13:00Z",
+    "satellite": 18,
+    "flux": 4.709096629085252e-06,
+    "observed_flux": 4.750298103317618e-06,
+    "electron_correction": 4.120126817497294e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:14:00Z",
+    "satellite": 18,
+    "flux": 2.675872110557975e-07,
+    "observed_flux": 3.310952649826504e-07,
+    "electron_correction": 6.350803261057081e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:14:00Z",
+    "satellite": 18,
+    "flux": 4.603909019351704e-06,
+    "observed_flux": 4.644947239285102e-06,
+    "electron_correction": 4.1037839793034436e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:15:00Z",
+    "satellite": 18,
+    "flux": 2.5265546810260275e-07,
+    "observed_flux": 3.1548702850159316e-07,
+    "electron_correction": 6.28315603989904e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:15:00Z",
+    "satellite": 18,
+    "flux": 4.48213859272073e-06,
+    "observed_flux": 4.522757990343962e-06,
+    "electron_correction": 4.061952907363775e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:16:00Z",
+    "satellite": 18,
+    "flux": 2.459792369791103e-07,
+    "observed_flux": 3.0899735747880186e-07,
+    "electron_correction": 6.301812049969158e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:16:00Z",
+    "satellite": 18,
+    "flux": 4.371825980342692e-06,
+    "observed_flux": 4.412507678352995e-06,
+    "electron_correction": 4.068185432970495e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:17:00Z",
+    "satellite": 18,
+    "flux": 2.3286349914997118e-07,
+    "observed_flux": 2.9617280006277724e-07,
+    "electron_correction": 6.330931512366078e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:17:00Z",
+    "satellite": 18,
+    "flux": 4.267163149052067e-06,
+    "observed_flux": 4.307622930355137e-06,
+    "electron_correction": 4.04598630154851e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:18:00Z",
+    "satellite": 18,
+    "flux": 2.2289371770511934e-07,
+    "observed_flux": 2.86641892444095e-07,
+    "electron_correction": 6.374816052812093e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:18:00Z",
+    "satellite": 18,
+    "flux": 4.149060714553343e-06,
+    "observed_flux": 4.190003892290406e-06,
+    "electron_correction": 4.094307115565243e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:19:00Z",
+    "satellite": 18,
+    "flux": 2.1108672854097676e-07,
+    "observed_flux": 2.750291230313451e-07,
+    "electron_correction": 6.394240159579567e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:19:00Z",
+    "satellite": 18,
+    "flux": 4.035619440401206e-06,
+    "observed_flux": 4.076330242241966e-06,
+    "electron_correction": 4.071098302915743e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:20:00Z",
+    "satellite": 18,
+    "flux": 2.0082782725694415e-07,
+    "observed_flux": 2.643668892687856e-07,
+    "electron_correction": 6.353906911726881e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:20:00Z",
+    "satellite": 18,
+    "flux": 3.913124146492919e-06,
+    "observed_flux": 3.954106432502158e-06,
+    "electron_correction": 4.0982275351097996e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:21:00Z",
+    "satellite": 18,
+    "flux": 1.9464727074591792e-07,
+    "observed_flux": 2.5721610086293367e-07,
+    "electron_correction": 6.256883722244311e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:21:00Z",
+    "satellite": 18,
+    "flux": 3.8069154015829554e-06,
+    "observed_flux": 3.847505013254704e-06,
+    "electron_correction": 4.058948732676981e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:22:00Z",
+    "satellite": 18,
+    "flux": 1.862812553099502e-07,
+    "observed_flux": 2.4996072056637786e-07,
+    "electron_correction": 6.3679472361855e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:22:00Z",
+    "satellite": 18,
+    "flux": 3.7222489481791854e-06,
+    "observed_flux": 3.762254209505045e-06,
+    "electron_correction": 4.000538567083822e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:23:00Z",
+    "satellite": 18,
+    "flux": 1.7920962136486196e-07,
+    "observed_flux": 2.433668555568147e-07,
+    "electron_correction": 6.415724840280745e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:23:00Z",
+    "satellite": 18,
+    "flux": 3.6435224046726944e-06,
+    "observed_flux": 3.683572913359967e-06,
+    "electron_correction": 4.005041276400334e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:24:00Z",
+    "satellite": 18,
+    "flux": 1.7320330414349883e-07,
+    "observed_flux": 2.3659896442040917e-07,
+    "electron_correction": 6.339567448776506e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:24:00Z",
+    "satellite": 18,
+    "flux": 3.5784685223916313e-06,
+    "observed_flux": 3.618643631853047e-06,
+    "electron_correction": 4.017510590870188e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:25:00Z",
+    "satellite": 18,
+    "flux": 1.715904573984517e-07,
+    "observed_flux": 2.353241086439084e-07,
+    "electron_correction": 6.373365124545671e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:25:00Z",
+    "satellite": 18,
+    "flux": 3.5236073472333374e-06,
+    "observed_flux": 3.5635646327136783e-06,
+    "electron_correction": 3.995735298190084e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:26:00Z",
+    "satellite": 18,
+    "flux": 1.6761033805323677e-07,
+    "observed_flux": 2.3010424854419398e-07,
+    "electron_correction": 6.249391759638456e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:26:00Z",
+    "satellite": 18,
+    "flux": 3.47329455507861e-06,
+    "observed_flux": 3.513438741720165e-06,
+    "electron_correction": 4.014421151055103e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:27:00Z",
+    "satellite": 18,
+    "flux": 1.634547999174174e-07,
+    "observed_flux": 2.2683261136080546e-07,
+    "electron_correction": 6.33778043379607e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:27:00Z",
+    "satellite": 18,
+    "flux": 3.4301713185413973e-06,
+    "observed_flux": 3.4694919577304972e-06,
+    "electron_correction": 3.93206214255315e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:28:00Z",
+    "satellite": 18,
+    "flux": 1.5650091711449932e-07,
+    "observed_flux": 2.1948068251731456e-07,
+    "electron_correction": 6.29797725082426e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:28:00Z",
+    "satellite": 18,
+    "flux": 3.3775042993511306e-06,
+    "observed_flux": 3.4163936106779147e-06,
+    "electron_correction": 3.888931132678408e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:29:00Z",
+    "satellite": 18,
+    "flux": 1.5733903069303778e-07,
+    "observed_flux": 2.19782194221807e-07,
+    "electron_correction": 6.244317063419658e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:29:00Z",
+    "satellite": 18,
+    "flux": 3.3603703286644304e-06,
+    "observed_flux": 3.3989076655416284e-06,
+    "electron_correction": 3.8537447011322e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:30:00Z",
+    "satellite": 18,
+    "flux": 1.5532086194980366e-07,
+    "observed_flux": 2.1919048265317542e-07,
+    "electron_correction": 6.386962070337177e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:30:00Z",
+    "satellite": 18,
+    "flux": 3.3777889711927855e-06,
+    "observed_flux": 3.4163651889684843e-06,
+    "electron_correction": 3.857639541138269e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:31:00Z",
+    "satellite": 18,
+    "flux": 1.626625589778996e-07,
+    "observed_flux": 2.2487493822609395e-07,
+    "electron_correction": 6.221237924819434e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:31:00Z",
+    "satellite": 18,
+    "flux": 3.4325655633438146e-06,
+    "observed_flux": 3.4715635592874605e-06,
+    "electron_correction": 3.899798528550491e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:32:00Z",
+    "satellite": 18,
+    "flux": 1.598956345105762e-07,
+    "observed_flux": 2.2280062239588005e-07,
+    "electron_correction": 6.290499499073121e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:32:00Z",
+    "satellite": 18,
+    "flux": 3.42131329489348e-06,
+    "observed_flux": 3.460356083451188e-06,
+    "electron_correction": 3.9042610922024323e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:33:00Z",
+    "satellite": 18,
+    "flux": 1.5121895557967946e-07,
+    "observed_flux": 2.14232287021332e-07,
+    "electron_correction": 6.301333144165255e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:33:00Z",
+    "satellite": 18,
+    "flux": 3.3541057291586185e-06,
+    "observed_flux": 3.3938722481252626e-06,
+    "electron_correction": 3.9766387516237955e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:34:00Z",
+    "satellite": 18,
+    "flux": 1.4893558386575023e-07,
+    "observed_flux": 2.100123879245075e-07,
+    "electron_correction": 6.107681116418462e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:34:00Z",
+    "satellite": 18,
+    "flux": 3.314724835945526e-06,
+    "observed_flux": 3.3543899462529225e-06,
+    "electron_correction": 3.9665124518251105e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:35:00Z",
+    "satellite": 18,
+    "flux": 1.5143341158818657e-07,
+    "observed_flux": 2.141929087429162e-07,
+    "electron_correction": 6.275949715472962e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:35:00Z",
+    "satellite": 18,
+    "flux": 3.333133918204112e-06,
+    "observed_flux": 3.3728683774825186e-06,
+    "electron_correction": 3.9734455725692897e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:36:00Z",
+    "satellite": 18,
+    "flux": 1.5866856983848265e-07,
+    "observed_flux": 2.2053724535453512e-07,
+    "electron_correction": 6.18686684106251e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:36:00Z",
+    "satellite": 18,
+    "flux": 3.34766332343861e-06,
+    "observed_flux": 3.387889364603325e-06,
+    "electron_correction": 4.022599497943702e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:37:00Z",
+    "satellite": 18,
+    "flux": 1.5444251744156645e-07,
+    "observed_flux": 2.1674172501207067e-07,
+    "electron_correction": 6.229920757050422e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:37:00Z",
+    "satellite": 18,
+    "flux": 3.330147819724516e-06,
+    "observed_flux": 3.370780177647248e-06,
+    "electron_correction": 4.0632400555296044e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:38:00Z",
+    "satellite": 18,
+    "flux": 1.4829555539108696e-07,
+    "observed_flux": 2.100654796777235e-07,
+    "electron_correction": 6.176992428663652e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:38:00Z",
+    "satellite": 18,
+    "flux": 3.291857183285174e-06,
+    "observed_flux": 3.3320234251732472e-06,
+    "electron_correction": 4.016610688495348e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:39:00Z",
+    "satellite": 18,
+    "flux": 1.4142374027414917e-07,
+    "observed_flux": 2.0376712939196295e-07,
+    "electron_correction": 6.234338911781379e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:39:00Z",
+    "satellite": 18,
+    "flux": 3.211531748092966e-06,
+    "observed_flux": 3.251202770115924e-06,
+    "electron_correction": 3.9671135709795635e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:40:00Z",
+    "satellite": 18,
+    "flux": 1.3259293041301135e-07,
+    "observed_flux": 1.9567480080695532e-07,
+    "electron_correction": 6.308187749937133e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:40:00Z",
+    "satellite": 18,
+    "flux": 3.131776111331419e-06,
+    "observed_flux": 3.1718066111352528e-06,
+    "electron_correction": 4.0030467829410554e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:41:00Z",
+    "satellite": 18,
+    "flux": 1.320816522820678e-07,
+    "observed_flux": 1.9484305369132926e-07,
+    "electron_correction": 6.276140140926145e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:41:00Z",
+    "satellite": 18,
+    "flux": 3.0686744594277116e-06,
+    "observed_flux": 3.1087488423509058e-06,
+    "electron_correction": 4.007439713404892e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:42:00Z",
+    "satellite": 18,
+    "flux": 1.2834615858992038e-07,
+    "observed_flux": 1.9042182941575447e-07,
+    "electron_correction": 6.20756708258341e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:42:00Z",
+    "satellite": 18,
+    "flux": 3.0293379040813306e-06,
+    "observed_flux": 3.069274953304557e-06,
+    "electron_correction": 3.993691066739302e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:43:00Z",
+    "satellite": 18,
+    "flux": 1.2925710279887426e-07,
+    "observed_flux": 1.9123011441024573e-07,
+    "electron_correction": 6.197301161137148e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:43:00Z",
+    "satellite": 18,
+    "flux": 3.023867066076491e-06,
+    "observed_flux": 3.063052417928702e-06,
+    "electron_correction": 3.9185163558386193e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:44:00Z",
+    "satellite": 18,
+    "flux": 1.259084996263482e-07,
+    "observed_flux": 1.872727040108657e-07,
+    "electron_correction": 6.136419727909015e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:44:00Z",
+    "satellite": 18,
+    "flux": 2.95600830213516e-06,
+    "observed_flux": 2.9950988391647115e-06,
+    "electron_correction": 3.9090441106282015e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:45:00Z",
+    "satellite": 18,
+    "flux": 1.1984725745151081e-07,
+    "observed_flux": 1.8163142101457197e-07,
+    "electron_correction": 6.17841564576338e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:45:00Z",
+    "satellite": 18,
+    "flux": 2.9020204692642437e-06,
+    "observed_flux": 2.9401371648418717e-06,
+    "electron_correction": 3.811659610164497e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:46:00Z",
+    "satellite": 18,
+    "flux": 1.1936110411170375e-07,
+    "observed_flux": 1.8052088535114308e-07,
+    "electron_correction": 6.115977413401197e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:46:00Z",
+    "satellite": 18,
+    "flux": 2.8467768515838543e-06,
+    "observed_flux": 2.884316245399532e-06,
+    "electron_correction": 3.753948973894694e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:47:00Z",
+    "satellite": 18,
+    "flux": 1.1679560429911362e-07,
+    "observed_flux": 1.779300049520316e-07,
+    "electron_correction": 6.113440775834533e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:47:00Z",
+    "satellite": 18,
+    "flux": 2.8012830171064707e-06,
+    "observed_flux": 2.83867962025397e-06,
+    "electron_correction": 3.7396599594785584e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:48:00Z",
+    "satellite": 18,
+    "flux": 1.161009848260619e-07,
+    "observed_flux": 1.771114028770171e-07,
+    "electron_correction": 6.101041094552784e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:48:00Z",
+    "satellite": 18,
+    "flux": 2.7861165108333807e-06,
+    "observed_flux": 2.823121121764416e-06,
+    "electron_correction": 3.700452566590684e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:49:00Z",
+    "satellite": 18,
+    "flux": 1.1631862406602522e-07,
+    "observed_flux": 1.7671372631866689e-07,
+    "electron_correction": 6.039510225264166e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:49:00Z",
+    "satellite": 18,
+    "flux": 2.7611331461230293e-06,
+    "observed_flux": 2.798452442220878e-06,
+    "electron_correction": 3.7319384915690534e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:50:00Z",
+    "satellite": 18,
+    "flux": 1.1286415002587091e-07,
+    "observed_flux": 1.738412720442284e-07,
+    "electron_correction": 6.097712201835748e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:50:00Z",
+    "satellite": 18,
+    "flux": 2.7187468276679283e-06,
+    "observed_flux": 2.7561650313145947e-06,
+    "electron_correction": 3.741826404279891e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:51:00Z",
+    "satellite": 18,
+    "flux": 1.1161161950212772e-07,
+    "observed_flux": 1.719863575999625e-07,
+    "electron_correction": 6.037473099240742e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:51:00Z",
+    "satellite": 18,
+    "flux": 2.716001063163276e-06,
+    "observed_flux": 2.752723048615735e-06,
+    "electron_correction": 3.6721949925322406e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:52:00Z",
+    "satellite": 18,
+    "flux": 1.1113899489600954e-07,
+    "observed_flux": 1.717983622029351e-07,
+    "electron_correction": 6.06593602014982e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:52:00Z",
+    "satellite": 18,
+    "flux": 2.7080695872427896e-06,
+    "observed_flux": 2.7456085263111163e-06,
+    "electron_correction": 3.753904920245077e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:53:00Z",
+    "satellite": 18,
+    "flux": 1.1458648430107132e-07,
+    "observed_flux": 1.7415744935078692e-07,
+    "electron_correction": 5.9570968602429275e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:53:00Z",
+    "satellite": 18,
+    "flux": 2.6873733531829203e-06,
+    "observed_flux": 2.7249511731497478e-06,
+    "electron_correction": 3.7577866152105344e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:54:00Z",
+    "satellite": 18,
+    "flux": 1.1677655464836789e-07,
+    "observed_flux": 1.74032351196729e-07,
+    "electron_correction": 5.7255789442933747e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:54:00Z",
+    "satellite": 18,
+    "flux": 2.666653472260805e-06,
+    "observed_flux": 2.7043438421969768e-06,
+    "electron_correction": 3.769034151446249e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:55:00Z",
+    "satellite": 18,
+    "flux": 1.1358559248719757e-07,
+    "observed_flux": 1.7105023175645329e-07,
+    "electron_correction": 5.746464282196939e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:55:00Z",
+    "satellite": 18,
+    "flux": 2.6383486328995787e-06,
+    "observed_flux": 2.6759753382066265e-06,
+    "electron_correction": 3.7626556093073305e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:56:00Z",
+    "satellite": 18,
+    "flux": 1.0788294702024359e-07,
+    "observed_flux": 1.6762237464718055e-07,
+    "electron_correction": 5.973942762693696e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:56:00Z",
+    "satellite": 18,
+    "flux": 2.6088505364896264e-06,
+    "observed_flux": 2.6465011160325957e-06,
+    "electron_correction": 3.7650632833674536e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:57:00Z",
+    "satellite": 18,
+    "flux": 1.0486297696843394e-07,
+    "observed_flux": 1.6524178647614463e-07,
+    "electron_correction": 6.037880950771068e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:57:00Z",
+    "satellite": 18,
+    "flux": 2.586418304417748e-06,
+    "observed_flux": 2.6245404569635866e-06,
+    "electron_correction": 3.8122301759813126e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:58:00Z",
+    "satellite": 18,
+    "flux": 1.0123080329549339e-07,
+    "observed_flux": 1.6122251622618933e-07,
+    "electron_correction": 5.999171293069594e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:58:00Z",
+    "satellite": 18,
+    "flux": 2.5300887500634417e-06,
+    "observed_flux": 2.5686101707833586e-06,
+    "electron_correction": 3.852143137805797e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:59:00Z",
+    "satellite": 18,
+    "flux": 9.964473690615705e-08,
+    "observed_flux": 1.5931759378418064e-07,
+    "electron_correction": 5.967284977259624e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T19:59:00Z",
+    "satellite": 18,
+    "flux": 2.4850287445588037e-06,
+    "observed_flux": 2.5234792246919824e-06,
+    "electron_correction": 3.8450359340913565e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:00:00Z",
+    "satellite": 18,
+    "flux": 9.505909304152738e-08,
+    "observed_flux": 1.5566811839562433e-07,
+    "electron_correction": 6.060903245952431e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:00:00Z",
+    "satellite": 18,
+    "flux": 2.451106865919428e-06,
+    "observed_flux": 2.4895186925277812e-06,
+    "electron_correction": 3.8411791081216506e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:01:00Z",
+    "satellite": 18,
+    "flux": 9.990429106210286e-08,
+    "observed_flux": 1.6006909220322996e-07,
+    "electron_correction": 6.016480824655446e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:01:00Z",
+    "satellite": 18,
+    "flux": 2.486680159563548e-06,
+    "observed_flux": 2.5245647066185484e-06,
+    "electron_correction": 3.788468561083391e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:02:00Z",
+    "satellite": 18,
+    "flux": 1.0956193818856264e-07,
+    "observed_flux": 1.694080822289834e-07,
+    "electron_correction": 5.984615114584813e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:02:00Z",
+    "satellite": 18,
+    "flux": 2.5493036446277983e-06,
+    "observed_flux": 2.5868412194540724e-06,
+    "electron_correction": 3.753768140768443e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:03:00Z",
+    "satellite": 18,
+    "flux": 1.0284674800686844e-07,
+    "observed_flux": 1.6214578124618129e-07,
+    "electron_correction": 5.929903679202653e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:03:00Z",
+    "satellite": 18,
+    "flux": 2.534477516746847e-06,
+    "observed_flux": 2.571594450273551e-06,
+    "electron_correction": 3.7116937079417767e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:04:00Z",
+    "satellite": 18,
+    "flux": 1.0958338236832788e-07,
+    "observed_flux": 1.6812970216051326e-07,
+    "electron_correction": 5.8546319792185386e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:04:00Z",
+    "satellite": 18,
+    "flux": 2.5713356990308966e-06,
+    "observed_flux": 2.608131580927875e-06,
+    "electron_correction": 3.6795793079136274e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:05:00Z",
+    "satellite": 18,
+    "flux": 1.053083238389263e-07,
+    "observed_flux": 1.642633975507124e-07,
+    "electron_correction": 5.895507726449978e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:05:00Z",
+    "satellite": 18,
+    "flux": 2.568289801274659e-06,
+    "observed_flux": 2.6052946395793697e-06,
+    "electron_correction": 3.7004749486868604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:06:00Z",
+    "satellite": 18,
+    "flux": 9.370522491281008e-08,
+    "observed_flux": 1.5266833486293763e-07,
+    "electron_correction": 5.896310639741387e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:06:00Z",
+    "satellite": 18,
+    "flux": 2.4537130229873583e-06,
+    "observed_flux": 2.489817688910989e-06,
+    "electron_correction": 3.610448118251952e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:07:00Z",
+    "satellite": 18,
+    "flux": 9.242315002211399e-08,
+    "observed_flux": 1.516349925623217e-07,
+    "electron_correction": 5.921183188206669e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:07:00Z",
+    "satellite": 18,
+    "flux": 2.3805800992704462e-06,
+    "observed_flux": 2.4166265575331636e-06,
+    "electron_correction": 3.604637299758906e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:08:00Z",
+    "satellite": 18,
+    "flux": 9.032184067336857e-08,
+    "observed_flux": 1.5001148767623818e-07,
+    "electron_correction": 5.96896470028696e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:08:00Z",
+    "satellite": 18,
+    "flux": 2.3487596081395168e-06,
+    "observed_flux": 2.3847026113799075e-06,
+    "electron_correction": 3.5942989029535966e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:09:00Z",
+    "satellite": 18,
+    "flux": 9.160523717355318e-08,
+    "observed_flux": 1.509999663085182e-07,
+    "electron_correction": 5.939472202953766e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:09:00Z",
+    "satellite": 18,
+    "flux": 2.32702336688817e-06,
+    "observed_flux": 2.362739223826793e-06,
+    "electron_correction": 3.5715729040930455e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:10:00Z",
+    "satellite": 18,
+    "flux": 8.961131214846318e-08,
+    "observed_flux": 1.4950300908367353e-07,
+    "electron_correction": 5.98917040406377e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:10:00Z",
+    "satellite": 18,
+    "flux": 2.3157197119871853e-06,
+    "observed_flux": 2.3516538476542337e-06,
+    "electron_correction": 3.593414987790311e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:11:00Z",
+    "satellite": 18,
+    "flux": 9.463867201020548e-08,
+    "observed_flux": 1.53412045733603e-07,
+    "electron_correction": 5.8773373723397526e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:11:00Z",
+    "satellite": 18,
+    "flux": 2.3159761894930853e-06,
+    "observed_flux": 2.3525690266978927e-06,
+    "electron_correction": 3.659262759470039e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:12:00Z",
+    "satellite": 18,
+    "flux": 8.892300229490502e-08,
+    "observed_flux": 1.4831188366315473e-07,
+    "electron_correction": 5.9388877815536034e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:12:00Z",
+    "satellite": 18,
+    "flux": 2.267688842039206e-06,
+    "observed_flux": 2.3047957711241907e-06,
+    "electron_correction": 3.710691487412987e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:13:00Z",
+    "satellite": 18,
+    "flux": 8.760211755998171e-08,
+    "observed_flux": 1.4651820379185665e-07,
+    "electron_correction": 5.8916079126447585e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:13:00Z",
+    "satellite": 18,
+    "flux": 2.2284841634245822e-06,
+    "observed_flux": 2.265095190523425e-06,
+    "electron_correction": 3.661101644070186e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:14:00Z",
+    "satellite": 18,
+    "flux": 8.699326770056359e-08,
+    "observed_flux": 1.4661928560144588e-07,
+    "electron_correction": 5.962601790088229e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:14:00Z",
+    "satellite": 18,
+    "flux": 2.228024868600187e-06,
+    "observed_flux": 2.265257307954016e-06,
+    "electron_correction": 3.723240027397878e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:15:00Z",
+    "satellite": 18,
+    "flux": 8.97395295851311e-08,
+    "observed_flux": 1.4903433509516617e-07,
+    "electron_correction": 5.9294809062748755e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:15:00Z",
+    "satellite": 18,
+    "flux": 2.222720695499447e-06,
+    "observed_flux": 2.25986264013045e-06,
+    "electron_correction": 3.714198015813963e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:16:00Z",
+    "satellite": 18,
+    "flux": 8.865995937412663e-08,
+    "observed_flux": 1.4747901389000617e-07,
+    "electron_correction": 5.8819047410452185e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:16:00Z",
+    "satellite": 18,
+    "flux": 2.2065037228458095e-06,
+    "observed_flux": 2.2438005089497892e-06,
+    "electron_correction": 3.729679676212072e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:17:00Z",
+    "satellite": 18,
+    "flux": 8.627701220120798e-08,
+    "observed_flux": 1.4545719295711024e-07,
+    "electron_correction": 5.918017720318858e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:17:00Z",
+    "satellite": 18,
+    "flux": 2.2077765606809407e-06,
+    "observed_flux": 2.243984454253223e-06,
+    "electron_correction": 3.620781541258111e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:18:00Z",
+    "satellite": 18,
+    "flux": 8.676237683857835e-08,
+    "observed_flux": 1.4465540232322383e-07,
+    "electron_correction": 5.789302548464548e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:18:00Z",
+    "satellite": 18,
+    "flux": 2.1872954221180407e-06,
+    "observed_flux": 2.223413048341172e-06,
+    "electron_correction": 3.61176404339858e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:19:00Z",
+    "satellite": 18,
+    "flux": 9.436651993155465e-08,
+    "observed_flux": 1.5061759484069626e-07,
+    "electron_correction": 5.6251078461855286e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:19:00Z",
+    "satellite": 18,
+    "flux": 2.192828105762601e-06,
+    "observed_flux": 2.2292349513008958e-06,
+    "electron_correction": 3.64069414615642e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:20:00Z",
+    "satellite": 18,
+    "flux": 9.991380522933468e-08,
+    "observed_flux": 1.5507752948451525e-07,
+    "electron_correction": 5.516372780789425e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:20:00Z",
+    "satellite": 18,
+    "flux": 2.2236235963646322e-06,
+    "observed_flux": 2.2610875021200627e-06,
+    "electron_correction": 3.746385601743896e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:21:00Z",
+    "satellite": 18,
+    "flux": 9.78978746957182e-08,
+    "observed_flux": 1.5314867596316617e-07,
+    "electron_correction": 5.525080482016165e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:21:00Z",
+    "satellite": 18,
+    "flux": 2.220727083113161e-06,
+    "observed_flux": 2.2583285499422345e-06,
+    "electron_correction": 3.760148459264201e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:22:00Z",
+    "satellite": 18,
+    "flux": 9.908347919918015e-08,
+    "observed_flux": 1.549662300703858e-07,
+    "electron_correction": 5.5882743765778287e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:22:00Z",
+    "satellite": 18,
+    "flux": 2.2193387394509045e-06,
+    "observed_flux": 2.257437245134497e-06,
+    "electron_correction": 3.809859805414817e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:23:00Z",
+    "satellite": 18,
+    "flux": 9.813106061073995e-08,
+    "observed_flux": 1.55406070234676e-07,
+    "electron_correction": 5.7275016729363415e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:23:00Z",
+    "satellite": 18,
+    "flux": 2.227739742011181e-06,
+    "observed_flux": 2.265944658574881e-06,
+    "electron_correction": 3.820483129857166e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:24:00Z",
+    "satellite": 18,
+    "flux": 9.824869096064504e-08,
+    "observed_flux": 1.567957355064209e-07,
+    "electron_correction": 5.854705165120322e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:24:00Z",
+    "satellite": 18,
+    "flux": 2.2635344976151828e-06,
+    "observed_flux": 2.3020188564260025e-06,
+    "electron_correction": 3.8484269992977715e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:25:00Z",
+    "satellite": 18,
+    "flux": 9.914975152014449e-08,
+    "observed_flux": 1.5838467959383706e-07,
+    "electron_correction": 5.923492807369257e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:25:00Z",
+    "satellite": 18,
+    "flux": 2.2841056761535583e-06,
+    "observed_flux": 2.32320917348261e-06,
+    "electron_correction": 3.910345114377378e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:26:00Z",
+    "satellite": 18,
+    "flux": 1.0632778923991282e-07,
+    "observed_flux": 1.656613903833204e-07,
+    "electron_correction": 5.9333604696121256e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:26:00Z",
+    "satellite": 18,
+    "flux": 2.3256732220033882e-06,
+    "observed_flux": 2.3652294203202473e-06,
+    "electron_correction": 3.955613792072654e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:27:00Z",
+    "satellite": 18,
+    "flux": 1.054351344009774e-07,
+    "observed_flux": 1.6559472726385138e-07,
+    "electron_correction": 6.015959286287398e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:27:00Z",
+    "satellite": 18,
+    "flux": 2.3385382519336417e-06,
+    "observed_flux": 2.3776326543156756e-06,
+    "electron_correction": 3.909445567273906e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:28:00Z",
+    "satellite": 18,
+    "flux": 1.0456131604996699e-07,
+    "observed_flux": 1.6460883500712953e-07,
+    "electron_correction": 6.004751895716254e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:28:00Z",
+    "satellite": 18,
+    "flux": 2.3269676603376865e-06,
+    "observed_flux": 2.3658071768295486e-06,
+    "electron_correction": 3.883954846628512e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:29:00Z",
+    "satellite": 18,
+    "flux": 1.106471572143164e-07,
+    "observed_flux": 1.7016492392940563e-07,
+    "electron_correction": 5.951776671508924e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:29:00Z",
+    "satellite": 18,
+    "flux": 2.347381723666331e-06,
+    "observed_flux": 2.3858465283410624e-06,
+    "electron_correction": 3.8464808227445246e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:30:00Z",
+    "satellite": 18,
+    "flux": 1.3134412313320354e-07,
+    "observed_flux": 1.8916431088200625e-07,
+    "electron_correction": 5.782018774880271e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:30:00Z",
+    "satellite": 18,
+    "flux": 2.4677983674337156e-06,
+    "observed_flux": 2.506294777049334e-06,
+    "electron_correction": 3.849651974974222e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:31:00Z",
+    "satellite": 18,
+    "flux": 1.2869642773694068e-07,
+    "observed_flux": 1.8682531788272172e-07,
+    "electron_correction": 5.812889014578104e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:31:00Z",
+    "satellite": 18,
+    "flux": 2.491164195816964e-06,
+    "observed_flux": 2.5293766157119535e-06,
+    "electron_correction": 3.8212434105844295e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:32:00Z",
+    "satellite": 18,
+    "flux": 1.1600201332839788e-07,
+    "observed_flux": 1.7403914398528286e-07,
+    "electron_correction": 5.803713420959866e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:32:00Z",
+    "satellite": 18,
+    "flux": 2.4400214897468686e-06,
+    "observed_flux": 2.478489250279381e-06,
+    "electron_correction": 3.846776763793969e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:33:00Z",
+    "satellite": 18,
+    "flux": 1.0929723259778257e-07,
+    "observed_flux": 1.6870696128989948e-07,
+    "electron_correction": 5.9409725139403236e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:33:00Z",
+    "satellite": 18,
+    "flux": 2.3937152491271263e-06,
+    "observed_flux": 2.432405381114222e-06,
+    "electron_correction": 3.8690121328954774e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:34:00Z",
+    "satellite": 18,
+    "flux": 1.0690647656019792e-07,
+    "observed_flux": 1.6757920207055577e-07,
+    "electron_correction": 6.067272551035785e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:34:00Z",
+    "satellite": 18,
+    "flux": 2.3696688913332764e-06,
+    "observed_flux": 2.408488626315375e-06,
+    "electron_correction": 3.881962484797441e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:35:00Z",
+    "satellite": 18,
+    "flux": 1.0595601196428106e-07,
+    "observed_flux": 1.6642509592657007e-07,
+    "electron_correction": 6.046907685686165e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:35:00Z",
+    "satellite": 18,
+    "flux": 2.3487777980335522e-06,
+    "observed_flux": 2.3878717456682352e-06,
+    "electron_correction": 3.909411816493957e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:36:00Z",
+    "satellite": 18,
+    "flux": 1.0644376402524358e-07,
+    "observed_flux": 1.670080820304065e-07,
+    "electron_correction": 6.056431800516293e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:36:00Z",
+    "satellite": 18,
+    "flux": 2.325994273633114e-06,
+    "observed_flux": 2.364778310948168e-06,
+    "electron_correction": 3.878398757706236e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:37:00Z",
+    "satellite": 18,
+    "flux": 1.0828241414628792e-07,
+    "observed_flux": 1.673703025062423e-07,
+    "electron_correction": 5.908788835995438e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:37:00Z",
+    "satellite": 18,
+    "flux": 2.319887698831735e-06,
+    "observed_flux": 2.358632627874613e-06,
+    "electron_correction": 3.87450178607196e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:38:00Z",
+    "satellite": 18,
+    "flux": 1.0723095300591012e-07,
+    "observed_flux": 1.665602979983305e-07,
+    "electron_correction": 5.9329344992420374e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:38:00Z",
+    "satellite": 18,
+    "flux": 2.318630322406534e-06,
+    "observed_flux": 2.3571903966512764e-06,
+    "electron_correction": 3.855998542690031e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:39:00Z",
+    "satellite": 18,
+    "flux": 1.082506102534353e-07,
+    "observed_flux": 1.6887756260075548e-07,
+    "electron_correction": 6.062695234732018e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:39:00Z",
+    "satellite": 18,
+    "flux": 2.312944843652076e-06,
+    "observed_flux": 2.3513007363362703e-06,
+    "electron_correction": 3.8355754128360786e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:40:00Z",
+    "satellite": 18,
+    "flux": 1.0823753626709731e-07,
+    "observed_flux": 1.6772577282608836e-07,
+    "electron_correction": 5.948822945356369e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:40:00Z",
+    "satellite": 18,
+    "flux": 2.3292300284083467e-06,
+    "observed_flux": 2.3670420432608807e-06,
+    "electron_correction": 3.781207524866659e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:41:00Z",
+    "satellite": 18,
+    "flux": 1.2031944152113283e-07,
+    "observed_flux": 1.8068209328703233e-07,
+    "electron_correction": 6.036265887132686e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:41:00Z",
+    "satellite": 18,
+    "flux": 2.4132618818839546e-06,
+    "observed_flux": 2.4505748115188908e-06,
+    "electron_correction": 3.731285147523522e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:42:00Z",
+    "satellite": 18,
+    "flux": 1.21693673804657e-07,
+    "observed_flux": 1.8126520728856121e-07,
+    "electron_correction": 5.9571533483904204e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:42:00Z",
+    "satellite": 18,
+    "flux": 2.450332203807193e-06,
+    "observed_flux": 2.4866742478479864e-06,
+    "electron_correction": 3.63420866733577e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:43:00Z",
+    "satellite": 18,
+    "flux": 1.2442980334981257e-07,
+    "observed_flux": 1.8317511774057493e-07,
+    "electron_correction": 5.874531794347604e-08,
+    "electron_contaminaton": false,
+    "energy": "0.05-0.4nm"
+  },
+  {
+    "time_tag": "2026-04-24T20:43:00Z",
+    "satellite": 18,
+    "flux": 2.4623461740702624e-06,
+    "observed_flux": 2.497966534065199e-06,
+    "electron_correction": 3.562045591820606e-08,
+    "electron_contaminaton": false,
+    "energy": "0.1-0.8nm"
+  }
+]

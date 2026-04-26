@@ -10,6 +10,7 @@ import asyncio
 import typer
 
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
+from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
 
@@ -99,6 +100,32 @@ def sun() -> None:
                 f"{region.flare_probability_x:>3}%  "
                 f"class={region.spot_class}/{region.magnetic_class or '-'}"
             )
+
+
+@app.command()
+def resolve(
+    query: str = typer.Option(
+        ..., "--query", "-q", help="Place name, e.g. 'Mahón'."
+    ),
+    json_output: bool = typer.Option(
+        False, "--json", help="Emit JSON instead of human-readable text."
+    ),
+) -> None:
+    """Geocode a place name to a Location with elevation."""
+    try:
+        location = asyncio.run(_places.resolve_place(query))
+    except FeedError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if json_output:
+        typer.echo(location.model_dump_json(indent=2))
+        return
+
+    typer.echo(f"Name:      {location.name}")
+    typer.echo(f"Latitude:  {location.latitude:.4f}°")
+    typer.echo(f"Longitude: {location.longitude:.4f}°")
+    typer.echo(f"Elevation: {location.elevation_m:.0f} m")
 
 
 if __name__ == "__main__":

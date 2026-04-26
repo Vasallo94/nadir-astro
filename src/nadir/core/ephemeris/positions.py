@@ -10,11 +10,78 @@ near the IERS-B edge without raising.
 from __future__ import annotations
 
 import math
+from datetime import UTC, datetime
 
+from astropy import units as u
+from astropy.coordinates import AltAz, EarthLocation, get_sun
+from astropy.time import Time
 from astropy.utils import iers
+
+from nadir.core.ephemeris.schemas import TargetPosition
+from nadir.core.schemas import Location, Target
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
+
+# Mean apparent angular diameter of the Sun at 1 AU (arcminutes).
+# Source: IAU nominal solar values, derived from R_sun / 1 AU.
+_SUN_MEAN_ANGULAR_DIAMETER_ARCMIN: float = 31.989
+
+
+def compute_target_position(
+    target: Target, location: Location, when: datetime
+) -> TargetPosition:
+    """Compute the apparent position of a celestial target from an observer.
+
+    Args:
+        target: The celestial target. Sprint 2 v0 supports only ``type="solar"``.
+        location: Observer's position on Earth.
+        when: UTC instant of observation. Must be timezone-aware.
+
+    Returns:
+        A frozen :class:`TargetPosition` snapshot.
+
+    Raises:
+        NotImplementedError: If ``target.type`` is not ``"solar"``.
+    """
+    if target.type == "solar":
+        return _compute_solar_position(location, when)
+    raise NotImplementedError(
+        f"target.type={target.type!r} arrives in Sprint 2.5+ "
+        f"(lunar / planetary) or Sprint 3+ (deep_sky); only 'solar' is "
+        f"supported in Sprint 2 v0."
+    )
+
+
+def _compute_solar_position(location: Location, when: datetime) -> TargetPosition:
+    earth_loc = EarthLocation(
+        lat=location.latitude * u.deg,
+        lon=location.longitude * u.deg,
+        height=location.elevation_m * u.m,
+    )
+    t = Time(when)
+    sun_icrs = get_sun(t)
+    altaz = sun_icrs.transform_to(AltAz(obstime=t, location=earth_loc))
+
+    altitude_deg = float(altaz.alt.deg)
+    azimuth_deg = float(altaz.az.deg) % 360.0
+    distance_au = float(sun_icrs.distance.to(u.au).value)
+    angular_diameter_arcmin = _SUN_MEAN_ANGULAR_DIAMETER_ARCMIN / distance_au
+    airmass = (
+        _kasten_young_airmass(altitude_deg) if altitude_deg > 0 else None
+    )
+
+    return TargetPosition(
+        target=Target(name="Sun", type="solar"),
+        location=location,
+        observed_at=when,
+        computed_at=datetime.now(UTC),
+        altitude_deg=altitude_deg,
+        azimuth_deg=azimuth_deg,
+        airmass=airmass,
+        angular_diameter_arcmin=angular_diameter_arcmin,
+        distance_au=distance_au,
+    )
 
 
 def _kasten_young_airmass(altitude_deg: float) -> float:

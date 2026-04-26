@@ -1,0 +1,150 @@
+"""Render a FrameDescription as a deterministic SVG string.
+
+Hand-rolled -- no matplotlib. The SVG is constructed via f-strings with
+fixed-precision floats so the output is byte-stable for snapshot testing.
+Layout coordinates are computed in arcminutes of sky and projected onto a
+600x600 px canvas.
+"""
+
+from __future__ import annotations
+
+from nadir.core.framing.schemas import FrameDescription
+
+_CANVAS_PX: int = 600
+_CENTER: float = _CANVAS_PX / 2.0
+_BG_COLOR: str = "#0a0a1a"
+_SUN_COLOR: str = "#ffb000"
+_FOV_STROKE: str = "#ff3030"
+_TEXT_COLOR: str = "#ffffff"
+_BANNER_COLOR: str = "#ff8080"
+
+
+def render_svg(frame: FrameDescription) -> str:
+    """Render a FrameDescription as an SVG string.
+
+    Dispatches on ``frame.target_position.target.type``. Sprint 2 v0 only
+    handles the solar case; other types raise NotImplementedError.
+    """
+    target_type = frame.target_position.target.type
+    if target_type == "solar":
+        return _render_solar(frame)
+    raise NotImplementedError(
+        f"SVG rendering for target.type={target_type!r} arrives in "
+        f"Sprint 2.5+ (lunar / planetary) or Sprint 3+ (deep_sky)."
+    )
+
+
+def _render_solar(frame: FrameDescription) -> str:
+    target_diameter_arcmin = frame.target_position.angular_diameter_arcmin
+    fov_w_arcmin = frame.fov_width_deg * 60.0
+    fov_h_arcmin = frame.fov_height_deg * 60.0
+
+    scene_arcmin = max(
+        target_diameter_arcmin * 1.5,
+        fov_w_arcmin * 1.2,
+        fov_h_arcmin * 1.2,
+    )
+    px_per_arcmin = _CANVAS_PX / scene_arcmin
+
+    sun_radius_px = (target_diameter_arcmin / 2.0) * px_per_arcmin
+    fov_w_px = fov_w_arcmin * px_per_arcmin
+    fov_h_px = fov_h_arcmin * px_per_arcmin
+    fov_x = _CENTER - fov_w_px / 2.0
+    fov_y = _CENTER - fov_h_px / 2.0
+
+    pos = frame.target_position
+    location = frame.location
+    title = (
+        f"Sun from {location.name} at "
+        f"{pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
+    )
+    fov_label = (
+        f"FOV: {frame.fov_width_deg:.3f} x {frame.fov_height_deg:.3f} deg"
+    )
+    scale_label = f"Scale: {frame.image_scale_arcsec_per_px:.3f} arcsec/px"
+    alt_label = f"Alt: {pos.altitude_deg:.1f} deg"
+    az_label = f"Az: {pos.azimuth_deg:.1f} deg"
+    airmass_label = (
+        f"Airmass: {pos.airmass:.2f}" if pos.airmass is not None else "Airmass: N/A"
+    )
+    sampling_label = f"Sampling: {frame.sampling.verdict}"
+
+    banner = ""
+    if pos.altitude_deg <= 0:
+        banner = (
+            f'  <text x="{_CENTER:.2f}" y="60" fill="{_BANNER_COLOR}" '
+            f'font-size="20" text-anchor="middle">'
+            f"Sun is below horizon (alt = {pos.altitude_deg:.1f} deg)"
+            f"</text>\n"
+        )
+
+    tc = _TEXT_COLOR
+    fs14 = 'font-size="14"'
+    fs16 = 'font-size="16"'
+    cx = f"{_CENTER:.0f}"
+    cy_e = f"{_CENTER:.0f}"
+    bottom = _CANVAS_PX
+
+    line_fov = (
+        f'  <text x="20" y="{bottom - 110:.0f}" fill="{tc}" {fs14}>'
+        f"{fov_label}</text>\n"
+    )
+    line_scale = (
+        f'  <text x="20" y="{bottom - 90:.0f}" fill="{tc}" {fs14}>'
+        f"{scale_label}</text>\n"
+    )
+    line_alt = (
+        f'  <text x="20" y="{bottom - 70:.0f}" fill="{tc}" {fs14}>'
+        f"{alt_label}</text>\n"
+    )
+    line_az = (
+        f'  <text x="20" y="{bottom - 50:.0f}" fill="{tc}" {fs14}>'
+        f"{az_label}</text>\n"
+    )
+    line_airmass = (
+        f'  <text x="20" y="{bottom - 30:.0f}" fill="{tc}" {fs14}>'
+        f"{airmass_label}</text>\n"
+    )
+    line_sampling = (
+        f'  <text x="20" y="{bottom - 10:.0f}" fill="{tc}" {fs14}>'
+        f"{sampling_label}</text>\n"
+    )
+    line_n = (
+        f'  <text x="{cx}" y="20" fill="{tc}" {fs14}'
+        f' text-anchor="middle">N</text>\n'
+    )
+    line_e = (
+        f'  <text x="{_CANVAS_PX - 12:.0f}" y="{cy_e}" fill="{tc}" {fs14}'
+        f' text-anchor="end">E</text>\n'
+    )
+    line_s = (
+        f'  <text x="{cx}" y="{bottom - 6:.0f}" fill="{tc}" {fs14}'
+        f' text-anchor="middle">S</text>\n'
+    )
+    line_w = f'  <text x="14" y="{cy_e}" fill="{tc}" {fs14}>W</text>\n'
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {_CANVAS_PX} {_CANVAS_PX}" '
+        f'width="{_CANVAS_PX}" height="{_CANVAS_PX}">\n'
+        f'  <rect x="0" y="0" width="{_CANVAS_PX}" height="{_CANVAS_PX}" '
+        f'fill="{_BG_COLOR}"/>\n'
+        f'  <circle cx="{_CENTER:.2f}" cy="{_CENTER:.2f}" '
+        f'r="{sun_radius_px:.2f}" fill="{_SUN_COLOR}"/>\n'
+        f'  <rect x="{fov_x:.2f}" y="{fov_y:.2f}" '
+        f'width="{fov_w_px:.2f}" height="{fov_h_px:.2f}" '
+        f'fill="none" stroke="{_FOV_STROKE}" stroke-width="2"/>\n'
+        f'  <text x="20" y="30" fill="{tc}" {fs16}>{title}</text>\n'
+        f"{line_fov}"
+        f"{line_scale}"
+        f"{line_alt}"
+        f"{line_az}"
+        f"{line_airmass}"
+        f"{line_sampling}"
+        f"{line_n}"
+        f"{line_e}"
+        f"{line_s}"
+        f"{line_w}"
+        f"{banner}"
+        f"</svg>\n"
+    )

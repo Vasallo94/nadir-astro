@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#0a0a1a"/>
+  <circle cx="300.00" cy="300.00" r="127.05" fill="#ffb000"/>
+  <rect x="50.00" y="128.26" width="500.00" height="343.47" fill="none" stroke="#ff3030" stroke-width="2"/>
+  <text x="20" y="30" fill="#ffffff" font-size="16">Sun from Mahón at 2026-08-12 17:00 UTC</text>
+  <text x="20" y="490" fill="#ffffff" font-size="14">FOV: 1.036 x 0.712 deg</text>
+  <text x="20" y="510" fill="#ffffff" font-size="14">Scale: 2.320 arcsec/px</text>
+  <text x="20" y="530" fill="#ffffff" font-size="14">Alt: 35.4 deg</text>
+  <text x="20" y="550" fill="#ffffff" font-size="14">Az: 178.2 deg</text>
+  <text x="20" y="570" fill="#ffffff" font-size="14">Airmass: 1.74</text>
+  <text x="20" y="590" fill="#ffffff" font-size="14">Sampling: oversampled</text>
+  <text x="300" y="20" fill="#ffffff" font-size="14" text-anchor="middle">N</text>
+  <text x="588" y="300" fill="#ffffff" font-size="14" text-anchor="end">E</text>
+  <text x="300" y="594" fill="#ffffff" font-size="14" text-anchor="middle">S</text>
+  <text x="14" y="300" fill="#ffffff" font-size="14">W</text>
+</svg>

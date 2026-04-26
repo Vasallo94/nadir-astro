@@ -83,3 +83,11 @@ class TestTargetPosition:
     def test_rejects_non_positive_angular_diameter(self) -> None:
         with pytest.raises(ValidationError):
             _make(angular_diameter_arcmin=0.0)
+
+    def test_rejects_naive_observed_at(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(observed_at=datetime(2026, 8, 12, 17, 0))
+
+    def test_rejects_naive_computed_at(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(computed_at=datetime(2026, 4, 26, 12, 0))

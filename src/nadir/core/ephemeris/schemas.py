@@ -8,9 +8,7 @@ read-only.
 
 from __future__ import annotations
 
-from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.schemas import Location, Target
 
@@ -20,10 +18,10 @@ class TargetPosition(BaseModel):
 
     target: Target
     location: Location
-    observed_at: datetime = Field(
+    observed_at: AwareDatetime = Field(
         description="UTC timestamp of the instant queried (the 'when')."
     )
-    computed_at: datetime = Field(
+    computed_at: AwareDatetime = Field(
         description="UTC timestamp of when this snapshot was produced."
     )
     altitude_deg: float = Field(

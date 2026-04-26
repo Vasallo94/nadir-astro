@@ -1391,9 +1391,15 @@ Hand-rolled — no matplotlib. The SVG is constructed via f-strings with
 fixed-precision floats so the output is byte-stable for snapshot testing.
 Layout coordinates are computed in arcminutes of sky and projected onto a
 600x600 px canvas.
+
+User-supplied strings (currently only ``location.name``) are escaped via
+``html.escape`` before interpolation — Nominatim display_names can contain
+``&`` (and rarer XML specials), which would produce malformed SVG.
 """
 
 from __future__ import annotations
+
+from html import escape
 
 from nadir.core.framing.schemas import FrameDescription
 
@@ -1442,7 +1448,7 @@ def _render_solar(frame: FrameDescription) -> str:
     pos = frame.target_position
     location = frame.location
     title = (
-        f"Sun from {location.name} at "
+        f"Sun from {escape(location.name, quote=False)} at "
         f"{pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
     )
     fov_label = (

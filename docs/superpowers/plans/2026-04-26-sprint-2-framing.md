@@ -95,6 +95,7 @@ Create `tests/test_ephemeris_schemas.py`:
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -127,50 +128,66 @@ def _sample_kwargs(**overrides: object) -> dict[str, object]:
     return base
 
 
+def _make(**overrides: Any) -> TargetPosition:
+    """Construct a TargetPosition through model_validate so mypy accepts a
+    dict[str, object] payload (Sprint 1 precedent in test_solar_schemas.py)."""
+    return TargetPosition.model_validate(_sample_kwargs(**overrides))
+
+
 class TestTargetPosition:
     def test_accepts_realistic_solar_payload(self) -> None:
-        pos = TargetPosition(**_sample_kwargs())
+        pos = _make()
         assert pos.target.type == "solar"
         assert pos.altitude_deg == pytest.approx(35.4)
         assert pos.airmass == pytest.approx(1.74)
 
     def test_is_frozen(self) -> None:
-        pos = TargetPosition(**_sample_kwargs())
+        pos = _make()
         with pytest.raises(ValidationError):
             pos.altitude_deg = 90.0  # type: ignore[misc]
 
     def test_airmass_can_be_none_below_horizon(self) -> None:
-        pos = TargetPosition(**_sample_kwargs(altitude_deg=-10.0, airmass=None))
+        pos = _make(altitude_deg=-10.0, airmass=None)
         assert pos.airmass is None
 
     def test_distance_au_can_be_none_for_dsos(self) -> None:
-        pos = TargetPosition(**_sample_kwargs(distance_au=None))
+        pos = _make(distance_au=None)
         assert pos.distance_au is None
 
     def test_rejects_altitude_above_90(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(altitude_deg=95.0))
+            _make(altitude_deg=95.0)
 
     def test_rejects_altitude_below_minus_90(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(altitude_deg=-95.0))
+            _make(altitude_deg=-95.0)
 
     def test_rejects_azimuth_at_360(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(azimuth_deg=360.0))
+            _make(azimuth_deg=360.0)
 
     def test_rejects_negative_azimuth(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(azimuth_deg=-1.0))
+            _make(azimuth_deg=-1.0)
 
     def test_rejects_non_positive_airmass(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(airmass=0.0))
+            _make(airmass=0.0)
 
     def test_rejects_non_positive_angular_diameter(self) -> None:
         with pytest.raises(ValidationError):
-            TargetPosition(**_sample_kwargs(angular_diameter_arcmin=0.0))
+            _make(angular_diameter_arcmin=0.0)
+
+    def test_rejects_naive_observed_at(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(observed_at=datetime(2026, 8, 12, 17, 0))
+
+    def test_rejects_naive_computed_at(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(computed_at=datetime(2026, 4, 26, 12, 0))
 ```
+
+Note: the spec uses `datetime` for the time fields but Pydantic v2's `AwareDatetime` (used in the implementation below) rejects naive datetimes — code review I2 caught the silent footgun. The two final tests pin that rejection.
 
 - [ ] **Step 3: Run tests to verify they fail**
 
@@ -195,9 +212,7 @@ read-only.
 
 from __future__ import annotations
 
-from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.schemas import Location, Target
 
@@ -207,11 +222,11 @@ class TargetPosition(BaseModel):
 
     target: Target
     location: Location
-    observed_at: datetime = Field(
-        description="UTC timestamp of the instant queried (the 'when')."
+    observed_at: AwareDatetime = Field(
+        description="UTC-aware timestamp of the instant queried (the 'when')."
     )
-    computed_at: datetime = Field(
-        description="UTC timestamp of when this snapshot was produced."
+    computed_at: AwareDatetime = Field(
+        description="UTC-aware timestamp of when this snapshot was produced."
     )
     altitude_deg: float = Field(
         ge=-90, le=90, description="Negative when target is below horizon."
@@ -410,9 +425,7 @@ quantities. ``render_svg`` consumes it.
 
 from __future__ import annotations
 
-from datetime import datetime
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.ephemeris.schemas import TargetPosition
 from nadir.core.imaging import SamplingResult
@@ -422,7 +435,7 @@ from nadir.core.schemas import Equipment, Location
 class FrameDescription(BaseModel):
     """Composition of a target position with equipment FOV and sampling check."""
 
-    computed_at: datetime
+    computed_at: AwareDatetime
     location: Location
     equipment: Equipment
     target_position: TargetPosition

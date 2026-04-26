@@ -6,10 +6,17 @@ Exposed as ``nadir`` via the console script in ``pyproject.toml``.
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
+from pathlib import Path
 
 import typer
 
+from nadir.core.ephemeris.positions import compute_target_position
+from nadir.core.framing.compose import compose_frame
+from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
+from nadir.core.schemas import Equipment, Location
+from nadir.core.targets.catalog import resolve_target
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
@@ -126,6 +133,124 @@ def resolve(
     typer.echo(f"Latitude:  {location.latitude:.4f}°")
     typer.echo(f"Longitude: {location.longitude:.4f}°")
     typer.echo(f"Elevation: {location.elevation_m:.0f} m")
+
+
+@app.command()
+def frame(
+    target: str = typer.Option(
+        "Sun", "--target", help="Target name (Sprint 2 v0 supports 'Sun')."
+    ),
+    place: str | None = typer.Option(
+        None, "--place", help="Place name (mutually exclusive with --lat/--lon)."
+    ),
+    lat: float | None = typer.Option(
+        None, "--lat", help="Observer latitude in degrees."
+    ),
+    lon: float | None = typer.Option(
+        None, "--lon", help="Observer longitude in degrees."
+    ),
+    elevation: float = typer.Option(
+        0.0, "--elevation", help="Observer elevation in metres (used with --lat/--lon)."
+    ),
+    when: datetime | None = typer.Option(  # noqa: B008
+        None, "--when", help="ISO 8601 UTC datetime; default: now."
+    ),
+    focal: float = typer.Option(
+        ..., "--focal", help="Telescope base focal length in mm (without --barlow)."
+    ),
+    aperture: float = typer.Option(..., "--aperture", help="Aperture in mm."),
+    pixel: float = typer.Option(..., "--pixel", help="Pixel pitch in microns."),
+    sensor_w: float = typer.Option(..., "--sensor-w", help="Sensor width in mm."),
+    sensor_h: float = typer.Option(..., "--sensor-h", help="Sensor height in mm."),
+    barlow: float = typer.Option(
+        1.0, "--barlow", help="Barlow / reducer multiplier (effective = focal x barlow)."
+    ),
+    telescope: str = typer.Option("", "--telescope", help="Telescope label (optional)."),
+    camera: str = typer.Option("", "--camera", help="Camera label (optional)."),
+    seeing: float = typer.Option(2.0, "--seeing", help="Expected FWHM seeing in arcsec."),
+    out: Path | None = typer.Option(  # noqa: B008
+        None, "--out", help="Write the SVG to this path; default: stdout."
+    ),
+) -> None:
+    """Compose a target framing description (FOV-on-target) with an SVG."""
+    if place is None and (lat is None or lon is None):
+        typer.echo(
+            "Error: must provide either --place or both --lat and --lon.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    if place is not None and (lat is not None or lon is not None):
+        typer.echo(
+            "Error: --place is mutually exclusive with --lat/--lon.", err=True
+        )
+        raise typer.Exit(code=2)
+
+    try:
+        if place is not None:
+            location = asyncio.run(_places.resolve_place(place))
+        else:
+            assert lat is not None and lon is not None
+            location = Location(
+                name=f"({lat:.4f}, {lon:.4f})",
+                latitude=lat,
+                longitude=lon,
+                elevation_m=elevation,
+            )
+    except FeedError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    equipment = Equipment(
+        telescope=telescope,
+        focal_length_mm=focal,
+        aperture_mm=aperture,
+        camera=camera,
+        pixel_um=pixel,
+        sensor_width_mm=sensor_w,
+        sensor_height_mm=sensor_h,
+        barlow=barlow,
+    )
+    observed_at = when if when is not None else datetime.now(UTC)
+    if observed_at.tzinfo is None:
+        observed_at = observed_at.replace(tzinfo=UTC)
+
+    try:
+        target_obj = resolve_target(target)
+        target_pos = compute_target_position(target_obj, location, observed_at)
+    except (ValueError, NotImplementedError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    frame_desc = compose_frame(target_pos, equipment, seeing_arcsec=seeing)
+    svg = render_svg(frame_desc)
+
+    typer.echo(f"Target:    {target_obj.name}")
+    typer.echo(
+        f"Location:  {location.name} "
+        f"({location.latitude:.4f}°, {location.longitude:.4f}°, "
+        f"{location.elevation_m:.0f} m)"
+    )
+    typer.echo(f"When:      {observed_at.isoformat()}")
+    typer.echo(f"Altitude:  {target_pos.altitude_deg:.2f}°")
+    typer.echo(f"Azimuth:   {target_pos.azimuth_deg:.2f}°")
+    if target_pos.airmass is not None:
+        typer.echo(f"Airmass:   {target_pos.airmass:.2f}")
+    else:
+        typer.echo("Airmass:   N/A (below horizon)")
+    typer.echo(
+        f"FOV:       {frame_desc.fov_width_deg:.3f}° x "
+        f"{frame_desc.fov_height_deg:.3f}°"
+    )
+    typer.echo(f"Scale:     {frame_desc.image_scale_arcsec_per_px:.3f} arcsec/px")
+    typer.echo(f"Sampling:  {frame_desc.sampling.verdict}")
+    typer.echo(f"Fits:      {'yes' if frame_desc.target_fits_in_frame else 'no'}")
+
+    if out is not None:
+        out.write_text(svg, encoding="utf-8")
+        typer.echo(f"\nSVG written to {out}")
+    else:
+        typer.echo("")
+        typer.echo(svg)
 
 
 if __name__ == "__main__":

@@ -91,6 +91,32 @@ class TestRenderSvgStructure:
         svg = render_svg(_frame_native())
         assert "below horizon" not in svg.lower()
 
+    def test_location_name_xml_special_chars_are_escaped(self) -> None:
+        """Place names with & or < must be HTML-escaped to keep the SVG valid."""
+        loc = Location(
+            name="Tom & Jerry's <Cafe>",
+            latitude=39.0,
+            longitude=4.0,
+            elevation_m=0.0,
+        )
+        pos = TargetPosition(
+            target=Target(name="Sun", type="solar"),
+            location=loc,
+            observed_at=datetime(2026, 8, 12, 17, 0, tzinfo=UTC),
+            computed_at=datetime(2026, 4, 26, 12, 0, tzinfo=UTC),
+            altitude_deg=35.4,
+            azimuth_deg=178.2,
+            airmass=1.74,
+            angular_diameter_arcmin=31.6,
+            distance_au=1.012,
+        )
+        frame = compose_frame(pos, _heliostar(barlow=1.0))
+        svg = render_svg(frame)
+        # Escaped entities present (quote=False keeps the apostrophe literal)
+        assert "Tom &amp; Jerry's &lt;Cafe&gt;" in svg
+        # Raw special chars NOT present in the title text region
+        assert "Tom & Jerry" not in svg
+
 
 class TestRenderSvgDispatcher:
     def test_non_solar_target_raises(self) -> None:

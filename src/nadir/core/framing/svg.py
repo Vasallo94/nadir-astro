@@ -8,6 +8,8 @@ Layout coordinates are computed in arcminutes of sky and projected onto a
 
 from __future__ import annotations
 
+from html import escape
+
 from nadir.core.framing.schemas import FrameDescription
 
 _CANVAS_PX: int = 600
@@ -55,7 +57,7 @@ def _render_solar(frame: FrameDescription) -> str:
     pos = frame.target_position
     location = frame.location
     title = (
-        f"Sun from {location.name} at "
+        f"Sun from {escape(location.name, quote=False)} at "
         f"{pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
     )
     fov_label = (

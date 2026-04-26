@@ -144,7 +144,7 @@ class TestTargetPosition:
     def test_is_frozen(self) -> None:
         pos = _make()
         with pytest.raises(ValidationError):
-            pos.altitude_deg = 90.0  # type: ignore[misc]
+            pos.altitude_deg = 90.0
 
     def test_airmass_can_be_none_below_horizon(self) -> None:
         pos = _make(altitude_deg=-10.0, airmass=None)
@@ -314,6 +314,7 @@ Create `tests/test_framing_schemas.py`:
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -379,28 +380,38 @@ def _kwargs(**overrides: object) -> dict[str, object]:
     return base
 
 
+def _make(**overrides: Any) -> FrameDescription:
+    """Construct a FrameDescription via model_validate so mypy accepts a
+    dict[str, object] payload (Sprint 1 / Task 1 precedent)."""
+    return FrameDescription.model_validate(_kwargs(**overrides))
+
+
 class TestFrameDescription:
     def test_accepts_realistic_payload(self) -> None:
-        frame = FrameDescription(**_kwargs())
+        frame = _make()
         assert frame.target_fits_in_frame is False
         assert frame.image_scale_arcsec_per_px == pytest.approx(0.464)
 
     def test_is_frozen(self) -> None:
-        frame = FrameDescription(**_kwargs())
+        frame = _make()
         with pytest.raises(ValidationError):
-            frame.target_fits_in_frame = True  # type: ignore[misc]
+            frame.target_fits_in_frame = True
 
     def test_rejects_non_positive_image_scale(self) -> None:
         with pytest.raises(ValidationError):
-            FrameDescription(**_kwargs(image_scale_arcsec_per_px=0.0))
+            _make(image_scale_arcsec_per_px=0.0)
 
     def test_rejects_non_positive_fov_width(self) -> None:
         with pytest.raises(ValidationError):
-            FrameDescription(**_kwargs(fov_width_deg=0.0))
+            _make(fov_width_deg=0.0)
 
     def test_rejects_non_positive_fov_height(self) -> None:
         with pytest.raises(ValidationError):
-            FrameDescription(**_kwargs(fov_height_deg=-1.0))
+            _make(fov_height_deg=-1.0)
+
+    def test_rejects_naive_computed_at(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(computed_at=datetime(2026, 4, 26, 12, 0))
 ```
 
 - [ ] **Step 3: Run tests to verify they fail**

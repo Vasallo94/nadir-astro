@@ -15,3 +15,4 @@ Decisiones arquitectónicas de Nadir. Cada ADR captura un momento: qué sabíamo
 |---|--------|--------|
 | [0001](./0001-feeds-layer-contract.md) | Accepted | Contrato de la capa `feeds/` y modelo de datos solar |
 | [0002](./0002-target-abstraction-and-ephemeris-boundary.md) | Accepted | Abstracción `Target`, frontera de astropy y contratos del Sprint 2 |
+| [0003](./0003-nadir-mcp-capability-server.md) | Accepted | Nadir como servidor MCP de capacidades, no agente embebido |

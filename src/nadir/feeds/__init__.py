@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from nadir.feeds import nominatim, open_meteo, places
+from nadir.feeds import nominatim, open_meteo, open_meteo_forecast, places
 from nadir.feeds.base import Feed
 from nadir.feeds.cache import clear_all_caches, ttl_cached
 from nadir.feeds.errors import (
@@ -21,6 +21,7 @@ __all__ = [
     "clear_all_caches",
     "nominatim",
     "open_meteo",
+    "open_meteo_forecast",
     "places",
     "ttl_cached",
 ]

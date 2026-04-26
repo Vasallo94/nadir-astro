@@ -13,14 +13,301 @@ Or register in Claude Desktop / any MCP client with:
 
 from __future__ import annotations
 
+import json
+from datetime import datetime
+from textwrap import dedent
 from typing import Any
 
 from fastmcp import FastMCP
 
+from nadir.core.ephemeris.positions import compute_target_position
+from nadir.core.framing.compose import compose_frame
+from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
+from nadir.core.schemas import Equipment, Location
+from nadir.core.targets.catalog import resolve_target
+from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
+from nadir.planner.schemas import (
+    NightOverview as NightOverviewModel,
+)
+from nadir.planner.schemas import (
+    RankedTargetsResponse,
+    SessionPreferences,
+    SessionRequest,
+    TimeWindow,
+)
+from nadir.planner.schemas import (
+    SessionPlan as SessionPlanModel,
+)
+from nadir.planner.service import (
+    build_session_plan as _planner_build_session_plan,
+)
+from nadir.planner.service import (
+    get_night_overview as _planner_get_night_overview,
+)
+from nadir.planner.service import (
+    get_ranked_targets as _planner_get_ranked_targets,
+)
 
 mcp: FastMCP = FastMCP("nadir")
+
+
+def _capabilities_markdown() -> str:
+    return dedent(
+        """
+        # Nadir MCP capabilities
+
+        Nadir is an astronomy planning and framing capability server.
+
+        ## What Nadir can do today
+
+        - Resolve a human place name into a structured observing site with elevation
+        - Compute image scale
+        - Compute field of view
+        - Evaluate sampling against expected seeing
+        - Fetch current solar activity from NOAA SWPC
+        - Build a solar framing description and optional SVG
+
+        ## Surface philosophy
+
+        - Tools are the executable astronomy interface
+        - Resources document schemas and workflows
+        - Prompts provide user-invoked workflows for hosts
+
+        ## Current canonical tools
+
+        - `resolve_place(query)`
+        - `image_scale(focal_mm, pixel_um)`
+        - `field_of_view(focal_mm, sensor_width_mm, sensor_height_mm)`
+        - `sampling_check(focal_mm, pixel_um, expected_seeing_arcsec)`
+        - `sun_now()`
+        - `frame(target, location, equipment, when, seeing_arcsec, include_svg)`
+
+        ## Night-planner tools
+
+        - `night_overview(...)`
+        - `rank_targets(...)`
+        - `build_session_plan(...)`
+        """
+    ).strip()
+
+
+def _night_planning_playbook_markdown() -> str:
+    return dedent(
+        """
+        # Night-planning playbook
+
+        Recommended host workflow for a night-session planning conversation:
+
+        1. Collect the observing place or trip destination
+        2. Collect the observing window (night, date range, or exact start/end)
+        3. Collect equipment details
+        4. Collect preferences:
+           - visual vs imaging
+           - target classes
+           - moon tolerance
+           - minimum altitude
+           - number of targets
+        5. If the place is textual, call `resolve_place`
+        6. Normalize the request using `nadir://schemas/session-request`
+        7. Call:
+           - `night_overview`
+           - `rank_targets`
+           - `build_session_plan`
+           - optionally `frame` for finalists
+
+        ## Async orchestration guidance
+
+        A host or composed tool should:
+
+        - run independent feed lookups concurrently
+        - keep dependent calls sequential
+        - prefer one composed planning tool when the same 3-4 step chain is always
+          required for a good answer
+        """
+    ).strip()
+
+
+def _equipment_profile_example() -> str:
+    payload = {
+        "telescope": "Newton 200/1000",
+        "mount": "EQ6-R",
+        "camera": "ASI533MC",
+        "focal_length_mm": 1000,
+        "aperture_mm": 200,
+        "pixel_um": 3.76,
+        "sensor_width_mm": 11.3,
+        "sensor_height_mm": 11.3,
+        "barlow": 1.0,
+        "filters": ["dual-band"],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+def _session_preferences_example() -> str:
+    payload = {
+        "target_classes": ["emission_nebula", "galaxy"],
+        "session_style": "efficient",
+        "moon_tolerance": "medium",
+        "min_altitude_deg": 30,
+        "max_targets": 4,
+        "mode": "imaging",
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+def _session_request_example() -> str:
+    payload = {
+        "location": {
+            "name": "Albarracin",
+            "latitude": 40.406,
+            "longitude": -1.444,
+            "elevation_m": 1182,
+        },
+        "window": {
+            "start": "2026-07-14T21:30:00+02:00",
+            "end": "2026-07-15T03:30:00+02:00",
+        },
+        "equipment": json.loads(_equipment_profile_example()),
+        "preferences": json.loads(_session_preferences_example()),
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+@mcp.resource(
+    "nadir://docs/capabilities",
+    name="Nadir capabilities",
+    title="Nadir capabilities",
+    description="Overview of the astronomy capabilities exposed by the Nadir MCP server.",
+    mime_type="text/markdown",
+    annotations={"audience": ["user", "assistant"], "priority": 1.0},
+)
+def capabilities_resource() -> str:
+    return _capabilities_markdown()
+
+
+@mcp.resource(
+    "nadir://docs/night-planning-playbook",
+    name="Night planning playbook",
+    title="Night planning playbook",
+    description="Recommended host workflow for collecting inputs and planning an observing night.",
+    mime_type="text/markdown",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+def night_planning_playbook_resource() -> str:
+    return _night_planning_playbook_markdown()
+
+
+@mcp.resource(
+    "nadir://schemas/equipment-profile",
+    name="Equipment profile schema example",
+    title="Equipment profile schema example",
+    description="Example JSON payload for telescope, camera, and related observing equipment.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.9},
+)
+def equipment_profile_resource() -> str:
+    return _equipment_profile_example()
+
+
+@mcp.resource(
+    "nadir://schemas/session-preferences",
+    name="Session preferences schema example",
+    title="Session preferences schema example",
+    description="Example JSON payload for night-session preferences and constraints.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.9},
+)
+def session_preferences_resource() -> str:
+    return _session_preferences_example()
+
+
+@mcp.resource(
+    "nadir://schemas/session-request",
+    name="Session request schema example",
+    title="Session request schema example",
+    description="Canonical example payload for a future night-session planning request.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 1.0},
+)
+def session_request_resource() -> str:
+    return _session_request_example()
+
+
+@mcp.prompt(
+    name="plan_night_session",
+    title="Plan night session",
+    description=(
+        "Guide the host through collecting context and normalizing "
+        "a night-planning request for Nadir."
+    ),
+)
+def plan_night_session(
+    destination: str,
+    dates: str,
+    equipment_summary: str,
+    session_goal: str,
+) -> list[dict[str, Any]]:
+    instructions = dedent(
+        f"""
+        Help the user plan an observing session with Nadir.
+
+        User-provided context:
+        - destination: {destination}
+        - dates: {dates}
+        - equipment summary: {equipment_summary}
+        - session goal: {session_goal}
+
+        Workflow:
+        1. Collect any missing critical inputs:
+           - exact observing window or nightly duration
+           - visual vs imaging mode
+           - target classes or priorities
+           - constraints such as moon tolerance, minimum altitude, and max targets
+        2. If the destination is textual rather than already structured, call `resolve_place`.
+        3. Normalize the planning request to match the session-request schema.
+        4. Use `night_overview`, `rank_targets`, and `build_session_plan` for the
+           final recommendation.
+
+        When discussing tool orchestration:
+        - use async/concurrent calls only for independent lookups
+        - keep dependent calls sequential
+        - prefer one composed planning tool when the same multi-step chain is always required
+        """
+    ).strip()
+
+    return [
+        {
+            "role": "user",
+            "content": {
+                "type": "text",
+                "text": instructions,
+            },
+        },
+        {
+            "role": "user",
+            "content": {
+                "type": "resource",
+                "resource": {
+                    "uri": "nadir://docs/night-planning-playbook",
+                    "mimeType": "text/markdown",
+                    "text": _night_planning_playbook_markdown(),
+                },
+            },
+        },
+        {
+            "role": "user",
+            "content": {
+                "type": "resource",
+                "resource": {
+                    "uri": "nadir://schemas/session-request",
+                    "mimeType": "application/json",
+                    "text": _session_request_example(),
+                },
+            },
+        },
+    ]
 
 
 @mcp.tool
@@ -95,6 +382,152 @@ async def sun_now() -> dict[str, Any]:
     """
     status = await fetch_solar_status()
     return status.model_dump(mode="json")
+
+
+@mcp.tool
+async def resolve_place(query: str) -> dict[str, Any]:
+    """Geocode a place name to a Location with elevation.
+
+    Combines Nominatim (name -> lat/lon) and Open-Meteo (lat/lon -> elevation_m).
+    Open-Meteo failures degrade gracefully to elevation_m=0.0 with a logged
+    warning; Nominatim failures propagate as-is.
+
+    Args:
+        query: Place name, e.g. "Mahón" or "Mahón, España".
+
+    Returns:
+        Dict with keys: name, latitude, longitude, elevation_m, bortle.
+    """
+    location = await _places.resolve_place(query)
+    return location.model_dump(mode="json")
+
+
+@mcp.tool
+async def frame(
+    target: str,
+    location: dict[str, Any],
+    equipment: dict[str, Any],
+    when: datetime,
+    seeing_arcsec: float = 2.0,
+    include_svg: bool = True,
+) -> dict[str, Any]:
+    """Compose a target framing description (FOV-on-target) with optional SVG.
+
+    Sprint 2 v0 supports target='Sun' (case-insensitive). Other targets raise
+    NotImplementedError pointing at the Sprint that adds them (2.5 for
+    lunar / planetary, 3+ for deep-sky).
+
+    Args:
+        target: Target name; resolved via core.targets.catalog.resolve_target.
+        location: Serialised Location dict (name, latitude, longitude,
+            elevation_m, bortle).
+        equipment: Serialised Equipment dict (telescope, focal_length_mm,
+            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
+            barlow). Note focal_length_mm is the BASE telescope focal; the
+            effective length used internally is focal_length_mm * barlow.
+        when: UTC instant. Must be timezone-aware in the JSON ISO string.
+        seeing_arcsec: Expected FWHM seeing for the sampling check.
+        include_svg: When True (default), the response includes a 'svg' key
+            with the rendered SVG string.
+
+    Returns:
+        Dict with FrameDescription fields plus optional 'svg'.
+    """
+    target_obj = resolve_target(target)
+    loc = Location.model_validate(location)
+    eq = Equipment.model_validate(equipment)
+    target_pos = compute_target_position(target_obj, loc, when)
+    frame_desc = compose_frame(target_pos, eq, seeing_arcsec=seeing_arcsec)
+    payload = frame_desc.model_dump(mode="json")
+    if include_svg:
+        payload["svg"] = render_svg(frame_desc)
+    return payload
+
+
+@mcp.tool(output_schema=NightOverviewModel.model_json_schema())
+async def night_overview(
+    location: dict[str, Any],
+    start: datetime,
+    end: datetime,
+) -> dict[str, Any]:
+    """Summarize darkness, Moon, and weather for one observing window.
+
+    Args:
+        location: Serialized Location dict (name, latitude, longitude,
+            elevation_m, optional bortle).
+        start: Start of the observing window; must be timezone-aware.
+        end: End of the observing window; must be later than start.
+
+    Returns:
+        Structured night overview with astronomical darkness, Moon state,
+        weather summary, and an overall quality rating.
+    """
+    loc = Location.model_validate(location)
+    window = TimeWindow(start=start, end=end)
+    overview = await _planner_get_night_overview(loc, window)
+    return overview.model_dump(mode="json")
+
+
+@mcp.tool(output_schema=RankedTargetsResponse.model_json_schema())
+async def rank_targets(
+    location: dict[str, Any],
+    equipment: dict[str, Any],
+    start: datetime,
+    end: datetime,
+    preferences: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Rank curated night-sky targets for a site, window, and setup.
+
+    Args:
+        location: Serialized Location dict.
+        equipment: Serialized Equipment dict.
+        start: Start of the observing window; must be timezone-aware.
+        end: End of the observing window; must be later than start.
+        preferences: Optional SessionPreferences-like dict. When omitted,
+            defaults to imaging mode, efficient pacing, medium moon tolerance,
+            30° minimum altitude, and up to 4 targets.
+
+    Returns:
+        Structured response with the computed night overview and a ranked list
+        of curated targets including scores, reasons, and warnings.
+    """
+    loc = Location.model_validate(location)
+    eq = Equipment.model_validate(equipment)
+    window = TimeWindow(start=start, end=end)
+    prefs = SessionPreferences.model_validate(preferences or {})
+    ranked = await _planner_get_ranked_targets(loc, window, eq, prefs)
+    return ranked.model_dump(mode="json")
+
+
+@mcp.tool(output_schema=SessionPlanModel.model_json_schema())
+async def build_session_plan(
+    location: dict[str, Any],
+    equipment: dict[str, Any],
+    start: datetime,
+    end: datetime,
+    preferences: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a structured observing plan for a single night window.
+
+    Args:
+        location: Serialized Location dict.
+        equipment: Serialized Equipment dict.
+        start: Start of the observing window; must be timezone-aware.
+        end: End of the observing window; must be later than start.
+        preferences: Optional SessionPreferences-like dict.
+
+    Returns:
+        Structured session plan with overview, scheduled targets, alternatives,
+        and planning notes.
+    """
+    request = SessionRequest(
+        location=Location.model_validate(location),
+        window=TimeWindow(start=start, end=end),
+        equipment=Equipment.model_validate(equipment),
+        preferences=SessionPreferences.model_validate(preferences or {}),
+    )
+    plan = await _planner_build_session_plan(request)
+    return plan.model_dump(mode="json")
 
 
 def main() -> None:

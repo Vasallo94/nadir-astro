@@ -24,6 +24,7 @@ class Equipment(BaseModel):
     """A telescope + camera + Barlow configuration."""
 
     telescope: str
+    mount: str | None = None
     focal_length_mm: float = Field(gt=0)
     aperture_mm: float = Field(gt=0)
     camera: str
@@ -31,6 +32,7 @@ class Equipment(BaseModel):
     sensor_width_mm: float = Field(gt=0)
     sensor_height_mm: float = Field(gt=0)
     barlow: float = Field(default=1.0, gt=0, description="Barlow/reducer multiplier.")
+    filters: list[str] = Field(default_factory=list)
 
     @property
     def effective_focal_mm(self) -> float:

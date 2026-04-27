@@ -19,6 +19,7 @@ from textwrap import dedent
 from typing import Any
 
 from fastmcp import FastMCP
+from pydantic import AwareDatetime
 
 from nadir.core.ephemeris.positions import compute_target_position
 from nadir.core.framing.compose import compose_frame
@@ -407,7 +408,7 @@ async def frame(
     target: str,
     location: dict[str, Any],
     equipment: dict[str, Any],
-    when: datetime,
+    when: AwareDatetime,
     seeing_arcsec: float = 2.0,
     include_svg: bool = True,
 ) -> dict[str, Any]:
@@ -425,7 +426,8 @@ async def frame(
             aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
             barlow). Note focal_length_mm is the BASE telescope focal; the
             effective length used internally is focal_length_mm * barlow.
-        when: UTC instant. Must be timezone-aware in the JSON ISO string.
+        when: UTC-aware ISO 8601 datetime. Naive datetimes are rejected at
+            validation time — pass an offset (e.g. ``2026-08-12T17:00:00Z``).
         seeing_arcsec: Expected FWHM seeing for the sampling check.
         include_svg: When True (default), the response includes a 'svg' key
             with the rendered SVG string.

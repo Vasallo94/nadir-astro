@@ -188,13 +188,16 @@ def frame(
     try:
         if place is not None:
             location = asyncio.run(_places.resolve_place(place))
-        else:
-            assert lat is not None and lon is not None
+        elif lat is not None and lon is not None:
             location = Location(
                 name=f"({lat:.4f}, {lon:.4f})",
                 latitude=lat,
                 longitude=lon,
                 elevation_m=elevation,
+            )
+        else:  # unreachable — validated above
+            raise RuntimeError(
+                "internal error: location guard above should have caught this"
             )
     except FeedError as exc:
         typer.echo(f"Error: {exc}", err=True)

@@ -145,18 +145,18 @@ def _compute_solar_position(
 
 ## Action items
 
-- [ ] Spec detallada en `docs/superpowers/specs/2026-04-25-sprint-2-framing-design.md`.
-- [ ] `core/ephemeris/{schemas,positions}.py` con `TargetPosition` y dispatcher.
-- [ ] `core/framing/{schemas,compose,svg}.py` con `FrameDescription`, `compose_frame`, `render_svg` (dispatcher por target.type).
-- [ ] `core/targets/catalog.py` con `resolve_target` v0 (solo solar).
-- [ ] `feeds/nominatim.py` con `geocode(query) -> Location`.
-- [ ] `feeds/open_meteo.py` con `get_elevation(lat, lon) -> float`.
-- [ ] `feeds/places.py` con `resolve_place(query) -> Location` (composer).
-- [ ] CLI: `nadir frame` y `nadir resolve` en `cli/app.py`.
-- [ ] MCP: tools `frame` y `resolve_place` en `mcp/server.py`.
-- [ ] `scripts/refresh_fixtures.py` extendido con Nominatim + Open-Meteo.
-- [ ] Tests por módulo y snapshot tests del SVG.
-- [ ] Actualizar `CLAUDE.md` con Sprint 2 DONE y enlazar este ADR.
+- [x] Spec detallada en `docs/superpowers/specs/2026-04-25-sprint-2-framing-design.md`.
+- [x] `core/ephemeris/{schemas,positions}.py` con `TargetPosition` y dispatcher.
+- [x] `core/framing/{schemas,compose,svg}.py` con `FrameDescription`, `compose_frame`, `render_svg` (dispatcher por target.type).
+- [x] `core/targets/catalog.py` con `resolve_target` v0 (solo solar).
+- [x] `feeds/nominatim.py` con `geocode(query) -> Location`.
+- [x] `feeds/open_meteo.py` con `get_elevation(lat, lon) -> float`.
+- [x] `feeds/places.py` con `resolve_place(query) -> Location` (composer).
+- [x] CLI: `nadir frame` y `nadir resolve` en `cli/app.py`.
+- [x] MCP: tools `frame` y `resolve_place` en `mcp/server.py`.
+- [x] `scripts/refresh_fixtures.py` extendido con Nominatim + Open-Meteo.
+- [x] Tests por módulo y snapshot tests del SVG (161 tests passing al cerrar Sprint 2).
+- [x] Actualizar `CLAUDE.md` con Sprint 2 DONE y enlazar este ADR.
 
 ## Referencias
 

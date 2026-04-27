@@ -12,7 +12,7 @@ import pytest
 from pytest_httpx import HTTPXMock
 
 from nadir.core.schemas import Location
-from nadir.feeds.errors import FeedParseError
+from nadir.feeds.errors import FeedParseError, FeedRateLimitedError
 from nadir.feeds.places import resolve_place
 
 _FIXTURE_DATE = "2026-04-26"
@@ -81,3 +81,37 @@ class TestResolvePlaceFallbacks:
         )
         with pytest.raises(FeedParseError):
             await resolve_place("ZZZ")
+
+    async def test_nominatim_rate_limit_propagates(
+        self, httpx_mock: HTTPXMock
+    ) -> None:
+        httpx_mock.add_response(
+            url=f"{_NOMINATIM_URL}?q=Mah%C3%B3n&format=json&limit=1",
+            status_code=429,
+        )
+        with pytest.raises(FeedRateLimitedError):
+            await resolve_place("Mahón")
+
+
+class TestResolvePlaceCaching:
+    async def test_second_call_with_same_query_is_cache_hit(
+        self, httpx_mock: HTTPXMock
+    ) -> None:
+        """The composer is itself @ttl_cached: a second call returns the same
+        Location without hitting either upstream."""
+        nominatim_payload = _load("nominatim", "mahon")
+        lat = float(nominatim_payload[0]["lat"])
+        lon = float(nominatim_payload[0]["lon"])
+        # Only one mock per upstream — if the composer cache works, the
+        # second call uses neither and httpx_mock teardown stays happy.
+        httpx_mock.add_response(
+            url=f"{_NOMINATIM_URL}?q=Mah%C3%B3n&format=json&limit=1",
+            json=nominatim_payload,
+        )
+        httpx_mock.add_response(
+            url=f"{_OPEN_METEO_URL}?latitude={lat}&longitude={lon}",
+            json=_load("open_meteo", "elevation_mahon"),
+        )
+        first = await resolve_place("Mahón")
+        second = await resolve_place("Mahón")
+        assert first is second

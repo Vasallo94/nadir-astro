@@ -10,7 +10,11 @@ import httpx
 import pytest
 from pytest_httpx import HTTPXMock
 
-from nadir.feeds.errors import FeedParseError, FeedUnavailableError
+from nadir.feeds.errors import (
+    FeedParseError,
+    FeedRateLimitedError,
+    FeedUnavailableError,
+)
 from nadir.feeds.open_meteo import get_elevation
 
 _FIXTURE_DIR = Path(__file__).parent.parent / "fixtures" / "feeds" / "open_meteo"
@@ -61,6 +65,14 @@ class TestGetElevationErrors:
             status_code=503,
         )
         with pytest.raises(FeedUnavailableError):
+            await get_elevation(39.8896, 4.2658)
+
+    async def test_429_raises_feed_rate_limited(self, httpx_mock: HTTPXMock) -> None:
+        httpx_mock.add_response(
+            url=f"{_URL}?latitude=39.8896&longitude=4.2658",
+            status_code=429,
+        )
+        with pytest.raises(FeedRateLimitedError):
             await get_elevation(39.8896, 4.2658)
 
     async def test_network_error_raises_feed_unavailable(

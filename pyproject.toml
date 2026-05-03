@@ -65,6 +65,12 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/nadir"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"src/nadir/data/opennc/opennc.csv" = "nadir/data/opennc/opennc.csv"
+"src/nadir/data/aliases.toml" = "nadir/data/aliases.toml"
+"src/nadir/data/featured.toml" = "nadir/data/featured.toml"
+"src/nadir/data/LICENSE-OPENNGC.txt" = "nadir/data/LICENSE-OPENNGC.txt"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

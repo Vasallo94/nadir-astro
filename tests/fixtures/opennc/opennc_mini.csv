@@ -1,0 +1,31 @@
+canonical_id,aliases,object_type,ra_deg,dec_deg,magnitude_v,major_arcmin,minor_arcmin,position_angle_deg,constellation
+NGC 1952,M 1,supernova_remnant,83.6331,22.0145,8.4,7.0,5.0,,,Taurus
+NGC 6205,M 13,globular_cluster,250.4236,36.4613,5.8,20.0,20.0,,Hercules
+NGC 224,M 31|Messier 31,galaxy,10.6847,41.2687,3.4,190.0,60.0,35.0,Andromeda
+NGC 598,M 33|Messier 33,galaxy,23.4621,30.6600,5.7,70.8,41.7,23.0,Triangulum
+NGC 1976,M 42|Messier 42,emission_nebula,83.8221,-5.3911,4.0,85.0,60.0,,Orion
+M 45,,open_cluster,56.8500,24.1167,1.6,110.0,110.0,,Taurus
+NGC 5194,M 51|Messier 51,galaxy,202.4696,47.1952,8.4,11.2,7.8,163.0,Canes Venatici
+NGC 6720,M 57|Messier 57,planetary_nebula,283.3962,33.0289,8.8,2.5,2.1,64.0,Lyra
+NGC 3623,M 65|Messier 65,galaxy,169.7330,13.0921,9.3,8.7,2.2,173.0,Leo
+NGC 3627,M 66|Messier 66,galaxy,170.0625,12.9912,8.9,9.1,4.1,160.0,Leo
+NGC 3031,M 81|Messier 81,galaxy,148.8882,69.0653,6.9,26.9,14.1,157.0,Ursa Major
+NGC 3034,M 82|Messier 82,galaxy,148.9696,69.6797,8.4,11.2,4.3,65.0,Ursa Major
+NGC 5457,M 101|Messier 101,galaxy,210.8024,54.3490,7.9,28.8,26.9,,Ursa Major
+NGC 2244,,open_cluster,97.9788,4.8833,4.8,30.0,30.0,,Monoceros
+NGC 2168,M 35,open_cluster,92.2292,24.3333,5.1,30.0,30.0,,Gemini
+NGC 3628,,galaxy,170.0708,13.5892,9.5,14.8,3.6,102.0,Leo
+NGC 4565,,galaxy,189.0863,25.9878,9.6,15.9,1.9,136.0,Coma Berenices
+NGC 6523,M 8,emission_nebula,271.0000,-24.3833,6.0,45.0,30.0,,Sagittarius
+NGC 6611,M 16,open_cluster,274.7000,-13.7833,6.0,7.0,7.0,,Serpens
+NGC 6960,,supernova_remnant,312.9667,30.7167,,,,,Cygnus
+NGC 7000,,emission_nebula,314.7500,44.5333,4.0,120.0,100.0,,Cygnus
+IC 1396,,emission_nebula,324.7500,57.5000,,,,,Cepheus
+NGC 6853,M 27|Messier 27,planetary_nebula,299.9018,22.7214,7.4,8.0,5.7,6.0,Vulpecula
+NGC 5904,M 5|Messier 5,globular_cluster,229.6382,2.0807,5.6,23.0,23.0,,Serpens
+NGC 6656,M 22|Messier 22,globular_cluster,279.0997,-23.9046,5.1,32.0,32.0,,Sagittarius
+NGC 869,,open_cluster,34.7500,57.1333,5.3,30.0,30.0,,Perseus
+NGC 884,,open_cluster,35.0833,57.1333,6.1,30.0,30.0,,Perseus
+NGC 6992,,supernova_remnant,313.5000,31.7167,,,,,Cygnus
+NGC 891,,galaxy,35.6392,42.3492,9.9,13.5,2.5,22.0,Andromeda
+NGC 2237,,emission_nebula,97.6667,5.0333,,,,,Monoceros

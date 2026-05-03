@@ -20,9 +20,10 @@ Schema notes
 from __future__ import annotations
 
 import csv
+import re
 from functools import lru_cache
 from importlib.resources import files
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, ConfigDict
 
@@ -44,21 +45,7 @@ DSOSubtype = Literal[
     "other",
 ]
 
-_VALID_SUBTYPES: frozenset[str] = frozenset(
-    [
-        "galaxy",
-        "open_cluster",
-        "globular_cluster",
-        "emission_nebula",
-        "planetary_nebula",
-        "reflection_nebula",
-        "dark_nebula",
-        "double_star",
-        "asterism",
-        "supernova_remnant",
-        "other",
-    ]
-)
+_VALID_SUBTYPES: frozenset[str] = frozenset(get_args(DSOSubtype))
 
 # ---------------------------------------------------------------------------
 # Schema
@@ -94,11 +81,14 @@ _OPENNC_PATH = files("nadir.data.opennc") / "opennc.csv"
 # ---------------------------------------------------------------------------
 
 
-def _parse_optional_float(value: str) -> float | None:
+def _parse_optional_float(value: str, *, field: str = "") -> float | None:
     stripped = value.strip()
     if stripped == "":
         return None
-    return float(stripped)
+    try:
+        return float(stripped)
+    except ValueError as e:
+        raise ValueError(f"invalid float in {field!r}: {stripped!r}") from e
 
 
 def _parse_optional_str(value: str) -> str | None:
@@ -123,13 +113,13 @@ def _normalise_query(query: str) -> str:
     * lower-case
     * strip leading/trailing whitespace
     * collapse runs of whitespace to a single space
-    * ``"m31"`` → ``"m 31"`` (insert space after a leading 'M'/'N'/'I' prefix
+    * ``"messier 31"`` → ``"m 31"`` (translate Messier prefix to M)
+    * ``"m31"`` → ``"m 31"`` (insert space after a leading 'M'/'NGC'/'IC' prefix
       when immediately followed by digits)
     """
-    import re
-
     q = " ".join(query.lower().split())
-    # "messier 31" → keep as-is (it's already an alias in the dict)
+    # "messier 31" → "m 31"
+    q = re.sub(r"^messier\s+(\d+)$", r"m \1", q)
     # "m31" → "m 31", "ngc224" → "ngc 224", "ic434" → "ic 434"
     q = re.sub(r"^(m|ngc|ic)(\d)", r"\1 \2", q)
     return q
@@ -145,10 +135,11 @@ def load_opennc() -> dict[str, OpenNGCEntry]:
     """Parse the bundled OpenNGC CSV and return a lookup dict.
 
     The dict is keyed by every searchable name: ``canonical_id`` and all
-    aliases, all lower-cased.
+    aliases, preserving original casing (e.g. ``"NGC 224"``).
+    For case-insensitive lookup use :func:`lookup_opennc`.
 
     Returns:
-        Mapping from normalised name → :class:`OpenNGCEntry`.
+        Mapping from original-case name → :class:`OpenNGCEntry`.
 
     Raises:
         RuntimeError: If the bundled CSV is empty (Sprint 3 Task 4 has not
@@ -176,10 +167,18 @@ def load_opennc() -> dict[str, OpenNGCEntry]:
                 object_type=_coerce_subtype(row["object_type"]),
                 ra_deg=float(row["ra_deg"]),
                 dec_deg=float(row["dec_deg"]),
-                magnitude_v=_parse_optional_float(row["magnitude_v"]),
-                angular_size_major_arcmin=_parse_optional_float(row["major_arcmin"]),
-                angular_size_minor_arcmin=_parse_optional_float(row["minor_arcmin"]),
-                position_angle_deg=_parse_optional_float(row["position_angle_deg"]),
+                magnitude_v=_parse_optional_float(
+                    row["magnitude_v"], field="magnitude_v"
+                ),
+                angular_size_major_arcmin=_parse_optional_float(
+                    row["major_arcmin"], field="major_arcmin"
+                ),
+                angular_size_minor_arcmin=_parse_optional_float(
+                    row["minor_arcmin"], field="minor_arcmin"
+                ),
+                position_angle_deg=_parse_optional_float(
+                    row["position_angle_deg"], field="position_angle_deg"
+                ),
                 constellation=_parse_optional_str(row["constellation"]),
             )
             entries.append(entry)
@@ -192,11 +191,20 @@ def load_opennc() -> dict[str, OpenNGCEntry]:
 
     result: dict[str, OpenNGCEntry] = {}
     for entry in entries:
-        result[entry.canonical_id.lower()] = entry
+        result[entry.canonical_id] = entry
         for alias in entry.aliases_in_catalog:
-            result[alias.lower()] = entry
+            result[alias] = entry
 
     return result
+
+
+@lru_cache(maxsize=1)
+def _load_opennc_lowercase() -> dict[str, OpenNGCEntry]:
+    """Return a lowercase-keyed view of the catalog for case-insensitive lookup.
+
+    Built once from :func:`load_opennc` and cached independently.
+    """
+    return {k.lower(): v for k, v in load_opennc().items()}
 
 
 def lookup_opennc(query: str) -> OpenNGCEntry | None:
@@ -210,6 +218,6 @@ def lookup_opennc(query: str) -> OpenNGCEntry | None:
     Returns:
         The matching :class:`OpenNGCEntry`, or ``None`` if not found.
     """
-    catalog = load_opennc()
+    catalog = _load_opennc_lowercase()
     key = _normalise_query(query)
     return catalog.get(key)

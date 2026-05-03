@@ -59,14 +59,15 @@ def test_opennc_entry_optional_fields_accept_none() -> None:
 
 
 def test_load_opennc_dict_keyed_by_canonical(mini_opennc: None) -> None:
-    """Every value in the catalog has a key equal to its canonical_id."""
+    """Dict keys preserve original casing; canonical_id is accessible directly."""
     catalog = load_opennc()
     assert len(catalog) > 0
+    # Case-preserving: canonical_id is a key as-is
+    assert "NGC 224" in catalog
+    assert catalog["NGC 224"].canonical_id == "NGC 224"
+    # Every key is either the canonical_id or one of the aliases (case-preserved)
     for key, entry in catalog.items():
-        # keys are lowercase; canonical_id is the source of truth
-        assert key == entry.canonical_id.lower() or key in (
-            alias.lower() for alias in entry.aliases_in_catalog
-        )
+        assert key == entry.canonical_id or key in entry.aliases_in_catalog
 
 
 def test_lookup_canonical_id(mini_opennc: None) -> None:
@@ -86,21 +87,27 @@ def test_lookup_messier_alias(mini_opennc: None) -> None:
 
 
 @pytest.mark.parametrize(
-    "query",
+    "query,expected_canonical",
     [
-        "M31",
-        "M 31",
-        "Messier 31",
-        "messier  31",
-        "m31",
-        "  M 31  ",
+        ("M31", "NGC 224"),
+        ("M 31", "NGC 224"),
+        ("Messier 31", "NGC 224"),
+        ("messier  31", "NGC 224"),
+        ("m31", "NGC 224"),
+        ("  M 31  ", "NGC 224"),
+        # NGC prefix spacing normalisation
+        ("NGC224", "NGC 224"),
+        # IC prefix spacing normalisation
+        ("IC1396", "IC 1396"),
     ],
 )
-def test_lookup_normalizes_spacing(mini_opennc: None, query: str) -> None:
-    """All spacing / casing variants of Andromeda resolve to the same entry."""
+def test_lookup_normalizes_spacing(
+    mini_opennc: None, query: str, expected_canonical: str
+) -> None:
+    """All spacing / casing variants resolve to the expected entry."""
     entry = lookup_opennc(query)
     assert entry is not None, f"lookup returned None for query {query!r}"
-    assert entry.canonical_id == "NGC 224"
+    assert entry.canonical_id == expected_canonical
 
 
 def test_lookup_returns_none_when_unknown(mini_opennc: None) -> None:

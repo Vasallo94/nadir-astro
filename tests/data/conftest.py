@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import nadir.data.opennc.loader as _loader_module
-from nadir.data.opennc.loader import load_opennc
+from nadir.data.opennc.loader import _load_opennc_lowercase, load_opennc
 
 _MINI_CSV = (
     Path(__file__).parent.parent / "fixtures" / "opennc" / "opennc_mini.csv"
@@ -17,8 +17,10 @@ _MINI_CSV = (
 
 @pytest.fixture()
 def mini_opennc(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Redirect the loader to the 30-row mini fixture and clear the LRU cache."""
+    """Redirect the loader to the 30-row mini fixture and clear the LRU caches."""
     load_opennc.cache_clear()
+    _load_opennc_lowercase.cache_clear()
     monkeypatch.setattr(_loader_module, "_OPENNC_PATH", _MINI_CSV)
     yield
     load_opennc.cache_clear()
+    _load_opennc_lowercase.cache_clear()

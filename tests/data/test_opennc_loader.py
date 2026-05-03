@@ -145,3 +145,47 @@ def test_m31_magnitude_and_size(mini_opennc: None) -> None:
     assert 3.0 <= entry.magnitude_v <= 4.0
     assert entry.angular_size_major_arcmin is not None
     assert entry.angular_size_major_arcmin > 100.0
+
+
+# ---------------------------------------------------------------------------
+# Real-CSV tests (no monkeypatch — loads the bundled opennc.csv directly)
+# ---------------------------------------------------------------------------
+
+
+def test_load_real_opennc_has_known_messier() -> None:
+    """The bundled CSV must contain Andromeda with correct attributes.
+
+    This test loads the real catalog without any monkeypatching, verifying
+    that Task 4 has populated the CSV and that M31 round-trips correctly.
+    """
+    # Use a fresh cache call to avoid picking up the mini fixture from
+    # earlier tests.  The lru_cache may already hold the real catalog if
+    # prior tests have cleared the mini fixture; either way we need the
+    # real-catalog entry.
+    from importlib.resources import files as _res_files
+
+    import nadir.data.opennc.loader as _loader_module
+    from nadir.data.opennc.loader import _load_opennc_lowercase, load_opennc
+
+    # Temporarily point to the real bundled CSV (bypasses any lingering
+    # monkeypatch from the mini_opennc fixture in other test classes).
+    real_path = _res_files("nadir.data.opennc") / "opennc.csv"
+    original_path = _loader_module._OPENNC_PATH
+    try:
+        _loader_module._OPENNC_PATH = real_path
+        load_opennc.cache_clear()
+        _load_opennc_lowercase.cache_clear()
+        entries = load_opennc()
+    finally:
+        _loader_module._OPENNC_PATH = original_path
+        load_opennc.cache_clear()
+        _load_opennc_lowercase.cache_clear()
+
+    m31 = entries.get("NGC 224")
+    assert m31 is not None
+    assert "M 31" in m31.aliases_in_catalog
+    assert m31.object_type == "galaxy"
+    assert m31.magnitude_v is not None
+    assert 3.0 <= m31.magnitude_v <= 4.0
+    assert m31.angular_size_major_arcmin is not None
+    assert m31.angular_size_major_arcmin > 100.0

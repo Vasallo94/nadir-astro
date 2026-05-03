@@ -91,6 +91,15 @@ Un único core reutilizable; múltiples superficies encima.
 - **v0.5** — `vault_scribe` — integración con Obsidian via MCP
 - **v1.0** — agente `deepagents` con sub-agentes (session_planner, solar_watcher, eclipse_strategist, post_processor)
 
+## Datos de terceros
+
+Nadir incluye un snapshot del catálogo [OpenNGC](https://github.com/mattiaverga/OpenNGC)
+de Mattia Verga, con licencia **CC BY-SA 4.0**.
+El texto completo de la licencia está en
+[`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
+Para el listado completo de fuentes de terceros, véase
+[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+
 ## Licencia
 
 MIT. Véase [`LICENSE`](./LICENSE).
@@ -106,6 +115,13 @@ Multi-agent AI assistant for astrophotography: session planning, real-time solar
 Built on `deepagents` + LangGraph + `astropy`, with a layered architecture (core / feeds / MCP / CLI / agent).
 
 See sections above for installation and usage — the CLI and MCP commands are the same.
+
+## Third-party data
+
+Nadir bundles a snapshot of the [OpenNGC](https://github.com/mattiaverga/OpenNGC)
+catalog by Mattia Verga, licensed under **CC BY-SA 4.0**.
+Full license text: [`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
+See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) for the full third-party index.
 
 ## License
 

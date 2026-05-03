@@ -35,7 +35,7 @@ Esto producía dos tensiones irresolubles a escala:
 
 ## Decisión D1 — OpenNGC empaquetado
 
-OpenNGC se distribuye dentro del wheel de Nadir:
+OpenNGC se distribuye dentro del wheel de Nadir (nota: `opennc` es el token de ruta corto utilizado en todos los nombres de módulo, p. ej. `nadir.data.opennc`; el nombre de marca canónico en prosa sigue siendo OpenNGC):
 
 ```
 src/nadir/data/
@@ -70,7 +70,7 @@ Las métricas antes hard-coded se computan en `nadir.core.scoring` a partir de d
 ```python
 class DerivedTargetMetrics(BaseModel):
     surface_brightness_mag_arcsec2: float | None
-    moonlight_sensitivity: float  # [0..1]
+    moonlight_sensitivity: float  # [0.1, 1.0]
     recommended_min_aperture_mm: float
     best_for_modes: frozenset[ObservingMode]
     model_config = ConfigDict(frozen=True)
@@ -98,7 +98,7 @@ Parecería más limpio no inflar el wheel. **Pero rompe cuatro restricciones del
 
 1. **Viola offline-first.** La primera llamada a `frame("M 31", ...)` fallaría en redes corporativas con proxy, Wi-Fi caprichoso o entornos air-gapped.
 2. **Coste en tests.** Requiere mockear descargas o mantener fixtures de red; presupuesto de tiempo del suite del test crece sin beneficio real.
-3. **Complejidad operativa.** Retry, checksum de integridad, gestión de versiones de cache, limpieza eventual — toda esa superficie es deuda sin deuda.
+3. **Complejidad operativa.** Retry, checksum de integridad, gestión de versiones de cache, limpieza eventual — toda esa superficie es deuda sin contraparte.
 4. **El peso es irrelevante.** astropy ya pesa ~80 MB instalado. Un delta de ~2 MB no es un argumento de peso frente a los cuatro puntos anteriores.
 
 ### D5 — Descartado: mantener curaduría hand-tuned por objeto

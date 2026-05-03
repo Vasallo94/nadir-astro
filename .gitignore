@@ -17,6 +17,7 @@ pytest-cache-files-*/
 
 # Editor / agent local state
 .claude/
+.worktrees/
 
 # Coverage
 .coverage

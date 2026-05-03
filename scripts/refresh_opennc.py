@@ -42,7 +42,7 @@ Type-code mapping (upstream ``Type`` → ``DSOSubtype``)::
     GGroup    → other
     GPair     → other
     GTrpl     → other
-    Cl+N      → other             (cluster + nebula complex)
+    Cl+N      → emission_nebula   (cluster + nebula complex; nebulosity dominates)
     NonEx     → other             (non-existent)
     Nova      → other
     Other     → other
@@ -138,7 +138,7 @@ _TYPE_MAP: dict[str, str] = {
     "GGroup": "other",
     "GPair": "other",
     "GTrpl": "other",
-    "Cl+N": "other",
+    "Cl+N": "emission_nebula",
     "NonEx": "other",
     "Nova": "other",
     "Other": "other",

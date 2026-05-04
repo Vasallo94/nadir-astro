@@ -1,0 +1,50 @@
+# Folk-name aliases for the Nadir DSO catalog (v0).
+#
+# Each section key is the canonical alias key used in code.
+# ``display_name`` is the human-readable name shown in output.
+# ``members`` is a list of canonical OpenNGC IDs; a single-member alias
+# resolves to a DeepSkyTarget directly (not a TargetGroup).
+
+# ---------------------------------------------------------------------------
+# Singular folk names (single-member)
+# ---------------------------------------------------------------------------
+
+[andromeda]
+display_name = "Andromeda Galaxy"
+members = ["NGC 224"]
+
+[pinwheel]
+display_name = "Pinwheel Galaxy"
+members = ["NGC 5457"]
+
+[sombrero]
+display_name = "Sombrero Galaxy"
+members = ["NGC 4594"]
+
+[whirlpool]
+display_name = "Whirlpool Galaxy"
+members = ["NGC 5194"]
+
+[ring_nebula]
+display_name = "Ring Nebula"
+members = ["NGC 6720"]
+
+[eagle_nebula]
+display_name = "Eagle Nebula"
+members = ["NGC 6611"]
+
+# ---------------------------------------------------------------------------
+# Group folk names (multi-member)
+# ---------------------------------------------------------------------------
+
+[leo_triplet]
+display_name = "Leo Triplet"
+members = ["NGC 3623", "NGC 3627", "NGC 3628"]
+
+[markarian_chain]
+display_name = "Markarian's Chain"
+members = ["NGC 4374", "NGC 4406", "NGC 4435", "NGC 4438", "NGC 4458", "NGC 4461"]
+
+[m81_group]
+display_name = "M81 Group"
+members = ["NGC 3031", "NGC 3034"]

@@ -341,7 +341,7 @@ def _fetch_commit_sha(client: httpx.Client) -> str:
         data = response.json()
         if isinstance(data, list) and data:
             return str(data[0]["sha"])
-    except Exception as exc:  # broad catch for API fallback
+    except (httpx.HTTPError, ValueError, KeyError, IndexError) as exc:
         print(f"  [warn] could not fetch commit SHA: {exc}", file=sys.stderr)
     return "unknown"
 
@@ -376,12 +376,15 @@ def _process_rows(rows: list[dict[str, str]]) -> list[_NormalisedRow]:
     skipped_no_id = 0
     skipped_dup = 0
     errors = 0
+    unknown_types: dict[str, int] = {}
 
     for row in rows:
         obj_type_raw = row.get("Type", "").strip()
         if obj_type_raw in _SKIP_TYPES:
             skipped_dup += 1
             continue
+        if obj_type_raw not in _TYPE_MAP:
+            unknown_types[obj_type_raw] = unknown_types.get(obj_type_raw, 0) + 1
         try:
             result = _normalise_row(row)
         except ValueError as exc:
@@ -399,6 +402,14 @@ def _process_rows(rows: list[dict[str, str]]) -> list[_NormalisedRow]:
         print(f"  Skipped {skipped_dup} Dup (duplicate cross-reference) rows")
     if errors:
         print(f"  Skipped {errors} rows (coordinate parse errors)")
+    if unknown_types:
+        total = sum(unknown_types.values())
+        print(
+            f"  [warn] {total} unknown Type code(s), all mapped to 'other':",
+            file=sys.stderr,
+        )
+        for code in sorted(unknown_types):
+            print(f"    {code!r}: {unknown_types[code]} entries", file=sys.stderr)
     return normalised
 
 

@@ -131,3 +131,43 @@ class Session(BaseModel):
     start_utc: datetime
     end_utc: datetime | None = None
     notes: str = ""
+
+
+# ---------------------------------------------------------------------------
+# TargetGroup — folk-name multi-object groups (Leo Triplet, Markarian's Chain)
+# ---------------------------------------------------------------------------
+
+
+class TargetGroup(BaseModel):
+    """A named group of deep-sky targets sharing a folk name.
+
+    Requires at least two members.  Wrap-around at RA = 0h is not handled;
+    folk groups are small (<5°) and this constraint is documented.
+    """
+
+    name: str
+    members: tuple[DeepSkyTarget, ...] = Field(min_length=2)
+
+    @property
+    def primary(self) -> DeepSkyTarget:
+        """The first (canonical) member of the group."""
+        return self.members[0]
+
+    @property
+    def centroid_ra_dec(self) -> tuple[float, float]:
+        """Arithmetic mean RA and Dec of all members (degrees)."""
+        ras = [m.ra_deg for m in self.members]
+        decs = [m.dec_deg for m in self.members]
+        return (sum(ras) / len(ras), sum(decs) / len(decs))
+
+    @property
+    def bounding_box_deg(self) -> tuple[float, float]:
+        """(width, height) of the bounding box in degrees.
+
+        Assumes the group does NOT cross RA = 0h.
+        """
+        ras = [m.ra_deg for m in self.members]
+        decs = [m.dec_deg for m in self.members]
+        return (max(ras) - min(ras), max(decs) - min(decs))
+
+    model_config = ConfigDict(frozen=True, extra="forbid")

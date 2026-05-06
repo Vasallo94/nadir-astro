@@ -11,7 +11,7 @@ from nadir.core.ephemeris.schemas import TargetPosition
 from nadir.core.framing.compose import compose_frame
 from nadir.core.framing.schemas import FrameDescription
 from nadir.core.framing.svg import render_svg
-from nadir.core.schemas import Equipment, Location, Target
+from nadir.core.schemas import Equipment, Location, LunarTarget, SolarTarget
 
 _FIXTURE_DIR = Path(__file__).parent / "fixtures" / "svg"
 
@@ -35,7 +35,7 @@ def _heliostar(barlow: float) -> Equipment:
 
 def _sun_position(altitude_deg: float = 35.4) -> TargetPosition:
     return TargetPosition(
-        target=Target(name="Sun", type="solar"),
+        target=SolarTarget(),
         location=_location(),
         observed_at=datetime(2026, 8, 12, 17, 0, tzinfo=UTC),
         computed_at=datetime(2026, 4, 26, 12, 0, tzinfo=UTC),
@@ -100,7 +100,7 @@ class TestRenderSvgStructure:
             elevation_m=0.0,
         )
         pos = TargetPosition(
-            target=Target(name="Sun", type="solar"),
+            target=SolarTarget(),
             location=loc,
             observed_at=datetime(2026, 8, 12, 17, 0, tzinfo=UTC),
             computed_at=datetime(2026, 4, 26, 12, 0, tzinfo=UTC),
@@ -122,7 +122,7 @@ class TestRenderSvgDispatcher:
     def test_non_solar_target_raises(self) -> None:
         # Build a synthetic FrameDescription with a non-solar target_position
         pos = TargetPosition(
-            target=Target(name="Moon", type="lunar"),
+            target=LunarTarget(),
             location=_location(),
             observed_at=datetime(2026, 8, 12, 17, 0, tzinfo=UTC),
             computed_at=datetime(2026, 4, 26, 12, 0, tzinfo=UTC),

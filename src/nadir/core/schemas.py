@@ -3,11 +3,93 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Discriminator, Field
 
-TargetType = Literal["deep_sky", "solar", "lunar", "planetary"]
+# ---------------------------------------------------------------------------
+# DSOSubtype — moved here from nadir.data.opennc.loader in Sprint 3 Task 7.
+# loader.py re-imports from here to avoid a cycle.
+# ---------------------------------------------------------------------------
+
+DSOSubtype = Literal[
+    "galaxy",
+    "open_cluster",
+    "globular_cluster",
+    "emission_nebula",
+    "planetary_nebula",
+    "reflection_nebula",
+    "dark_nebula",
+    "double_star",
+    "asterism",
+    "supernova_remnant",
+    "other",
+]
+
+
+# ---------------------------------------------------------------------------
+# Discriminated-union target types
+# ---------------------------------------------------------------------------
+
+
+class SolarTarget(BaseModel):
+    """The Sun."""
+
+    type: Literal["solar"] = "solar"
+    name: str = "Sun"
+
+    model_config = ConfigDict(frozen=True)
+
+
+class LunarTarget(BaseModel):
+    """The Moon."""
+
+    type: Literal["lunar"] = "lunar"
+    name: str = "Moon"
+
+    model_config = ConfigDict(frozen=True)
+
+
+class PlanetaryTarget(BaseModel):
+    """A solar-system planet (not the Sun or Moon)."""
+
+    type: Literal["planetary"] = "planetary"
+    body_name: Literal[
+        "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"
+    ]
+    name: str
+
+    model_config = ConfigDict(frozen=True)
+
+
+class DeepSkyTarget(BaseModel):
+    """A deep-sky object from the OpenNGC catalog."""
+
+    type: Literal["deep_sky"] = "deep_sky"
+    name: str
+    canonical_id: str
+    subtype: DSOSubtype
+    ra_deg: float
+    dec_deg: float
+    magnitude_v: float | None = None
+    angular_size_major_arcmin: float | None = None
+    angular_size_minor_arcmin: float | None = None
+    position_angle_deg: float | None = None
+    constellation: str | None = None
+
+    model_config = ConfigDict(frozen=True)
+
+
+# The discriminated union — use Annotated + Discriminator for Pydantic v2.
+Target = Annotated[
+    SolarTarget | LunarTarget | PlanetaryTarget | DeepSkyTarget,
+    Discriminator("type"),
+]
+
+
+# ---------------------------------------------------------------------------
+# Other domain schemas (unchanged from Sprint 2)
+# ---------------------------------------------------------------------------
 
 
 class Location(BaseModel):
@@ -38,15 +120,6 @@ class Equipment(BaseModel):
     def effective_focal_mm(self) -> float:
         """Focal length after Barlow/reducer."""
         return self.focal_length_mm * self.barlow
-
-
-class Target(BaseModel):
-    """An astronomical target."""
-
-    name: str
-    type: TargetType
-    ra_deg: float | None = Field(default=None, ge=0, lt=360)
-    dec_deg: float | None = Field(default=None, ge=-90, le=90)
 
 
 class Session(BaseModel):

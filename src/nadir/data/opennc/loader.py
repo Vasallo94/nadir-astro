@@ -13,8 +13,8 @@ Schema notes
 * ``aliases_in_catalog`` is a tuple of alternate names (e.g. ``("M 31",
   "Messier 31")``).  The ``load_opennc`` return dict contains keys for every
   alias and the canonical_id, all pointing at the same entry.
-* ``DSOSubtype`` is defined here temporarily and will be promoted to
-  ``nadir.core.schemas`` in Sprint 3 Task 7.
+* ``DSOSubtype`` was moved to ``nadir.core.schemas`` in Sprint 3 Task 7 and
+  is re-imported here for backwards compatibility.
 """
 
 from __future__ import annotations
@@ -23,27 +23,14 @@ import csv
 import re
 from functools import lru_cache
 from importlib.resources import files
-from typing import Literal, get_args
+from typing import get_args
 
 from pydantic import BaseModel, ConfigDict
 
-# ---------------------------------------------------------------------------
-# Type alias — promoted to core.schemas in Task 7
-# ---------------------------------------------------------------------------
+from nadir.core.schemas import DSOSubtype
 
-DSOSubtype = Literal[
-    "galaxy",
-    "open_cluster",
-    "globular_cluster",
-    "emission_nebula",
-    "planetary_nebula",
-    "reflection_nebula",
-    "dark_nebula",
-    "double_star",
-    "asterism",
-    "supernova_remnant",
-    "other",
-]
+# Re-export so any code importing DSOSubtype from this module keeps working.
+__all__ = ["DSOSubtype", "OpenNGCEntry", "load_opennc", "lookup_opennc"]
 
 _VALID_SUBTYPES: frozenset[str] = frozenset(get_args(DSOSubtype))
 

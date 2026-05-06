@@ -11,6 +11,7 @@ from __future__ import annotations
 from html import escape
 
 from nadir.core.framing.schemas import FrameDescription
+from nadir.core.schemas import SolarTarget
 
 _CANVAS_PX: int = 600
 _CENTER: float = _CANVAS_PX / 2.0
@@ -27,12 +28,12 @@ def render_svg(frame: FrameDescription) -> str:
     Dispatches on ``frame.target_position.target.type``. Sprint 2 v0 only
     handles the solar case; other types raise NotImplementedError.
     """
-    target_type = frame.target_position.target.type
-    if target_type == "solar":
+    target = frame.target_position.target
+    if isinstance(target, SolarTarget):
         return _render_solar(frame)
     raise NotImplementedError(
-        f"SVG rendering for target.type={target_type!r} arrives in "
-        f"Sprint 2.5+ (lunar / planetary) or Sprint 3+ (deep_sky)."
+        f"SVG rendering for target.type={target.type!r} arrives in "
+        f"Sprint 2.5+ (lunar / planetary) or Sprint 3 Task 17 (deep_sky)."
     )
 
 

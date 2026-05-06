@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from nadir.core.ephemeris.schemas import TargetPosition
 from nadir.core.framing.schemas import FrameDescription
 from nadir.core.imaging import SamplingResult
-from nadir.core.schemas import Equipment, Location, Target
+from nadir.core.schemas import Equipment, Location, SolarTarget
 
 
 def _equipment() -> Equipment:
@@ -33,7 +33,7 @@ def _location() -> Location:
 
 def _target_position() -> TargetPosition:
     return TargetPosition(
-        target=Target(name="Sun", type="solar"),
+        target=SolarTarget(),
         location=_location(),
         observed_at=datetime(2026, 8, 12, 17, 0, tzinfo=UTC),
         computed_at=datetime(2026, 4, 26, 12, 0, tzinfo=UTC),

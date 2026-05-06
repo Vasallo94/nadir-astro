@@ -13,15 +13,15 @@ import pytest
 
 from nadir.core.ephemeris.positions import compute_target_position
 from nadir.core.ephemeris.schemas import TargetPosition
-from nadir.core.schemas import Location, Target
+from nadir.core.schemas import Location, LunarTarget, PlanetaryTarget, SolarTarget, Target
 
 
 def _mahon() -> Location:
     return Location(name="Mahón", latitude=39.8896, longitude=4.2658, elevation_m=16.0)
 
 
-def _sun_target() -> Target:
-    return Target(name="Sun", type="solar")
+def _sun_target() -> SolarTarget:
+    return SolarTarget()
 
 
 class TestComputeTargetPositionSolar:
@@ -69,9 +69,14 @@ class TestComputeTargetPositionSolar:
 
 
 class TestComputeTargetPositionDispatcher:
-    @pytest.mark.parametrize("target_type", ["lunar", "planetary", "deep_sky"])
-    def test_non_solar_targets_raise_with_sprint_hint(self, target_type: str) -> None:
-        target = Target(name="Test", type=target_type)  # type: ignore[arg-type]
+    def test_lunar_target_raises_with_sprint_hint(self) -> None:
+        target: Target = LunarTarget()
+        when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
+        with pytest.raises(NotImplementedError, match="Sprint"):
+            compute_target_position(target, _mahon(), when)
+
+    def test_planetary_target_raises_with_sprint_hint(self) -> None:
+        target: Target = PlanetaryTarget(body_name="mars", name="Mars")
         when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
         with pytest.raises(NotImplementedError, match="Sprint"):
             compute_target_position(target, _mahon(), when)

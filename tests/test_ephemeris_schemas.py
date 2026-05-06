@@ -8,15 +8,15 @@ import pytest
 from pydantic import ValidationError
 
 from nadir.core.ephemeris.schemas import TargetPosition
-from nadir.core.schemas import Location, Target
+from nadir.core.schemas import Location, SolarTarget
 
 
 def _sample_location() -> Location:
     return Location(name="Mahón", latitude=39.8896, longitude=4.2658, elevation_m=16.0)
 
 
-def _sample_target() -> Target:
-    return Target(name="Sun", type="solar")
+def _sample_target() -> SolarTarget:
+    return SolarTarget()
 
 
 def _sample_kwargs(**overrides: object) -> dict[str, object]:

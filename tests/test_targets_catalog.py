@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nadir.core.schemas import Target
+from nadir.core.schemas import SolarTarget
 from nadir.core.targets.catalog import resolve_target
 
 
@@ -12,7 +12,7 @@ class TestResolveTarget:
     @pytest.mark.parametrize("name", ["Sun", "sun", "SUN", "Sol", "sol", "  Sun  "])
     def test_resolves_solar_names_case_insensitively(self, name: str) -> None:
         target = resolve_target(name)
-        assert isinstance(target, Target)
+        assert isinstance(target, SolarTarget)
         assert target.type == "solar"
         assert target.name == "Sun"
 

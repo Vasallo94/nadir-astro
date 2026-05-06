@@ -18,7 +18,7 @@ from astropy.time import Time
 from astropy.utils import iers
 
 from nadir.core.ephemeris.schemas import TargetPosition
-from nadir.core.schemas import Location, Target
+from nadir.core.schemas import Location, SolarTarget, Target
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
@@ -44,11 +44,11 @@ def compute_target_position(
     Raises:
         NotImplementedError: If ``target.type`` is not ``"solar"``.
     """
-    if target.type == "solar":
+    if isinstance(target, SolarTarget):
         return _compute_solar_position(location, when)
     raise NotImplementedError(
         f"target.type={target.type!r} arrives in Sprint 2.5+ "
-        f"(lunar / planetary) or Sprint 3+ (deep_sky); only 'solar' is "
+        f"(lunar / planetary) or Sprint 3 Task 11 (deep_sky); only 'solar' is "
         f"supported in Sprint 2 v0."
     )
 
@@ -72,7 +72,7 @@ def _compute_solar_position(location: Location, when: datetime) -> TargetPositio
     )
 
     return TargetPosition(
-        target=Target(name="Sun", type="solar"),
+        target=SolarTarget(),
         location=location,
         observed_at=when,
         computed_at=datetime.now(UTC),

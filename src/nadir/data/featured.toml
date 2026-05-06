@@ -96,6 +96,7 @@ ids = [
   "NGC 2068",
   "NGC 1952",
   "M 45",
+  # NGC 2237 stands in for NGC 2244 (Rosette Cluster) — absent from upstream OpenNGC.
   "NGC 2237",
   "NGC 2168",
   "NGC 1960",

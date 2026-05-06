@@ -2,6 +2,6 @@
 
 from __future__ import annotations
 
-from nadir.core.targets.catalog import resolve_target
+from nadir.core.targets.catalog import TargetNotFoundError, resolve_target
 
-__all__ = ["resolve_target"]
+__all__ = ["TargetNotFoundError", "resolve_target"]

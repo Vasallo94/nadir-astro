@@ -15,7 +15,7 @@ from nadir.core.ephemeris.positions import compute_target_position
 from nadir.core.framing.compose import compose_frame
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
-from nadir.core.schemas import Equipment, Location
+from nadir.core.schemas import Equipment, Location, TargetGroup
 from nadir.core.targets.catalog import resolve_target
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
@@ -219,6 +219,12 @@ def frame(
 
     try:
         target_obj = resolve_target(target)
+        # TargetGroup framing is handled in Task 19; reject groups until then.
+        if isinstance(target_obj, TargetGroup):
+            raise ValueError(
+                f"Target {target!r} resolved to a group ({target_obj.name!r}). "
+                "Use individual member IDs for framing (e.g. 'NGC 3623')."
+            )
         target_pos = compute_target_position(target_obj, location, observed_at)
     except (ValueError, NotImplementedError) as exc:
         typer.echo(f"Error: {exc}", err=True)

@@ -1,0 +1,111 @@
+# Seasonal featured target lists for Nadir.
+#
+# Each season contains canonical OpenNGC IDs that culminate at a convenient
+# observation hour (~22:00-02:00 local) during the season's central months for
+# northern-hemisphere observers.
+#
+# Convention
+# ----------
+# * IDs use the canonical form from OpenNGC (e.g. "NGC 5194", not "M 51").
+# * Exception: objects with no NGC/IC number retain their Messier designation
+#   (e.g. "M 45" for the Pleiades).
+# * Each object appears in exactly one season -- the one where it transits at
+#   the most convenient evening hour.
+# * v0 covers the northern hemisphere only.
+
+[spring]
+# Central months: March / April / May  |  RA range: ~10h-14h
+# Ursa Major galaxies, Virgo cluster, Leo, Coma, Canes Venatici
+ids = [
+  "NGC 5194",
+  "NGC 5457",
+  "NGC 5055",
+  "NGC 4258",
+  "NGC 4565",
+  "NGC 4826",
+  "NGC 3031",
+  "NGC 3034",
+  "NGC 4736",
+  "NGC 4594",
+  "NGC 3623",
+  "NGC 3627",
+  "NGC 3628",
+  "NGC 3351",
+  "NGC 3368",
+  "NGC 3379",
+  "NGC 4321",
+  "NGC 4472",
+  "NGC 4486",
+  "NGC 5272",
+  "NGC 5024",
+]
+
+[summer]
+# Central months: June / July / August  |  RA range: ~16h-20h
+# Sagittarius/Scorpius core, Scutum, Hercules, Lyra, Vulpecula
+ids = [
+  "NGC 6523",
+  "NGC 6618",
+  "NGC 6611",
+  "NGC 6514",
+  "NGC 6720",
+  "NGC 6853",
+  "NGC 6205",
+  "NGC 6341",
+  "NGC 6656",
+  "NGC 6705",
+  "NGC 6121",
+  "NGC 6405",
+  "NGC 6475",
+  "NGC 6254",
+  "NGC 6218",
+  "NGC 6333",
+  "NGC 6402",
+  "NGC 6981",
+]
+
+[autumn]
+# Central months: September / October / November  |  RA range: ~22h-03h
+# Andromeda, Triangulum, Perseus, Cassiopeia, Pegasus, Aquarius, Cygnus
+ids = [
+  "NGC 224",
+  "NGC 221",
+  "NGC 205",
+  "NGC 598",
+  "NGC 891",
+  "NGC 7331",
+  "NGC 7479",
+  "NGC 7078",
+  "NGC 7089",
+  "NGC 7293",
+  "NGC 7009",
+  "NGC 7662",
+  "NGC 7635",
+  "NGC 869",
+  "NGC 884",
+  "NGC 6960",
+  "NGC 7000",
+]
+
+[winter]
+# Central months: December / January / February  |  RA range: ~04h-08h
+# Orion, Taurus, Auriga, Gemini, Monoceros, Canis Major, Puppis, Cancer
+ids = [
+  "NGC 1976",
+  "NGC 1982",
+  "NGC 2068",
+  "NGC 1952",
+  "M 45",
+  "NGC 2237",
+  "NGC 2168",
+  "NGC 1960",
+  "NGC 2099",
+  "NGC 1912",
+  "NGC 2287",
+  "NGC 2323",
+  "NGC 2422",
+  "NGC 2548",
+  "NGC 2392",
+  "NGC 2516",
+  "NGC 2632",
+]

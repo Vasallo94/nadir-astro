@@ -144,3 +144,10 @@ def test_target_union_rejects_unknown_type() -> None:
     adapter: TypeAdapter[Target] = TypeAdapter(Target)
     with pytest.raises(ValidationError):
         adapter.validate_python({"type": "comet", "name": "Halley"})
+
+
+def test_solar_target_rejects_extra_fields() -> None:
+    """A misclassified payload (type=solar but body_name set) should raise, not silently drop."""
+    adapter: TypeAdapter[Target] = TypeAdapter(Target)
+    with pytest.raises(ValidationError):
+        adapter.validate_python({"type": "solar", "body_name": "mars", "name": "x"})

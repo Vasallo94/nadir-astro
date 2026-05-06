@@ -38,7 +38,7 @@ class SolarTarget(BaseModel):
     type: Literal["solar"] = "solar"
     name: str = "Sun"
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class LunarTarget(BaseModel):
@@ -47,7 +47,7 @@ class LunarTarget(BaseModel):
     type: Literal["lunar"] = "lunar"
     name: str = "Moon"
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class PlanetaryTarget(BaseModel):
@@ -59,7 +59,7 @@ class PlanetaryTarget(BaseModel):
     ]
     name: str
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 class DeepSkyTarget(BaseModel):
@@ -77,7 +77,7 @@ class DeepSkyTarget(BaseModel):
     position_angle_deg: float | None = None
     constellation: str | None = None
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
 
 # The discriminated union — use Annotated + Discriminator for Pydantic v2.

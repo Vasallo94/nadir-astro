@@ -37,10 +37,16 @@ def compose_frame(
     )
     sampling = check_sampling(scale, expected_seeing_arcsec=seeing_arcsec)
 
-    target_diameter_deg = target_position.angular_diameter_arcmin / 60.0
-    target_fits_in_frame = target_diameter_deg < (
-        min(fov_w_deg, fov_h_deg) * _TARGET_FIT_MARGIN
-    )
+    # angular_diameter_arcmin is None for targets without a catalogued size (some
+    # DSOs).  When unknown, we conservatively report the target as not fitting in
+    # frame rather than crashing or fabricating a number.
+    if target_position.angular_diameter_arcmin is not None:
+        target_diameter_deg = target_position.angular_diameter_arcmin / 60.0
+        target_fits_in_frame = target_diameter_deg < (
+            min(fov_w_deg, fov_h_deg) * _TARGET_FIT_MARGIN
+        )
+    else:
+        target_fits_in_frame = False
 
     return FrameDescription(
         computed_at=datetime.now(UTC),

@@ -35,8 +35,31 @@ class TargetPosition(BaseModel):
         gt=0,
         description="Kasten-Young airmass; None when target is below horizon.",
     )
-    angular_diameter_arcmin: float = Field(
-        gt=0, description="Apparent angular diameter at observed_at."
+    angular_diameter_arcmin: float | None = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Apparent angular diameter at observed_at (arcminutes). "
+            "None for DSOs with no catalogued size. "
+            "For elongated DSOs, represents the major axis."
+        ),
+    )
+    angular_size_minor_arcmin: float | None = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Minor axis of the target's apparent ellipse (arcminutes). "
+            "None for circular targets (e.g. Sun) or when unknown."
+        ),
+    )
+    position_angle_deg: float | None = Field(
+        default=None,
+        ge=0,
+        lt=360,
+        description=(
+            "Orientation of the major axis, measured from North toward East "
+            "(degrees, range [0, 360)). None for circular targets or when unknown."
+        ),
     )
     distance_au: float | None = Field(
         default=None,

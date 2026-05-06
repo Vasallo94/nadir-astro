@@ -38,7 +38,13 @@ def render_svg(frame: FrameDescription) -> str:
 
 
 def _render_solar(frame: FrameDescription) -> str:
-    target_diameter_arcmin = frame.target_position.angular_diameter_arcmin
+    # The solar code path always populates angular_diameter_arcmin; guard here
+    # so mypy strict mode is satisfied and a regression produces a clear error.
+    if frame.target_position.angular_diameter_arcmin is None:
+        raise ValueError(
+            "angular_diameter_arcmin must not be None for solar SVG rendering"
+        )
+    target_diameter_arcmin: float = frame.target_position.angular_diameter_arcmin
     fov_w_arcmin = frame.fov_width_deg * 60.0
     fov_h_arcmin = frame.fov_height_deg * 60.0
 

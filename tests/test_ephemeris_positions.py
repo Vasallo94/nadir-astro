@@ -32,7 +32,7 @@ class TestComputeTargetPositionSolar:
         assert isinstance(pos, TargetPosition)
         assert pos.altitude_deg > 50.0  # mid-summer noon at 40 deg N
         assert pos.airmass is not None and pos.airmass < 2.0
-        assert 30.0 < pos.angular_diameter_arcmin < 33.0
+        assert pos.angular_diameter_arcmin is not None and 30.0 < pos.angular_diameter_arcmin < 33.0
         assert pos.distance_au is not None and 0.95 < pos.distance_au < 1.05
 
     def test_sun_below_horizon_at_local_midnight(self) -> None:
@@ -66,6 +66,18 @@ class TestComputeTargetPositionSolar:
         when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
         pos = compute_target_position(_sun_target(), _mahon(), when)
         assert pos.computed_at.tzinfo is not None
+
+
+class TestSolarBranchAngularDiameter:
+    def test_solar_branch_still_populates_angular_diameter(self) -> None:
+        """Solar position should keep computing a real angular diameter even though
+        the field is now optional.
+        """
+        when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
+        pos = compute_target_position(_sun_target(), _mahon(), when)
+        assert pos.angular_diameter_arcmin is not None
+        # ~31-32' typical for Sun from Earth; allow a small margin
+        assert 25.0 < pos.angular_diameter_arcmin < 35.0
 
 
 class TestComputeTargetPositionDispatcher:

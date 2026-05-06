@@ -91,3 +91,64 @@ class TestTargetPosition:
     def test_rejects_naive_computed_at(self) -> None:
         with pytest.raises(ValidationError):
             _make(computed_at=datetime(2026, 4, 26, 12, 0))
+
+
+class TestTargetPositionDSOFields:
+    """Tests for the extended DSO geometry fields added in Sprint 3 Task 9."""
+
+    def test_angular_diameter_is_optional(self) -> None:
+        """angular_diameter_arcmin may be omitted for targets with no catalogued size."""
+        pos = _make(angular_diameter_arcmin=None)
+        assert pos.angular_diameter_arcmin is None
+
+    def test_angular_diameter_still_rejects_zero(self) -> None:
+        """When explicitly provided, angular_diameter_arcmin must still be > 0."""
+        with pytest.raises(ValidationError):
+            _make(angular_diameter_arcmin=0.0)
+
+    def test_angular_diameter_still_rejects_negative(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(angular_diameter_arcmin=-5.0)
+
+    def test_angular_size_minor_is_optional(self) -> None:
+        """Minor axis defaults to None (circular targets like the Sun)."""
+        pos = _make()
+        assert pos.angular_size_minor_arcmin is None
+
+    def test_angular_size_minor_accepts_positive_value(self) -> None:
+        pos = _make(angular_size_minor_arcmin=10.5)
+        assert pos.angular_size_minor_arcmin == pytest.approx(10.5)
+
+    def test_angular_size_minor_validates_positive(self) -> None:
+        """Minor axis must be > 0 when explicitly provided."""
+        with pytest.raises(ValidationError):
+            _make(angular_size_minor_arcmin=-1.0)
+
+    def test_angular_size_minor_rejects_zero(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(angular_size_minor_arcmin=0.0)
+
+    def test_position_angle_is_optional(self) -> None:
+        """position_angle_deg defaults to None for point sources."""
+        pos = _make()
+        assert pos.position_angle_deg is None
+
+    def test_position_angle_accepts_valid_range(self) -> None:
+        pos = _make(position_angle_deg=0.0)
+        assert pos.position_angle_deg == pytest.approx(0.0)
+        pos2 = _make(position_angle_deg=359.9)
+        assert pos2.position_angle_deg == pytest.approx(359.9)
+
+    def test_position_angle_field_validates_range(self) -> None:
+        """position_angle_deg must be in [0, 360); 400.0 should fail."""
+        with pytest.raises(ValidationError):
+            _make(position_angle_deg=400.0)
+
+    def test_position_angle_rejects_360(self) -> None:
+        """360.0 is excluded (lt=360 means strictly less than)."""
+        with pytest.raises(ValidationError):
+            _make(position_angle_deg=360.0)
+
+    def test_position_angle_rejects_negative(self) -> None:
+        with pytest.raises(ValidationError):
+            _make(position_angle_deg=-1.0)

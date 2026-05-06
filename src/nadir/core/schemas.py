@@ -141,8 +141,10 @@ class Session(BaseModel):
 class TargetGroup(BaseModel):
     """A named group of deep-sky targets sharing a folk name.
 
-    Requires at least two members.  Wrap-around at RA = 0h is not handled;
-    folk groups are small (<5°) and this constraint is documented.
+    Requires at least two members.  Members are ordered; ``members[0]`` is
+    treated as the canonical/primary object for framing.  Wrap-around at
+    RA = 0h is not handled; folk groups are small (<5°) and this constraint
+    is documented per derived property.
     """
 
     name: str
@@ -155,7 +157,10 @@ class TargetGroup(BaseModel):
 
     @property
     def centroid_ra_dec(self) -> tuple[float, float]:
-        """Arithmetic mean RA and Dec of all members (degrees)."""
+        """Arithmetic mean RA and Dec of all members (degrees).
+
+        Assumes the group does NOT cross RA = 0h.
+        """
         ras = [m.ra_deg for m in self.members]
         decs = [m.dec_deg for m in self.members]
         return (sum(ras) / len(ras), sum(decs) / len(decs))

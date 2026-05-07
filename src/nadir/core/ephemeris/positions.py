@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 from datetime import UTC, datetime
+from typing import assert_never
 
 from astropy import units as u
 from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_sun
@@ -66,6 +67,8 @@ def compute_target_position(
             raise NotImplementedError(
                 f"{target.type} targets land in Sprint 4 via astropy.coordinates.get_body"
             )
+        case _:
+            assert_never(target)
 
 
 def _compute_solar_position(
@@ -104,6 +107,11 @@ def _compute_solar_position(
 def _compute_dso_position(
     target: DeepSkyTarget, location: Location, when: datetime
 ) -> TargetPosition:
+    """Compute alt/az for a deep-sky target via SkyCoord/AltAz transform.
+
+    DSO distances are extragalactic/galactic and not represented in AU;
+    ``distance_au`` is left as ``None``.
+    """
     earth_loc = EarthLocation(
         lat=location.latitude * u.deg,
         lon=location.longitude * u.deg,

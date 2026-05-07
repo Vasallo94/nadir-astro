@@ -32,8 +32,8 @@ class TestDSOPosition:
 
         assert isinstance(pos.target, DeepSkyTarget)
         # Actual computed values: alt ≈ 80.5°, az ≈ 76.7°
-        assert 75.0 < pos.altitude_deg < 90.0
-        assert 60.0 < pos.azimuth_deg < 90.0
+        assert 78.0 < pos.altitude_deg < 83.0
+        assert 74.0 < pos.azimuth_deg < 80.0
         assert pos.airmass is not None and 1.0 < pos.airmass < 1.1
         # Angular sizes from mini fixture: major=190', minor=60', PA=35°
         assert pos.angular_diameter_arcmin == pytest.approx(190.0, abs=1.0)
@@ -45,9 +45,8 @@ class TestDSOPosition:
         """M 31 at local noon over Mahón is below the horizon — airmass must be None."""
         when_noon = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
         pos = compute_target_position(_target_from_opennc("NGC 224"), MAHON, when_noon)
-        # Actual altitude ≈ -7.2°: well below horizon
-        if pos.altitude_deg <= 0:
-            assert pos.airmass is None
+        assert pos.altitude_deg < -5.0  # well below horizon at noon UTC
+        assert pos.airmass is None
 
     def test_dso_above_horizon_airmass_is_positive(self, mini_opennc: None) -> None:
         """Above-horizon DSO must have a positive airmass value."""

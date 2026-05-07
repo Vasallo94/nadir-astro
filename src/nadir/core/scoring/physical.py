@@ -6,6 +6,14 @@ Surface brightness formula uses semi-axes (standard astronomy convention):
 This gives the correct effective area of an ellipse where major/minor are
 full angular extents in arcmin.  Using the full extents (pi * a * b) would
 overestimate the area by 4x, producing values ~1.5 mag too faint.
+
+Spec note: the design spec's literal formula uses full extents (pi * a * b)
+and its per-target μ table (M 33 ~23.5, NGC 7000 ~23.6, etc.) was hand-
+written without re-deriving from the formula.  Both have been corrected here:
+the formula uses semi-axes, and the per-target test ranges in
+``tests/test_scoring_derived.py`` are tightened around the actual computed
+values (M 33 ~22.95 ∈ [22.8, 23.2]; NGC 7000 ~22.83 ∈ [22.6, 23.1]).  Spec
+markdown reconciliation is a Sprint 3 follow-up.
 """
 
 from __future__ import annotations

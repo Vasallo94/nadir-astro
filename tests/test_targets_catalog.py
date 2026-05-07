@@ -2,28 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from pathlib import Path
-
 import pytest
 
-import nadir.data.opennc.loader as _loader_module
 from nadir.core.schemas import DeepSkyTarget, SolarTarget, TargetGroup
 from nadir.core.targets import TargetNotFoundError, resolve_target
-from nadir.data.opennc.loader import _load_opennc_lowercase, load_opennc
-
-_MINI_CSV = Path(__file__).parent / "fixtures" / "opennc" / "opennc_mini.csv"
-
-
-@pytest.fixture()
-def mini_opennc(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Redirect the OpenNGC loader to the 30-row mini fixture and clear caches."""
-    load_opennc.cache_clear()
-    _load_opennc_lowercase.cache_clear()
-    monkeypatch.setattr(_loader_module, "_OPENNC_PATH", _MINI_CSV)
-    yield
-    load_opennc.cache_clear()
-    _load_opennc_lowercase.cache_clear()
+from nadir.core.targets.catalog import _pick_display_name
 
 
 class TestResolveTarget:
@@ -134,3 +117,32 @@ class TestResolveTarget:
             assert exc.name == "Klingon Nebula"
         else:
             pytest.fail("Expected TargetNotFoundError")
+
+
+class TestPickDisplayName:
+    """Unit tests for the module-private _pick_display_name helper."""
+
+    def test_messier_alias_wins_over_non_messier(self) -> None:
+        """Messier alias should be preferred over other aliases."""
+        result = _pick_display_name("NGC 224", ("Messier 31", "M 31", "Other"))
+        assert result == "M 31"
+
+    def test_shortest_messier_alias_chosen(self) -> None:
+        """When multiple Messier-style aliases exist, the shortest is returned."""
+        result = _pick_display_name("NGC 224", ("M 31", "M 031"))
+        assert result == "M 31"
+
+    def test_fallback_to_first_alias_when_no_messier(self) -> None:
+        """When there is no Messier alias, first alias is returned."""
+        result = _pick_display_name("NGC 224", ("NGC 224", "Andromeda"))
+        assert result == "NGC 224"
+
+    def test_fallback_to_canonical_id_when_no_aliases(self) -> None:
+        """When aliases tuple is empty, canonical_id is returned."""
+        result = _pick_display_name("NGC 224", ())
+        assert result == "NGC 224"
+
+    def test_non_messier_m_prefix_ignored(self) -> None:
+        """'M ' prefix with non-digit after space is not treated as Messier."""
+        result = _pick_display_name("NGC 1", ("M Nope",))
+        assert result == "M Nope"  # falls through to first-alias fallback

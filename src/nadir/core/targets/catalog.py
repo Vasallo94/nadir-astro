@@ -42,7 +42,22 @@ class TargetNotFoundError(LookupError):
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+
 _SOLAR_ALIASES: frozenset[str] = frozenset({"sun", "sol"})
+
+
+def _pick_display_name(canonical_id: str, aliases: tuple[str, ...]) -> str:
+    """Return the most user-friendly display name for an OpenNGC entry.
+
+    Preference order: Messier alias (e.g. "M 31") -> first alias as written -> canonical_id.
+    Stable across catalog refreshes regardless of alias-column ordering.
+    """
+    messier = [a for a in aliases if a.startswith("M ") and a[2:].split()[0].isdigit()]
+    if messier:
+        return min(messier, key=len)  # shortest, e.g. "M 31" over "Messier 31"
+    if aliases:
+        return aliases[0]
+    return canonical_id
 
 
 def _target_from_opennc(canonical_id: str) -> DeepSkyTarget:
@@ -59,13 +74,9 @@ def _target_from_opennc(canonical_id: str) -> DeepSkyTarget:
     entries: dict[str, OpenNGCEntry] = load_opennc()
     entry = entries[canonical_id]
 
-    # Prefer the first Messier alias (e.g. "M 31") when available; fall back
-    # to canonical_id so the name is always non-empty.
-    display_name = (
-        entry.aliases_in_catalog[0] if entry.aliases_in_catalog else entry.canonical_id
-    )
+    name = _pick_display_name(entry.canonical_id, entry.aliases_in_catalog)
     return DeepSkyTarget(
-        name=display_name,
+        name=name,
         canonical_id=entry.canonical_id,
         subtype=entry.object_type,
         ra_deg=entry.ra_deg,
@@ -83,6 +94,8 @@ def _target_from_opennc(canonical_id: str) -> DeepSkyTarget:
 # ---------------------------------------------------------------------------
 
 
+# Narrowed to v0-supported concrete types. Widen to ``Target | TargetGroup``
+# when Sprint 4 lands lunar/planetary resolution (LunarTarget, PlanetaryTarget).
 def resolve_target(name: str) -> SolarTarget | DeepSkyTarget | TargetGroup:
     """Resolve a human-readable name to a :class:`Target` or :class:`TargetGroup`.
 

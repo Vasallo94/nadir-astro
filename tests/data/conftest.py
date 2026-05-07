@@ -1,26 +1,5 @@
-"""Fixtures scoped to tests/data/."""
+"""Fixtures scoped to tests/data/.
 
-from __future__ import annotations
-
-from collections.abc import Iterator
-from pathlib import Path
-
-import pytest
-
-import nadir.data.opennc.loader as _loader_module
-from nadir.data.opennc.loader import _load_opennc_lowercase, load_opennc
-
-_MINI_CSV = (
-    Path(__file__).parent.parent / "fixtures" / "opennc" / "opennc_mini.csv"
-)
-
-
-@pytest.fixture()
-def mini_opennc(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Redirect the loader to the 30-row mini fixture and clear the LRU caches."""
-    load_opennc.cache_clear()
-    _load_opennc_lowercase.cache_clear()
-    monkeypatch.setattr(_loader_module, "_OPENNC_PATH", _MINI_CSV)
-    yield
-    load_opennc.cache_clear()
-    _load_opennc_lowercase.cache_clear()
+The ``mini_opennc`` fixture is defined in the root ``tests/conftest.py`` and
+is automatically available here via pytest's fixture resolution.
+"""

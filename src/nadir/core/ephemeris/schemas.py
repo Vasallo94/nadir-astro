@@ -93,7 +93,11 @@ class GroupPosition(BaseModel):
     centroid: TargetPosition
     members: tuple[TargetPosition, ...] = Field(min_length=1)
     bounding_box_deg: tuple[float, float] = Field(
-        description="(width_deg, height_deg) of the group's bounding box."
+        description=(
+            "(width_deg, height_deg) of the group's catalog RA/Dec extent, "
+            "propagated from TargetGroup. NOT the observed alt/az footprint: "
+            "projection and refraction at low altitudes will distort it."
+        )
     )
 
     model_config = ConfigDict(frozen=True)

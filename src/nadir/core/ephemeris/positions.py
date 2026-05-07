@@ -5,6 +5,10 @@ Astropy is configured at module import to forbid network access:
 installed astropy version (precision < 1 arcsec, sufficient for framing).
 ``iers.conf.iers_degraded_accuracy = "ignore"`` lets the library serve dates
 near the IERS-B edge without raising.
+
+Sprint 2: solar targets.
+Sprint 3 Task 11: deep-sky targets via :class:`astropy.coordinates.SkyCoord`.
+Sprint 4: lunar and planetary targets via ``astropy.coordinates.get_body``.
 """
 
 from __future__ import annotations
@@ -13,12 +17,19 @@ import math
 from datetime import UTC, datetime
 
 from astropy import units as u
-from astropy.coordinates import AltAz, EarthLocation, get_sun
+from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_sun
 from astropy.time import Time
 from astropy.utils import iers
 
 from nadir.core.ephemeris.schemas import TargetPosition
-from nadir.core.schemas import Location, SolarTarget, Target
+from nadir.core.schemas import (
+    DeepSkyTarget,
+    Location,
+    LunarTarget,
+    PlanetaryTarget,
+    SolarTarget,
+    Target,
+)
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
@@ -34,7 +45,9 @@ def compute_target_position(
     """Compute the apparent position of a celestial target from an observer.
 
     Args:
-        target: The celestial target. Sprint 2 v0 supports only ``type="solar"``.
+        target: The celestial target. Supported types: ``SolarTarget``,
+            ``DeepSkyTarget``.  ``LunarTarget`` and ``PlanetaryTarget`` raise
+            :exc:`NotImplementedError` until Sprint 4.
         location: Observer's position on Earth.
         when: UTC instant of observation. Must be timezone-aware.
 
@@ -42,18 +55,22 @@ def compute_target_position(
         A frozen :class:`TargetPosition` snapshot.
 
     Raises:
-        NotImplementedError: If ``target.type`` is not ``"solar"``.
+        NotImplementedError: For lunar or planetary targets (Sprint 4).
     """
-    if isinstance(target, SolarTarget):
-        return _compute_solar_position(location, when)
-    raise NotImplementedError(
-        f"target.type={target.type!r} arrives in Sprint 2.5+ "
-        f"(lunar / planetary) or Sprint 3 Task 11 (deep_sky); only 'solar' is "
-        f"supported in Sprint 2 v0."
-    )
+    match target:
+        case SolarTarget():
+            return _compute_solar_position(target, location, when)
+        case DeepSkyTarget():
+            return _compute_dso_position(target, location, when)
+        case LunarTarget() | PlanetaryTarget():
+            raise NotImplementedError(
+                f"{target.type} targets land in Sprint 4 via astropy.coordinates.get_body"
+            )
 
 
-def _compute_solar_position(location: Location, when: datetime) -> TargetPosition:
+def _compute_solar_position(
+    target: SolarTarget, location: Location, when: datetime
+) -> TargetPosition:
     earth_loc = EarthLocation(
         lat=location.latitude * u.deg,
         lon=location.longitude * u.deg,
@@ -72,7 +89,7 @@ def _compute_solar_position(location: Location, when: datetime) -> TargetPositio
     )
 
     return TargetPosition(
-        target=SolarTarget(),
+        target=target,
         location=location,
         observed_at=when,
         computed_at=datetime.now(UTC),
@@ -81,6 +98,37 @@ def _compute_solar_position(location: Location, when: datetime) -> TargetPositio
         airmass=airmass,
         angular_diameter_arcmin=angular_diameter_arcmin,
         distance_au=distance_au,
+    )
+
+
+def _compute_dso_position(
+    target: DeepSkyTarget, location: Location, when: datetime
+) -> TargetPosition:
+    earth_loc = EarthLocation(
+        lat=location.latitude * u.deg,
+        lon=location.longitude * u.deg,
+        height=location.elevation_m * u.m,
+    )
+    t = Time(when)
+    sky = SkyCoord(ra=target.ra_deg * u.deg, dec=target.dec_deg * u.deg, frame="icrs")
+    altaz = sky.transform_to(AltAz(obstime=t, location=earth_loc))
+
+    altitude_deg = float(altaz.alt.deg)
+    azimuth_deg = float(altaz.az.deg) % 360.0
+    airmass = _kasten_young_airmass(altitude_deg) if altitude_deg > 0 else None
+
+    return TargetPosition(
+        target=target,
+        location=location,
+        observed_at=when,
+        computed_at=datetime.now(UTC),
+        altitude_deg=altitude_deg,
+        azimuth_deg=azimuth_deg,
+        airmass=airmass,
+        angular_diameter_arcmin=target.angular_size_major_arcmin,
+        angular_size_minor_arcmin=target.angular_size_minor_arcmin,
+        position_angle_deg=target.position_angle_deg,
+        distance_au=None,
     )
 
 

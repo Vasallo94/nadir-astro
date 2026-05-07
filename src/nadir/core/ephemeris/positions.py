@@ -22,7 +22,7 @@ from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_sun
 from astropy.time import Time
 from astropy.utils import iers
 
-from nadir.core.ephemeris.schemas import TargetPosition
+from nadir.core.ephemeris.schemas import GroupPosition, TargetPosition
 from nadir.core.schemas import (
     DeepSkyTarget,
     Location,
@@ -30,6 +30,7 @@ from nadir.core.schemas import (
     PlanetaryTarget,
     SolarTarget,
     Target,
+    TargetGroup,
 )
 
 iers.conf.auto_download = False
@@ -137,6 +138,45 @@ def _compute_dso_position(
         angular_size_minor_arcmin=target.angular_size_minor_arcmin,
         position_angle_deg=target.position_angle_deg,
         distance_au=None,
+    )
+
+
+def compute_group_position(
+    group: TargetGroup, location: Location, when: datetime
+) -> GroupPosition:
+    """Compute the apparent position of a folk-name group from an observer.
+
+    Each member's position is computed individually via
+    :func:`compute_target_position`.  A synthetic centroid target is
+    constructed from the group's arithmetic mean RA/Dec and its position
+    computed the same way.
+
+    Args:
+        group: The multi-member group (e.g. Leo Triplet).
+        location: Observer's position on Earth.
+        when: UTC instant of observation. Must be timezone-aware.
+
+    Returns:
+        A frozen :class:`GroupPosition` snapshot.
+    """
+    members = tuple(compute_target_position(m, location, when) for m in group.members)
+    centroid_ra, centroid_dec = group.centroid_ra_dec
+    centroid_target = DeepSkyTarget(
+        name=f"{group.name} centroid",
+        canonical_id=group.primary.canonical_id,
+        subtype=group.primary.subtype,
+        ra_deg=centroid_ra,
+        dec_deg=centroid_dec,
+    )
+    centroid = compute_target_position(centroid_target, location, when)
+    return GroupPosition(
+        group=group,
+        location=location,
+        observed_at=when,
+        computed_at=datetime.now(UTC),
+        centroid=centroid,
+        members=members,
+        bounding_box_deg=group.bounding_box_deg,
     )
 
 

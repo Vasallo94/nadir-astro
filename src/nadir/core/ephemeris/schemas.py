@@ -4,13 +4,17 @@ A ``TargetPosition`` is an immutable snapshot of where a celestial target
 appears from a specific observer at a specific instant. The feed/computation
 layer fills in every field; consumers (CLI, MCP, agent) treat instances as
 read-only.
+
+``GroupPosition`` extends this to multi-member folk-name groups, bundling
+per-member positions, a synthetic centroid position, and the group's
+bounding box.
 """
 
 from __future__ import annotations
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from nadir.core.schemas import Location, Target
+from nadir.core.schemas import Location, Target, TargetGroup
 
 
 class TargetPosition(BaseModel):
@@ -65,6 +69,31 @@ class TargetPosition(BaseModel):
         default=None,
         gt=0,
         description="Earth-target distance in AU; None for fixed-position DSOs.",
+    )
+
+    model_config = ConfigDict(frozen=True)
+
+
+class GroupPosition(BaseModel):
+    """Snapshot of an entire folk-name group's apparent position from an observer.
+
+    ``centroid`` is computed from the arithmetic mean of member RA/Dec
+    coordinates and shares ``observed_at`` with the individual members.
+    ``bounding_box_deg`` is propagated directly from :attr:`TargetGroup.bounding_box_deg`.
+    """
+
+    group: TargetGroup
+    location: Location
+    observed_at: AwareDatetime = Field(
+        description="UTC timestamp of the instant queried (the 'when')."
+    )
+    computed_at: AwareDatetime = Field(
+        description="UTC timestamp of when this snapshot was produced."
+    )
+    centroid: TargetPosition
+    members: tuple[TargetPosition, ...] = Field(min_length=1)
+    bounding_box_deg: tuple[float, float] = Field(
+        description="(width_deg, height_deg) of the group's bounding box."
     )
 
     model_config = ConfigDict(frozen=True)

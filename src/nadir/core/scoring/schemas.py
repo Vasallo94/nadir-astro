@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from nadir.planner.schemas import ObservingMode
+from nadir.core.schemas import ObservingMode
 
 __all__ = ["DerivedTargetMetrics"]
 

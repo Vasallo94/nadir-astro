@@ -6,19 +6,25 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from nadir.core.schemas import Equipment, Location
+from nadir.core.schemas import (
+    DeepSkyTarget,
+    DSOSubtype,
+    Equipment,
+    Location,
+    ObservingMode,
+)
+from nadir.core.scoring.schemas import DerivedTargetMetrics
 
-ObservingMode = Literal["visual", "imaging"]
+# TargetClass is kept as a backwards-compatible alias for DSOSubtype.
+# External code importing ``from nadir.planner.schemas import TargetClass``
+# continues to work; the set of valid values widens from 6 → 11.
+TargetClass = DSOSubtype
+
+# ObservingMode re-exported from nadir.core.schemas for backwards compatibility.
+# Any code importing it from here continues to work unchanged.
+__all__ = ["ObservingMode", "TargetClass"]
 SessionStyle = Literal["efficient", "relaxed", "showpiece"]
 MoonTolerance = Literal["low", "medium", "high"]
-TargetClass = Literal[
-    "emission_nebula",
-    "galaxy",
-    "globular_cluster",
-    "open_cluster",
-    "planetary_nebula",
-    "double_star",
-]
 NightRating = Literal["poor", "fair", "good", "excellent"]
 FramingLabel = Literal[
     "excellent",
@@ -58,24 +64,6 @@ class SessionPreferences(BaseModel):
     model_config = ConfigDict(frozen=True)
 
 
-class CatalogTarget(BaseModel):
-    """Curated night-planning target with enough metadata to rank sensibly."""
-
-    key: str
-    name: str
-    target_class: TargetClass
-    ra_deg: float = Field(ge=0, lt=360)
-    dec_deg: float = Field(ge=-90, le=90)
-    magnitude: float | None = None
-    angular_size_arcmin: float | None = Field(default=None, gt=0)
-    best_for_modes: tuple[ObservingMode, ...] = ("visual", "imaging")
-    recommended_min_aperture_mm: float = Field(default=60.0, gt=0)
-    moonlight_sensitivity: float = Field(ge=0, le=1)
-    notes: str = ""
-
-    model_config = ConfigDict(frozen=True)
-
-
 class WeatherSummary(BaseModel):
     """Aggregated weather conditions across an observing window."""
 
@@ -111,9 +99,9 @@ class NightOverview(BaseModel):
 
 
 class TargetVisibility(BaseModel):
-    """Derived observability metrics for a curated target inside one window."""
+    """Derived observability metrics for a deep-sky target inside one window."""
 
-    target: CatalogTarget
+    target: DeepSkyTarget
     best_time: AwareDatetime
     recommended_start: AwareDatetime | None = None
     recommended_end: AwareDatetime | None = None
@@ -129,7 +117,8 @@ class TargetVisibility(BaseModel):
 class RankedTarget(BaseModel):
     """One ranked recommendation with explanations."""
 
-    target: CatalogTarget
+    target: DeepSkyTarget
+    derived_metrics: DerivedTargetMetrics
     score: float = Field(ge=0, le=100)
     best_time: AwareDatetime
     recommended_start: AwareDatetime | None = None
@@ -159,7 +148,7 @@ class RankedTargetsResponse(BaseModel):
 class SessionPlanItem(BaseModel):
     """One scheduled block within a proposed night session."""
 
-    target: CatalogTarget
+    target: DeepSkyTarget
     start: AwareDatetime
     end: AwareDatetime
     best_time: AwareDatetime

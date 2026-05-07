@@ -8,6 +8,14 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Discriminator, Field
 
 # ---------------------------------------------------------------------------
+# ObservingMode — defined here so that nadir.core.scoring can use it without
+# importing from nadir.planner (which would create a circular dependency).
+# nadir.planner.schemas re-exports this for backwards compatibility.
+# ---------------------------------------------------------------------------
+
+ObservingMode = Literal["visual", "imaging"]
+
+# ---------------------------------------------------------------------------
 # DSOSubtype — moved here from nadir.data.opennc.loader in Sprint 3 Task 7.
 # loader.py re-imports from here to avoid a cycle.
 # ---------------------------------------------------------------------------

@@ -104,7 +104,7 @@ def _build_alternatives(ranked_targets: list[RankedTarget]) -> list[SessionAlter
         for item in sorted(
             ranked_targets,
             key=lambda item: (
-                item.target.moonlight_sensitivity,
+                item.derived_metrics.moonlight_sensitivity,
                 -item.score,
             ),
         )[:3]

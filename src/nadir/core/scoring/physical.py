@@ -20,9 +20,8 @@ from __future__ import annotations
 
 import math
 
-from nadir.core.schemas import DeepSkyTarget
+from nadir.core.schemas import DeepSkyTarget, ObservingMode
 from nadir.core.scoring.schemas import DerivedTargetMetrics
-from nadir.planner.schemas import ObservingMode
 
 __all__ = [
     "derive_best_modes",

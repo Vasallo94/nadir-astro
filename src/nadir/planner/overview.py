@@ -14,10 +14,9 @@ from astropy.time import Time
 from astropy.utils import iers
 
 from nadir.core.imaging import compute_fov
-from nadir.core.schemas import Equipment, Location
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location
 from nadir.core.weather.schemas import ForecastWindow
 from nadir.planner.schemas import (
-    CatalogTarget,
     FramingLabel,
     NightOverview,
     NightRating,
@@ -170,14 +169,14 @@ def summarize_weather(forecast: ForecastWindow | None) -> WeatherSummary:
 
 
 def compute_target_visibility(
-    target: CatalogTarget,
+    target: DeepSkyTarget,
     location: Location,
     window: TimeWindow,
     equipment: Equipment,
     preferences: SessionPreferences,
     grid: ObservationGrid,
 ) -> TargetVisibility:
-    """Compute observability and rough framing fitness for one curated target."""
+    """Compute observability and rough framing fitness for one deep-sky target."""
     coord = SkyCoord(ra=target.ra_deg * u.deg, dec=target.dec_deg * u.deg)
     altitudes = tuple(float(value.deg) for value in coord.transform_to(grid.altaz_frame).alt)
 
@@ -228,8 +227,8 @@ def _build_time_sequence(
     return tuple(times)
 
 
-def _framing_fit(target: CatalogTarget, equipment: Equipment) -> tuple[float, FramingLabel]:
-    if target.angular_size_arcmin is None:
+def _framing_fit(target: DeepSkyTarget, equipment: Equipment) -> tuple[float, FramingLabel]:
+    if target.angular_size_major_arcmin is None:
         return 0.5, "unknown"
     fov_width_deg, fov_height_deg = compute_fov(
         equipment.effective_focal_mm,
@@ -237,7 +236,7 @@ def _framing_fit(target: CatalogTarget, equipment: Equipment) -> tuple[float, Fr
         equipment.sensor_height_mm,
     )
     min_fov_arcmin = min(fov_width_deg, fov_height_deg) * 60.0
-    ratio = target.angular_size_arcmin / min_fov_arcmin
+    ratio = target.angular_size_major_arcmin / min_fov_arcmin
     if 0.15 <= ratio <= 0.75:
         return 1.0, "excellent"
     if 0.08 <= ratio < 0.15 or 0.75 < ratio <= 0.95:

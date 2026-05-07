@@ -1,12 +1,13 @@
-"""Scoring and ranking logic for curated night-planning targets."""
+"""Scoring and ranking logic for OpenNGC-sourced night-planning targets."""
 
 from __future__ import annotations
 
-from nadir.core.schemas import Equipment, Location
-from nadir.planner.catalog import catalog_targets_for_preferences
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location
+from nadir.core.scoring.physical import derive_metrics
+from nadir.core.scoring.schemas import DerivedTargetMetrics
+from nadir.planner.catalog import _candidates_for_session_style
 from nadir.planner.overview import ObservationGrid, compute_target_visibility
 from nadir.planner.schemas import (
-    CatalogTarget,
     NightOverview,
     RankedTarget,
     RankedTargetsResponse,
@@ -24,9 +25,10 @@ def rank_targets(
     overview: NightOverview,
     grid: ObservationGrid,
 ) -> RankedTargetsResponse:
-    """Rank curated targets for a specific night, place, and setup."""
+    """Rank OpenNGC targets for a specific night, place, and setup."""
     ranked: list[RankedTarget] = []
-    for target in catalog_targets_for_preferences(preferences):
+    for target in _candidates_for_session_style(preferences, location, equipment, window):
+        metrics = derive_metrics(target)
         visibility = compute_target_visibility(
             target,
             location,
@@ -35,12 +37,13 @@ def rank_targets(
             preferences,
             grid,
         )
-        score = _score_target(target, visibility, equipment, preferences, overview)
-        reasons = _build_reasons(target, visibility, preferences)
-        warnings = _build_warnings(target, visibility, equipment, preferences, overview)
+        score = _score_target(target, metrics, visibility, equipment, preferences, overview)
+        reasons = _build_reasons(target, metrics, visibility, preferences)
+        warnings = _build_warnings(target, metrics, visibility, equipment, preferences, overview)
         ranked.append(
             RankedTarget(
                 target=target,
+                derived_metrics=metrics,
                 score=round(score, 1),
                 best_time=visibility.best_time,
                 recommended_start=visibility.recommended_start,
@@ -65,7 +68,8 @@ def rank_targets(
 
 
 def _score_target(
-    target: CatalogTarget,
+    target: DeepSkyTarget,
+    metrics: DerivedTargetMetrics,
     visibility: TargetVisibility,
     equipment: Equipment,
     preferences: SessionPreferences,
@@ -83,14 +87,14 @@ def _score_target(
         high=min(240.0, overview.dark_minutes or 1.0),
         points=25.0,
     )
-    moon_penalty = target.moonlight_sensitivity * _moon_penalty(
+    moon_penalty = metrics.moonlight_sensitivity * _moon_penalty(
         visibility.moon_separation_deg,
         overview.moon_illumination_fraction,
         overview.moon_peak_altitude_deg,
     )
-    mode_bonus = 8.0 if preferences.mode in target.best_for_modes else -12.0
+    mode_bonus = 8.0 if preferences.mode in metrics.best_for_modes else -12.0
     aperture_bonus = 0.0
-    if preferences.mode == "visual" and equipment.aperture_mm < target.recommended_min_aperture_mm:
+    if preferences.mode == "visual" and equipment.aperture_mm < metrics.recommended_min_aperture_mm:
         aperture_bonus = -10.0
     fit_bonus = 0.0
     if preferences.mode == "imaging":
@@ -116,7 +120,7 @@ def _score_target(
 
 
 def _filter_bonus(
-    target: CatalogTarget, equipment: Equipment, mode: str
+    target: DeepSkyTarget, equipment: Equipment, mode: str
 ) -> float:
     if mode != "imaging":
         return 0.0
@@ -126,9 +130,9 @@ def _filter_bonus(
         for item in filters
         for token in ("narrow", "dual", "ha", "oiii", "sii")
     )
-    if has_narrow and target.target_class == "emission_nebula":
+    if has_narrow and target.subtype == "emission_nebula":
         return 6.0
-    if has_narrow and target.target_class == "galaxy":
+    if has_narrow and target.subtype == "galaxy":
         return -2.0
     return 0.0
 
@@ -157,7 +161,8 @@ def _scale(value: float, *, low: float, high: float, points: float) -> float:
 
 
 def _build_reasons(
-    target: CatalogTarget,
+    target: DeepSkyTarget,
+    metrics: DerivedTargetMetrics,
     visibility: TargetVisibility,
     preferences: SessionPreferences,
 ) -> list[str]:
@@ -177,11 +182,24 @@ def _build_reasons(
     reasons.append(
         f"Moon separation near peak altitude is {visibility.moon_separation_deg:.0f}°."
     )
+    if metrics.surface_brightness_mag_arcsec2 is not None:
+        sb = metrics.surface_brightness_mag_arcsec2
+        if sb < 21.0:
+            sb_note = "high surface brightness"
+        elif sb < 22.5:
+            sb_note = "moderate surface brightness"
+        else:
+            sb_note = "low surface brightness"
+        reasons.append(
+            f"Surface brightness {sb:.1f} mag/arcsec² ({sb_note}); "
+            f"moonlight sensitivity {metrics.moonlight_sensitivity:.2f}."
+        )
     return reasons
 
 
 def _build_warnings(
-    target: CatalogTarget,
+    target: DeepSkyTarget,
+    metrics: DerivedTargetMetrics,
     visibility: TargetVisibility,
     equipment: Equipment,
     preferences: SessionPreferences,
@@ -196,7 +214,16 @@ def _build_warnings(
         warnings.append("Bright Moon nearby may wash out contrast.")
     if (
         preferences.mode == "visual"
-        and equipment.aperture_mm < target.recommended_min_aperture_mm
+        and equipment.aperture_mm < metrics.recommended_min_aperture_mm
     ):
         warnings.append("Visual aperture may be on the small side for this target.")
+    if (
+        metrics.surface_brightness_mag_arcsec2 is not None
+        and metrics.surface_brightness_mag_arcsec2 > 22.5
+        and overview.moon_illumination_fraction > 0.4
+    ):
+        warnings.append(
+            f"Low surface brightness {metrics.surface_brightness_mag_arcsec2:.1f} "
+            "mag/arcsec² — moderately moon-sensitive; best under dark skies."
+        )
     return warnings

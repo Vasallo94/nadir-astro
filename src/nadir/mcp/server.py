@@ -27,7 +27,12 @@ from nadir.core.framing.schemas import FrameGroupDescription
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
 from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import _target_from_opennc, resolve_target
+from nadir.core.targets.catalog import (
+    _target_from_opennc,
+)
+from nadir.core.targets.catalog import (
+    resolve_target as _resolve_target_core,
+)
 from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
@@ -408,6 +413,28 @@ async def resolve_place(query: str) -> dict[str, Any]:
 
 
 @mcp.tool
+async def resolve_target(name: str) -> dict[str, Any]:
+    """Resolve a target name to structured data.
+
+    Accepts catalog IDs (``"NGC 224"``, ``"M 31"``), Messier numbers
+    (``"M 31"``), folk aliases (``"Leo Triplet"``), or solar names
+    (``"Sun"``).
+
+    Returns a dict with a ``"kind"`` field discriminating ``"single"``
+    (SolarTarget or DeepSkyTarget) from ``"group"`` (TargetGroup).  All
+    remaining fields mirror the resolved object's model fields.
+
+    Raises:
+        TargetNotFoundError: When the name cannot be resolved via solar
+            built-ins, folk-name aliases, or the OpenNGC catalog.
+    """
+    res = _resolve_target_core(name)
+    if isinstance(res, TargetGroup):
+        return {"kind": "group", **res.model_dump(mode="json")}
+    return {"kind": "single", **res.model_dump(mode="json")}
+
+
+@mcp.tool
 async def frame(
     target: str,
     location: dict[str, Any],
@@ -439,7 +466,7 @@ async def frame(
     Returns:
         Dict with FrameDescription fields plus optional 'svg'.
     """
-    target_obj = resolve_target(target)
+    target_obj = _resolve_target_core(target)
     if isinstance(target_obj, TargetGroup):
         raise ValueError(
             f"{target!r} resolves to a group of {len(target_obj.members)} targets. "
@@ -635,7 +662,7 @@ async def target_observability(
         ValueError / TargetNotFoundError: When the target name cannot be resolved.
         NotImplementedError: For lunar or planetary targets (Sprint 4).
     """
-    resolved = resolve_target(target)
+    resolved = _resolve_target_core(target)
     loc = Location.model_validate(location)
     win = TimeWindow(start=start, end=end)
     eq = Equipment.model_validate(equipment) if equipment is not None else None

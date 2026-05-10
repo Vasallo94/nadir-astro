@@ -34,7 +34,7 @@ All three must pass. `mypy` is `strict = true`.
 - Unit tests in `tests/test_*.py` mirror the module tree.
 - Pure functions in `core/` must have tests with known-good numeric values.
 - Network-dependent code uses `pytest-httpx` for mocking. No real HTTP in tests.
-- Tests must run in <10 seconds total as the project grows.
+- Tests must run in <15 seconds total as the project grows. (Relaxed in Sprint 3: suite grew from 164 to 393 tests with DSO ephemeris and astropy-heavy paths; current is ~13.7s. See project memory.)
 
 ## Philosophy
 

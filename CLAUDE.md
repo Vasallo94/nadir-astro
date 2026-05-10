@@ -64,12 +64,31 @@ Per [ADR-0003](./docs/adr/0003-nadir-mcp-capability-server.md): Nadir is an MCP 
 - [x] MCP planner tools: `night_overview`, `rank_targets`, `build_session_plan`
 - [x] `nadir.feeds.open_meteo_forecast` for weather + seeing input
 
-## Next
+## Sprint 3 — DONE (deep-sky + OpenNGC + scoring derivado)
 
-- Lunar + planetary targets in `compute_target_position` and `render_svg` (the `NotImplementedError` branches; uses `astropy.coordinates.get_body`, all offline)
-- Equipment presets (`~/.nadir/equipment.toml`) for CLI ergonomics
-- Pre-commit hooks + GitHub Actions CI
-- Deep-sky catalog + name resolution (Sprint 3 territory per ADR-0003)
+Per [ADR-0004](./docs/adr/0004-opennc-and-derived-scoring.md)
+and the [spec](./docs/superpowers/specs/2026-05-02-sprint-3-dso-design.md).
+
+- [x] `nadir.data` package: OpenNGC (~14k entries, CC-BY-SA-4.0), `aliases.toml` (~30 folk names), `featured.toml` (~50 IDs/season). Refresh script in `scripts/refresh_opennc.py`.
+- [x] `Target` refactored to discriminated union: `SolarTarget | LunarTarget | PlanetaryTarget | DeepSkyTarget` (BREAKING). All four `frozen=True, extra="forbid"`.
+- [x] `TargetGroup` schema for folk-name multi-object groups (Leo Triplet, Markarian's Chain). Centroid + bounding-box.
+- [x] `compute_target_position` now dispatches via exhaustive `match` to solar / DSO; lunar/planetary still raise `NotImplementedError` pointing to Sprint 4.
+- [x] `compute_group_position` returns `GroupPosition` with member positions + centroid + bounding box.
+- [x] `nadir.core.scoring`: `surface_brightness`, `derive_moonlight_sensitivity`, `derive_min_aperture_visual_mm`, `derive_best_modes`, `derive_metrics(target) → DerivedTargetMetrics`. Krisciunas-inspired moon brightness.
+- [x] Planner rewritten over OpenNGC: `_CATALOG` and `CatalogTarget` removed; `RankedTarget.target: DeepSkyTarget` + `derived_metrics: DerivedTargetMetrics`. Showpiece mode iterates `featured.toml` per season.
+- [x] SVG renderer: DSO single (oriented ellipse + subtype palette) and group (members + dashed bbox + FOV-fit banner).
+- [x] MCP tools: `frame` (now constrained to single + actionable error for groups), `frame_group`, `target_observability`, `resolve_target` (public).
+- [x] MCP resources: `nadir://catalog/featured-targets/{season}`, `nadir://catalog/aliases`.
+- [x] CLI: `frame` extended for DSO, new `frame-group`, new `target` (observability), `resolve` (targets), renamed `resolve` → `place` (BREAKING).
+- [x] 393 tests passing + 1 skipped, 13.67s. ruff + mypy --strict clean.
+- [x] astropy `iers.conf.auto_max_age = None` to tolerate stale predictive table when offline.
+
+## Next (Sprint 4 candidates)
+
+- Lunar + planetary targets in `compute_target_position` and SVG renderer (close the `NotImplementedError` branches).
+- Equipment presets (`~/.nadir/equipment.toml`) for CLI ergonomics.
+- Pre-commit hooks + GitHub Actions CI.
+- Reconcile design spec markdown with implemented surface-brightness formula (semi-axes vs full extents).
 
 ## Sibling project
 

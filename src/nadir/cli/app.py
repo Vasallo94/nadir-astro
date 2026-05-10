@@ -16,7 +16,7 @@ from nadir.core.framing.compose import compose_frame, compose_group_frame
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
 from nadir.core.schemas import DeepSkyTarget, Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import _target_from_opennc, resolve_target
+from nadir.core.targets.catalog import TargetNotFoundError, _target_from_opennc, resolve_target
 from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
@@ -112,8 +112,8 @@ def sun() -> None:
             )
 
 
-@app.command()
-def resolve(
+@app.command(name="place")
+def place_cmd(
     query: str = typer.Option(
         ..., "--query", "-q", help="Place name, e.g. 'Mahón'."
     ),
@@ -136,6 +136,55 @@ def resolve(
     typer.echo(f"Latitude:  {location.latitude:.4f}°")
     typer.echo(f"Longitude: {location.longitude:.4f}°")
     typer.echo(f"Elevation: {location.elevation_m:.0f} m")
+
+
+@app.command(name="resolve")
+def resolve_cmd(
+    name: str = typer.Argument(..., help="Target name (catalog ID, Messier, folk alias)."),
+) -> None:
+    """Resolve a target name (catalog ID or folk alias) to a Target or TargetGroup."""
+    try:
+        res = resolve_target(name)
+    except TargetNotFoundError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if isinstance(res, TargetGroup):
+        typer.echo(f"Group: {res.name} ({len(res.members)} members)")
+        for m in res.members:
+            assert isinstance(m, DeepSkyTarget)
+            typer.echo(
+                f"  - {m.canonical_id} ({m.name}) {m.subtype}"
+                + (f" mag {m.magnitude_v:.1f}" if m.magnitude_v is not None else "")
+            )
+    elif isinstance(res, DeepSkyTarget):
+        typer.echo(f"Single: {name}")
+        typer.echo(f"  Canonical ID: {res.canonical_id}")
+        typer.echo(f"  Type: {res.type}")
+        typer.echo(f"  Subtype: {res.subtype}")
+        if res.constellation is not None:
+            typer.echo(f"  Constellation: {res.constellation}")
+        if res.magnitude_v is not None:
+            typer.echo(f"  Mag: {res.magnitude_v}")
+        if res.angular_size_major_arcmin is not None:
+            minor = res.angular_size_minor_arcmin
+            pa = res.position_angle_deg
+            if minor is not None and pa is not None:
+                typer.echo(
+                    f"  Size: {res.angular_size_major_arcmin:.1f}' x {minor:.1f}'"
+                    f" @ PA {pa:.1f} deg"
+                )
+            elif minor is not None:
+                typer.echo(
+                    f"  Size: {res.angular_size_major_arcmin:.1f}' x {minor:.1f}'"
+                )
+            else:
+                typer.echo(f"  Size: {res.angular_size_major_arcmin:.1f}'")
+        typer.echo(f"  RA/Dec: {res.ra_deg} deg, {res.dec_deg} deg")
+    else:
+        # SolarTarget, LunarTarget, PlanetaryTarget
+        typer.echo(f"Single: {res.name}")
+        typer.echo(f"  Type: {res.type}")
 
 
 @app.command()

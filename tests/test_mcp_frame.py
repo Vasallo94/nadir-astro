@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import pytest
 from pytest_httpx import HTTPXMock
 
 from nadir.mcp.server import frame, resolve_place
@@ -91,3 +92,28 @@ class TestMcpFrame:
             include_svg=False,
         )
         assert "svg" not in result
+
+    async def test_frame_rejects_group_with_actionable_error(
+        self, mini_opennc: None
+    ) -> None:
+        """frame() raises ValueError with 'frame_group' and member count when given a group."""
+        location_dict = {
+            "name": "Maó", "latitude": 39.89, "longitude": 4.27, "elevation_m": 9.0,
+        }
+        equipment_dict = {
+            "telescope": "Newton 200/1000", "focal_length_mm": 1000.0, "aperture_mm": 200.0,
+            "camera": "ASI533MC", "pixel_um": 3.76, "sensor_width_mm": 11.3,
+            "sensor_height_mm": 11.3,
+        }
+        when = datetime(2027, 3, 15, 1, 30, tzinfo=UTC)
+        with pytest.raises(ValueError) as exc:
+            await frame(
+                target="Leo Triplet",
+                location=location_dict,
+                equipment=equipment_dict,
+                when=when,
+            )
+        msg = str(exc.value)
+        assert "Leo Triplet" in msg
+        assert "frame_group" in msg
+        assert "3" in msg  # number of members

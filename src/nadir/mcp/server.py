@@ -21,12 +21,14 @@ from typing import Any
 from fastmcp import FastMCP
 from pydantic import AwareDatetime
 
-from nadir.core.ephemeris.positions import compute_target_position
-from nadir.core.framing.compose import compose_frame
+from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
+from nadir.core.framing.compose import compose_frame, compose_group_frame
+from nadir.core.framing.schemas import FrameGroupDescription
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
 from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import resolve_target
+from nadir.core.targets.catalog import _target_from_opennc, resolve_target
+from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
 from nadir.planner.schemas import (
@@ -436,12 +438,10 @@ async def frame(
         Dict with FrameDescription fields plus optional 'svg'.
     """
     target_obj = resolve_target(target)
-    # TargetGroup framing is handled in Task 19; reject groups with an
-    # actionable error until then.
     if isinstance(target_obj, TargetGroup):
         raise ValueError(
-            f"Target {target!r} resolved to a group ({target_obj.name!r}). "
-            "Use individual member IDs for framing (e.g. 'NGC 3623')."
+            f"{target!r} resolves to a group of {len(target_obj.members)} targets. "
+            "Use frame_group instead."
         )
     loc = Location.model_validate(location)
     eq = Equipment.model_validate(equipment)
@@ -450,6 +450,63 @@ async def frame(
     payload = frame_desc.model_dump(mode="json")
     if include_svg:
         payload["svg"] = render_svg(frame_desc)
+    return payload
+
+
+@mcp.tool(output_schema=FrameGroupDescription.model_json_schema())
+async def frame_group(
+    group_name: str,
+    location: dict[str, Any],
+    equipment: dict[str, Any],
+    when: AwareDatetime,
+    seeing_arcsec: float = 2.0,
+    include_svg: bool = True,
+) -> dict[str, Any]:
+    """Compose a framing description for a folk-name group of DSO targets with optional SVG.
+
+    Use this tool when a folk name (e.g. "Leo Triplet", "Markarian's Chain") refers to
+    a multi-member group of objects that you want to frame together.  For single-object
+    targets use ``frame`` instead.
+
+    Args:
+        group_name: Folk name of the group, e.g. "Leo Triplet".  Case-insensitive;
+            resolved via the Nadir alias catalog.
+        location: Serialised Location dict (name, latitude, longitude,
+            elevation_m, bortle).
+        equipment: Serialised Equipment dict (telescope, focal_length_mm,
+            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
+            barlow).
+        when: UTC-aware ISO 8601 datetime.  Naive datetimes are rejected at
+            validation time — pass an offset (e.g. ``2027-03-15T01:30:00Z``).
+        seeing_arcsec: Expected FWHM seeing for the sampling check.
+        include_svg: When True (default), the response includes a 'svg' key
+            with the rendered SVG string.
+
+    Returns:
+        Dict with FrameGroupDescription fields plus optional 'svg'.
+
+    Raises:
+        ValueError: If the group name is unknown, or if it maps to a
+            single-target alias (use ``frame`` for those).
+    """
+    alias = lookup_alias(group_name)
+    if alias is None:
+        raise ValueError(
+            f"{group_name!r} not found in aliases. See nadir://catalog/aliases."
+        )
+    if len(alias.members) == 1:
+        raise ValueError(
+            f"{group_name!r} is a single-target alias. Use frame instead."
+        )
+    members = tuple(_target_from_opennc(oid) for oid in alias.members)
+    group = TargetGroup(name=alias.display_name, members=members)
+    loc = Location.model_validate(location)
+    eq = Equipment.model_validate(equipment)
+    gp = compute_group_position(group, loc, when)
+    desc = compose_group_frame(gp, eq, seeing_arcsec=seeing_arcsec)
+    payload = desc.model_dump(mode="json")
+    if include_svg:
+        payload["svg"] = render_svg(desc)
     return payload
 
 

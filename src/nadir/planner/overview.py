@@ -31,6 +31,7 @@ _DEFAULT_STEP_MINUTES = 10
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
+iers.conf.auto_max_age = None  # tolerate stale predictive IERS-A when offline
 
 
 @dataclass(frozen=True)

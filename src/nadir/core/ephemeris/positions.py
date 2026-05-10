@@ -35,6 +35,7 @@ from nadir.core.schemas import (
 
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
+iers.conf.auto_max_age = None  # tolerate stale predictive IERS-A when offline
 
 # Mean apparent angular diameter of the Sun at 1 AU (arcminutes).
 # Source: IAU nominal solar values, derived from R_sun / 1 AU.

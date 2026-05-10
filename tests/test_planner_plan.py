@@ -38,7 +38,7 @@ def _equipment() -> Equipment:
 
 class TestBuildSessionPlan:
     async def test_plan_respects_max_targets_and_adds_alternatives(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, monkeypatch: pytest.MonkeyPatch, mini_opennc: pytest.MonkeyPatch
     ) -> None:
         async def _no_forecast(*args: object, **kwargs: object) -> None:
             return None
@@ -60,7 +60,7 @@ class TestBuildSessionPlan:
         assert plan.notes
 
     async def test_plan_degrades_gracefully_without_forecast(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, monkeypatch: pytest.MonkeyPatch, mini_opennc: pytest.MonkeyPatch
     ) -> None:
         async def _no_forecast(*args: object, **kwargs: object) -> None:
             return None

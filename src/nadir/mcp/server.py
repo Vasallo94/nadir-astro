@@ -33,7 +33,8 @@ from nadir.core.targets.catalog import (
 from nadir.core.targets.catalog import (
     resolve_target as _resolve_target_core,
 )
-from nadir.data.aliases import lookup_alias
+from nadir.data.aliases import load_aliases, lookup_alias
+from nadir.data.featured import featured_for_season
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
 from nadir.planner.observability import compute_target_observability
@@ -243,6 +244,61 @@ def session_preferences_resource() -> str:
 )
 def session_request_resource() -> str:
     return _session_request_example()
+
+
+@mcp.resource(
+    "nadir://catalog/featured-targets/{season}",
+    name="Featured targets by season",
+    title="Featured targets by season",
+    description=(
+        "Returns the curated list of deep-sky targets for a given season "
+        "(spring, summer, autumn, winter). Northern-hemisphere v0."
+    ),
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.9},
+)
+async def featured_targets_resource(season: str) -> str:
+    """Return featured DSO targets for *season* as a JSON string.
+
+    Args:
+        season: One of ``"spring"``, ``"summer"``, ``"autumn"``, ``"winter"``.
+
+    Returns:
+        JSON with keys ``season`` (str) and ``targets`` (list of DeepSkyTarget).
+
+    Raises:
+        KeyError: If *season* is not a valid season name.
+    """
+    ids = featured_for_season(season)  # type: ignore[arg-type]  # raises KeyError if invalid
+    targets = [_target_from_opennc(i) for i in ids]
+    return json.dumps(
+        {"season": season, "targets": [t.model_dump(mode="json") for t in targets]},
+        indent=2,
+    )
+
+
+@mcp.resource(
+    "nadir://catalog/aliases",
+    name="Folk-name aliases",
+    title="Folk-name aliases",
+    description=(
+        "Full catalog of folk-name aliases (e.g. 'Leo Triplet', 'Andromeda Galaxy') "
+        "mapping to their canonical OpenNGC member IDs."
+    ),
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.85},
+)
+async def aliases_resource() -> str:
+    """Return all folk-name aliases as a JSON string.
+
+    Returns:
+        JSON with key ``aliases`` (list of AliasEntry).
+    """
+    aliases = load_aliases()
+    return json.dumps(
+        {"aliases": [a.model_dump(mode="json") for a in aliases.values()]},
+        indent=2,
+    )
 
 
 @mcp.prompt(

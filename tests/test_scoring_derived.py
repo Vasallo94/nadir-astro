@@ -21,7 +21,7 @@ from nadir.core.scoring import (
     derive_moonlight_sensitivity,
     surface_brightness,
 )
-from nadir.core.targets.catalog import _target_from_opennc
+from nadir.core.targets.catalog import target_from_opennc
 
 # ---------------------------------------------------------------------------
 # surface_brightness parametrized
@@ -156,7 +156,7 @@ def test_derive_best_modes_both_visual_and_imaging() -> None:
 
 
 def test_derive_metrics_integration(mini_opennc: Iterator[None]) -> None:
-    m31 = _target_from_opennc("NGC 224")
+    m31 = target_from_opennc("NGC 224")
     metrics = derive_metrics(m31)
     assert 21.7 <= metrics.surface_brightness_mag_arcsec2 <= 22.7  # type: ignore[operator]
     assert 0.4 <= metrics.moonlight_sensitivity <= 0.7
@@ -165,7 +165,7 @@ def test_derive_metrics_integration(mini_opennc: Iterator[None]) -> None:
 
 def test_derive_metrics_returns_frozen_model(mini_opennc: Iterator[None]) -> None:
     """DerivedTargetMetrics is immutable (frozen=True in the schema)."""
-    m31 = _target_from_opennc("NGC 224")
+    m31 = target_from_opennc("NGC 224")
     metrics = derive_metrics(m31)
     with pytest.raises(ValidationError):
         metrics.moonlight_sensitivity = 0.0
@@ -188,7 +188,7 @@ def test_derive_metrics_none_magnitude(mini_opennc: Iterator[None]) -> None:
     if no_mag is None:
         pytest.skip("No entry without magnitude_v in mini catalog")
 
-    target = _target_from_opennc(no_mag.canonical_id)
+    target = target_from_opennc(no_mag.canonical_id)
     metrics = derive_metrics(target)
     assert metrics.surface_brightness_mag_arcsec2 is None
     assert metrics.moonlight_sensitivity == 0.6

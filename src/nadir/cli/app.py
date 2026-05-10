@@ -16,7 +16,7 @@ from nadir.core.framing.compose import compose_frame, compose_group_frame
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
 from nadir.core.schemas import DeepSkyTarget, Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import TargetNotFoundError, _target_from_opennc, resolve_target
+from nadir.core.targets.catalog import TargetNotFoundError, resolve_target, target_from_opennc
 from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
@@ -415,7 +415,7 @@ def frame_group(
         )
         raise typer.Exit(code=1)
 
-    members = tuple(_target_from_opennc(oid) for oid in alias.members)
+    members = tuple(target_from_opennc(oid) for oid in alias.members)
     group_obj = TargetGroup(name=alias.display_name, members=members)
 
     equipment = Equipment(

@@ -77,12 +77,18 @@ def _schedule_targets(
             end = min(visible_end, start + timedelta(minutes=duration))
         if end <= start:
             continue
+        # Clamp the recommended observation moment to the slot — the slot may
+        # have shifted away from the astronomical optimum because of pacing or
+        # earlier slots eating into the window.  ``astronomical_optimum_time``
+        # preserves the original (unconstrained) optimum for downstream UI.
+        slot_best_time = max(start, min(end, ranked.best_time))
         scheduled.append(
             SessionPlanItem(
                 target=ranked.target,
                 start=start,
                 end=end,
-                best_time=ranked.best_time,
+                best_time=slot_best_time,
+                astronomical_optimum_time=ranked.best_time,
                 score=ranked.score,
                 reasons=ranked.reasons,
                 warnings=ranked.warnings,

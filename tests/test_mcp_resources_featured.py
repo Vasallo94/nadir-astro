@@ -27,9 +27,11 @@ class TestMcpResourceFeaturedTargets:
         assert all(t["type"] == "deep_sky" for t in data["targets"])
 
     async def test_featured_targets_invalid_season_raises(self) -> None:
-        """An invalid season name raises KeyError."""
-        with pytest.raises(KeyError):
+        """An invalid season name raises ValueError listing valid values."""
+        with pytest.raises(ValueError, match="Unknown season 'foo'") as exc:
             await featured_targets_resource(season="foo")
+        for valid in ("spring", "summer", "autumn", "winter"):
+            assert valid in str(exc.value)
 
     async def test_featured_targets_each_target_has_required_fields(self) -> None:
         """Each target in the response has canonical_id, name, and subtype fields."""

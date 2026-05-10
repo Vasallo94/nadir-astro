@@ -18,7 +18,7 @@ from nadir.core.schemas import (
     LunarTarget,
     PlanetaryTarget,
 )
-from nadir.core.targets.catalog import _target_from_opennc
+from nadir.core.targets.catalog import target_from_opennc
 
 MAHON = Location(name="Maó", latitude=39.89, longitude=4.27, elevation_m=9.0)
 NOW = datetime(2026, 10, 15, 22, 0, tzinfo=UTC)
@@ -27,7 +27,7 @@ NOW = datetime(2026, 10, 15, 22, 0, tzinfo=UTC)
 class TestDSOPosition:
     def test_dso_alt_az_known_value(self, mini_opennc: None) -> None:
         """M 31 at Mahón on 2026-10-15 22:00 UTC — nearly overhead, ENE."""
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
 
         assert isinstance(pos.target, DeepSkyTarget)
@@ -44,13 +44,13 @@ class TestDSOPosition:
     def test_dso_below_horizon_returns_none_airmass(self, mini_opennc: None) -> None:
         """M 31 at local noon over Mahón is below the horizon — airmass must be None."""
         when_noon = datetime(2026, 10, 15, 12, 0, tzinfo=UTC)
-        pos = compute_target_position(_target_from_opennc("NGC 224"), MAHON, when_noon)
+        pos = compute_target_position(target_from_opennc("NGC 224"), MAHON, when_noon)
         assert pos.altitude_deg < -5.0  # well below horizon at noon UTC
         assert pos.airmass is None
 
     def test_dso_above_horizon_airmass_is_positive(self, mini_opennc: None) -> None:
         """Above-horizon DSO must have a positive airmass value."""
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
         assert pos.altitude_deg > 0.0
         assert pos.airmass is not None
@@ -58,7 +58,7 @@ class TestDSOPosition:
 
     def test_angular_fields_propagate_from_target(self, mini_opennc: None) -> None:
         """All three angular-shape fields from DeepSkyTarget appear in the position."""
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
         assert pos.angular_diameter_arcmin == target.angular_size_major_arcmin
         assert pos.angular_size_minor_arcmin == target.angular_size_minor_arcmin
@@ -67,7 +67,7 @@ class TestDSOPosition:
     def test_angular_fields_none_when_target_has_no_size(self, mini_opennc: None) -> None:
         """NGC 6960 (Veil Nebula West) has no angular-size entries — position fields None."""
         # NGC 6960 in mini fixture: major_arcmin and minor_arcmin are blank
-        target = _target_from_opennc("NGC 6960")
+        target = target_from_opennc("NGC 6960")
         when = datetime(2026, 10, 15, 22, 0, tzinfo=UTC)
         loc = Location(name="Maó", latitude=39.89, longitude=4.27, elevation_m=9.0)
         pos = compute_target_position(target, loc, when)
@@ -76,17 +76,17 @@ class TestDSOPosition:
 
     def test_target_field_is_deep_sky_target(self, mini_opennc: None) -> None:
         """The target embedded in the position is the original DeepSkyTarget."""
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
         assert pos.target is target
 
     def test_location_preserved(self, mini_opennc: None) -> None:
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
         assert pos.location.name == "Maó"
 
     def test_observed_at_preserved(self, mini_opennc: None) -> None:
-        target = _target_from_opennc("NGC 224")
+        target = target_from_opennc("NGC 224")
         pos = compute_target_position(target, MAHON, NOW)
         assert pos.observed_at == NOW
 

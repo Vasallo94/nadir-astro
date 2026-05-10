@@ -13,7 +13,7 @@ import math
 from collections.abc import Iterable
 
 from nadir.core.schemas import DeepSkyTarget, Equipment, Location
-from nadir.core.targets.catalog import _target_from_opennc
+from nadir.core.targets.catalog import target_from_opennc
 from nadir.data.featured import SeasonName, featured_for_season
 from nadir.data.opennc.loader import load_opennc
 from nadir.planner.schemas import SessionPreferences, TimeWindow
@@ -98,7 +98,7 @@ def _candidate_targets(
         if subtypes and entry.object_type not in subtypes:
             continue
 
-        yield _target_from_opennc(entry.canonical_id)
+        yield target_from_opennc(entry.canonical_id)
 
 
 # ---------------------------------------------------------------------------
@@ -140,6 +140,6 @@ def _candidates_for_session_style(
                 continue
             if subtypes and entry.object_type not in subtypes:
                 continue
-            yield _target_from_opennc(cid)
+            yield target_from_opennc(cid)
     else:
         yield from _candidate_targets(preferences, location, equipment)

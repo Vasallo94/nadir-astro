@@ -1,4 +1,4 @@
-"""FastMCP server exposing Nadir's core astrophotography tools.
+"""FastMCP server exposing Nadir's astronomy capabilities.
 
 Run with:
     uv run nadir-mcp
@@ -9,6 +9,12 @@ Or register in Claude Desktop / any MCP client with:
         "nadir": { "command": "uv", "args": ["run", "nadir-mcp"] }
       }
     }
+
+Tool naming
+-----------
+All MCP tools are exposed under the ``nadir_*`` prefix to avoid collisions when
+hosted alongside other MCP servers.  The Python bindings keep their short names
+(``frame``, ``resolve_target`` …) for ergonomic in-process imports.
 """
 
 from __future__ import annotations
@@ -19,22 +25,23 @@ from textwrap import dedent
 from typing import Any
 
 from fastmcp import FastMCP
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
 from nadir.core.framing.compose import compose_frame, compose_group_frame
-from nadir.core.framing.schemas import FrameGroupDescription
+from nadir.core.framing.schemas import FrameDescription, FrameGroupDescription
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
-from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import (
-    _target_from_opennc,
-)
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location, SolarTarget, TargetGroup
+from nadir.core.solar.schemas import SolarStatus
 from nadir.core.targets.catalog import (
     resolve_target as _resolve_target_core,
 )
+from nadir.core.targets.catalog import (
+    target_from_opennc,
+)
 from nadir.data.aliases import load_aliases, lookup_alias
-from nadir.data.featured import featured_for_season
+from nadir.data.featured import SeasonName, featured_for_season
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
 from nadir.planner.observability import compute_target_observability
@@ -63,43 +70,163 @@ from nadir.planner.service import (
 
 mcp: FastMCP = FastMCP("nadir")
 
+# ---------------------------------------------------------------------------
+# Tool annotation presets
+# ---------------------------------------------------------------------------
+# Per MCP best practices §"Tool Annotations".  Every Nadir tool is read-only
+# and idempotent; the only axis that varies is whether it touches external
+# services (openWorldHint).
+
+_OFFLINE_READ_ONLY: dict[str, bool] = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+_ONLINE_READ_ONLY: dict[str, bool] = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": True,
+}
+
+
+# ---------------------------------------------------------------------------
+# Output models for compact tools (so MCP clients can introspect schemas)
+# ---------------------------------------------------------------------------
+
+
+class ImageScaleResult(BaseModel):
+    """Result of ``nadir_compute_image_scale``."""
+
+    scale_arcsec_per_px: float = Field(gt=0)
+    model_config = ConfigDict(frozen=True)
+
+
+class FieldOfViewResult(BaseModel):
+    """Result of ``nadir_compute_fov``."""
+
+    width_deg: float = Field(gt=0)
+    height_deg: float = Field(gt=0)
+    model_config = ConfigDict(frozen=True)
+
+
+class SamplingCheckResult(BaseModel):
+    """Result of ``nadir_check_sampling``."""
+
+    scale_arcsec_per_px: float = Field(gt=0)
+    nyquist_seeing_arcsec: float = Field(gt=0)
+    verdict: str = Field(description='"undersampled" | "well-sampled" | "oversampled"')
+    model_config = ConfigDict(frozen=True)
+
+
+class FrameWithSvg(FrameDescription):
+    """Single-target framing description plus optional SVG overlay."""
+
+    svg: str | None = None
+
+
+class FrameGroupWithSvg(FrameGroupDescription):
+    """Group framing description plus optional SVG overlay."""
+
+    svg: str | None = None
+
+
+class ResolvedTarget(BaseModel):
+    """Discriminated payload returned by ``nadir_resolve_target``.
+
+    ``kind`` is ``"single"`` for :class:`SolarTarget` or :class:`DeepSkyTarget`,
+    and ``"group"`` for :class:`TargetGroup`.  The remaining fields mirror the
+    resolved object's model fields.
+    """
+
+    kind: str = Field(description='"single" | "group"')
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+
+class PaginatedRankedTargets(BaseModel):
+    """Paginated wrapper around :class:`RankedTargetsResponse`."""
+
+    location: Location
+    window: TimeWindow
+    overview: NightOverviewModel
+    targets: list[Any] = Field(description="Page of RankedTarget items.")
+    total_count: int = Field(ge=0, description="Total ranked targets before paging.")
+    offset: int = Field(ge=0, description="Offset of this page within the ranked list.")
+    has_more: bool
+    next_offset: int | None = None
+    model_config = ConfigDict(frozen=True)
+
+
+# ---------------------------------------------------------------------------
+# Capability + workflow markdown blobs
+# ---------------------------------------------------------------------------
+
 
 def _capabilities_markdown() -> str:
     return dedent(
         """
         # Nadir MCP capabilities
 
-        Nadir is an astronomy planning and framing capability server.
+        Nadir is an astronomy planning and framing capability server.  All
+        tools are read-only and idempotent; ``openWorldHint`` is true only for
+        tools that hit live feeds (Nominatim, Open-Meteo, NOAA SWPC).
 
-        ## What Nadir can do today
+        ## What Nadir can do
 
-        - Resolve a human place name into a structured observing site with elevation
-        - Compute image scale
-        - Compute field of view
-        - Evaluate sampling against expected seeing
-        - Fetch current solar activity from NOAA SWPC
-        - Build a solar framing description and optional SVG
+        - Resolve human place names into structured observing sites with elevation
+        - Resolve target names (catalog IDs, Messier, folk-name aliases, "Sun")
+          to discriminated single | group payloads
+        - Compute image scale, field of view, and sampling verdicts
+        - Snapshot current solar activity from NOAA SWPC
+        - Compose framing descriptions (FOV-on-target) for the Sun and deep-sky
+          objects, with optional SVG previews
+        - Compose group framing for folk-name multi-object groups (e.g. "Leo
+          Triplet") with bounding box and per-member positions
+        - Build full night-session plans: night overview, ranked targets,
+          observability curves, and fallbacks
 
         ## Surface philosophy
 
         - Tools are the executable astronomy interface
-        - Resources document schemas and workflows
-        - Prompts provide user-invoked workflows for hosts
+        - Resources document schemas, capabilities, and curated catalogs
+        - Prompts provide host-invoked workflows
 
-        ## Current canonical tools
+        ## Tools (all prefixed ``nadir_``)
 
-        - `resolve_place(query)`
-        - `image_scale(focal_mm, pixel_um)`
-        - `field_of_view(focal_mm, sensor_width_mm, sensor_height_mm)`
-        - `sampling_check(focal_mm, pixel_um, expected_seeing_arcsec)`
-        - `sun_now()`
-        - `frame(target, location, equipment, when, seeing_arcsec, include_svg)`
+        Imaging math (offline, deterministic):
 
-        ## Night-planner tools
+        - ``nadir_compute_image_scale(focal_mm, pixel_um)``
+        - ``nadir_compute_fov(focal_mm, sensor_width_mm, sensor_height_mm)``
+        - ``nadir_check_sampling(focal_mm, pixel_um, expected_seeing_arcsec)``
 
-        - `night_overview(...)`
-        - `rank_targets(...)`
-        - `build_session_plan(...)`
+        Resolution & live feeds:
+
+        - ``nadir_resolve_place(query)`` — geocode + elevation
+        - ``nadir_resolve_target(name)`` — discriminated single | group
+        - ``nadir_get_sun_now()`` — NOAA SWPC snapshot
+
+        Framing:
+
+        - ``nadir_compose_frame(target, location, equipment, when, ...)``
+        - ``nadir_compose_frame_group(group_name, location, equipment, when, ...)``
+
+        Night planning:
+
+        - ``nadir_get_night_overview(location, start, end)``
+        - ``nadir_rank_targets(location, equipment, start, end, preferences, offset)``
+        - ``nadir_build_session_plan(location, equipment, start, end, preferences)``
+        - ``nadir_target_observability(target, location, start, end, equipment, ...)``
+
+        ## Resources
+
+        - ``nadir://docs/capabilities`` — this document
+        - ``nadir://docs/night-planning-playbook`` — host workflow guide
+        - ``nadir://schemas/equipment-profile`` — Equipment example
+        - ``nadir://schemas/session-preferences`` — SessionPreferences example
+        - ``nadir://schemas/session-request`` — SessionRequest example
+        - ``nadir://catalog/featured-targets/{season}`` — curated DSO list per season
+        - ``nadir://catalog/aliases`` — folk-name alias catalog
         """
     ).strip()
 
@@ -120,13 +247,14 @@ def _night_planning_playbook_markdown() -> str:
            - moon tolerance
            - minimum altitude
            - number of targets
-        5. If the place is textual, call `resolve_place`
-        6. Normalize the request using `nadir://schemas/session-request`
+        5. If the place is textual, call ``nadir_resolve_place``
+        6. Normalize the request using ``nadir://schemas/session-request``
         7. Call:
-           - `night_overview`
-           - `rank_targets`
-           - `build_session_plan`
-           - optionally `frame` for finalists
+           - ``nadir_get_night_overview``
+           - ``nadir_rank_targets`` (paginate with ``offset`` if needed)
+           - ``nadir_build_session_plan``
+           - optionally ``nadir_compose_frame`` / ``nadir_compose_frame_group``
+             for finalists
 
         ## Async orchestration guidance
 
@@ -134,8 +262,8 @@ def _night_planning_playbook_markdown() -> str:
 
         - run independent feed lookups concurrently
         - keep dependent calls sequential
-        - prefer one composed planning tool when the same 3-4 step chain is always
-          required for a good answer
+        - prefer one composed planning tool when the same 3-4 step chain is
+          always required for a good answer
         """
     ).strip()
 
@@ -184,6 +312,11 @@ def _session_request_example() -> str:
         "preferences": json.loads(_session_preferences_example()),
     }
     return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Resources
+# ---------------------------------------------------------------------------
 
 
 @mcp.resource(
@@ -267,10 +400,16 @@ async def featured_targets_resource(season: str) -> str:
         JSON with keys ``season`` (str) and ``targets`` (list of DeepSkyTarget).
 
     Raises:
-        KeyError: If *season* is not a valid season name.
+        ValueError: If *season* is not a valid season name.  The message lists
+            the accepted values.
     """
-    ids = featured_for_season(season)  # type: ignore[arg-type]  # raises KeyError if invalid
-    targets = [_target_from_opennc(i) for i in ids]
+    valid: tuple[SeasonName, ...] = ("spring", "summer", "autumn", "winter")
+    if season not in valid:
+        raise ValueError(
+            f"Unknown season {season!r}. Valid values: {', '.join(valid)}."
+        )
+    ids = featured_for_season(season)
+    targets = [target_from_opennc(i) for i in ids]
     return json.dumps(
         {"season": season, "targets": [t.model_dump(mode="json") for t in targets]},
         indent=2,
@@ -299,6 +438,11 @@ async def aliases_resource() -> str:
         {"aliases": [a.model_dump(mode="json") for a in aliases.values()]},
         indent=2,
     )
+
+
+# ---------------------------------------------------------------------------
+# Prompts
+# ---------------------------------------------------------------------------
 
 
 @mcp.prompt(
@@ -331,15 +475,17 @@ def plan_night_session(
            - visual vs imaging mode
            - target classes or priorities
            - constraints such as moon tolerance, minimum altitude, and max targets
-        2. If the destination is textual rather than already structured, call `resolve_place`.
+        2. If the destination is textual rather than already structured, call
+           ``nadir_resolve_place``.
         3. Normalize the planning request to match the session-request schema.
-        4. Use `night_overview`, `rank_targets`, and `build_session_plan` for the
-           final recommendation.
+        4. Use ``nadir_get_night_overview``, ``nadir_rank_targets``, and
+           ``nadir_build_session_plan`` for the final recommendation.
 
         When discussing tool orchestration:
         - use async/concurrent calls only for independent lookups
         - keep dependent calls sequential
-        - prefer one composed planning tool when the same multi-step chain is always required
+        - prefer one composed planning tool when the same multi-step chain is
+          always required
         """
     ).strip()
 
@@ -376,7 +522,16 @@ def plan_night_session(
     ]
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Imaging math tools (offline, pure)
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_compute_image_scale",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=ImageScaleResult.model_json_schema(),
+)
 def image_scale(focal_mm: float, pixel_um: float) -> dict[str, float]:
     """Compute image scale in arcseconds per pixel.
 
@@ -390,7 +545,11 @@ def image_scale(focal_mm: float, pixel_um: float) -> dict[str, float]:
     return {"scale_arcsec_per_px": compute_image_scale(focal_mm, pixel_um)}
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_compute_fov",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FieldOfViewResult.model_json_schema(),
+)
 def field_of_view(
     focal_mm: float,
     sensor_width_mm: float,
@@ -410,7 +569,11 @@ def field_of_view(
     return {"width_deg": width_deg, "height_deg": height_deg}
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_check_sampling",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=SamplingCheckResult.model_json_schema(),
+)
 def sampling_check(
     focal_mm: float,
     pixel_um: float,
@@ -436,7 +599,16 @@ def sampling_check(
     }
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Live-feed tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_get_sun_now",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=SolarStatus.model_json_schema(),
+)
 async def sun_now() -> dict[str, Any]:
     """Snapshot of current solar activity from NOAA SWPC.
 
@@ -450,7 +622,11 @@ async def sun_now() -> dict[str, Any]:
     return status.model_dump(mode="json")
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_resolve_place",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=Location.model_json_schema(),
+)
 async def resolve_place(query: str) -> dict[str, Any]:
     """Geocode a place name to a Location with elevation.
 
@@ -468,7 +644,16 @@ async def resolve_place(query: str) -> dict[str, Any]:
     return location.model_dump(mode="json")
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Resolution & framing tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_resolve_target",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=ResolvedTarget.model_json_schema(),
+)
 async def resolve_target(name: str) -> dict[str, Any]:
     """Resolve a target name to structured data.
 
@@ -490,7 +675,11 @@ async def resolve_target(name: str) -> dict[str, Any]:
     return {"kind": "single", **res.model_dump(mode="json")}
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_compose_frame",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FrameWithSvg.model_json_schema(),
+)
 async def frame(
     target: str,
     location: dict[str, Any],
@@ -501,12 +690,16 @@ async def frame(
 ) -> dict[str, Any]:
     """Compose a target framing description (FOV-on-target) with optional SVG.
 
-    Sprint 2 v0 supports target='Sun' (case-insensitive). Other targets raise
-    NotImplementedError pointing at the Sprint that adds them (2.5 for
-    lunar / planetary, 3+ for deep-sky).
+    Supports the Sun and deep-sky objects (catalog IDs, Messier numbers, and
+    single-member folk aliases such as "Andromeda Galaxy").  For multi-object
+    folk groups (e.g. "Leo Triplet") use ``nadir_compose_frame_group`` instead;
+    this tool returns an actionable error pointing there.
+
+    Lunar and planetary targets are not yet implemented and raise
+    NotImplementedError.
 
     Args:
-        target: Target name; resolved via core.targets.catalog.resolve_target.
+        target: Target name; resolved via the Nadir catalog.
         location: Serialised Location dict (name, latitude, longitude,
             elevation_m, bortle).
         equipment: Serialised Equipment dict (telescope, focal_length_mm,
@@ -526,7 +719,12 @@ async def frame(
     if isinstance(target_obj, TargetGroup):
         raise ValueError(
             f"{target!r} resolves to a group of {len(target_obj.members)} targets. "
-            "Use frame_group instead."
+            "Use nadir_compose_frame_group instead."
+        )
+    if not isinstance(target_obj, SolarTarget | DeepSkyTarget):
+        raise NotImplementedError(
+            f"{target!r} resolved to {type(target_obj).__name__}, which is not "
+            "yet supported by nadir_compose_frame (Sprint 4)."
         )
     loc = Location.model_validate(location)
     eq = Equipment.model_validate(equipment)
@@ -538,7 +736,11 @@ async def frame(
     return payload
 
 
-@mcp.tool(output_schema=FrameGroupDescription.model_json_schema())
+@mcp.tool(
+    name="nadir_compose_frame_group",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FrameGroupWithSvg.model_json_schema(),
+)
 async def frame_group(
     group_name: str,
     location: dict[str, Any],
@@ -551,7 +753,7 @@ async def frame_group(
 
     Use this tool when a folk name (e.g. "Leo Triplet", "Markarian's Chain") refers to
     a multi-member group of objects that you want to frame together.  For single-object
-    targets use ``frame`` instead.
+    targets use ``nadir_compose_frame`` instead.
 
     Args:
         group_name: Folk name of the group, e.g. "Leo Triplet".  Case-insensitive;
@@ -572,7 +774,7 @@ async def frame_group(
 
     Raises:
         ValueError: If the group name is unknown, or if it maps to a
-            single-target alias (use ``frame`` for those).
+            single-target alias (use ``nadir_compose_frame`` for those).
     """
     alias = lookup_alias(group_name)
     if alias is None:
@@ -581,9 +783,9 @@ async def frame_group(
         )
     if len(alias.members) == 1:
         raise ValueError(
-            f"{group_name!r} is a single-target alias. Use frame instead."
+            f"{group_name!r} is a single-target alias. Use nadir_compose_frame instead."
         )
-    members = tuple(_target_from_opennc(oid) for oid in alias.members)
+    members = tuple(target_from_opennc(oid) for oid in alias.members)
     group = TargetGroup(name=alias.display_name, members=members)
     loc = Location.model_validate(location)
     eq = Equipment.model_validate(equipment)
@@ -595,7 +797,16 @@ async def frame_group(
     return payload
 
 
-@mcp.tool(output_schema=NightOverviewModel.model_json_schema())
+# ---------------------------------------------------------------------------
+# Night-planning tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_get_night_overview",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=NightOverviewModel.model_json_schema(),
+)
 async def night_overview(
     location: dict[str, Any],
     start: datetime,
@@ -619,15 +830,24 @@ async def night_overview(
     return overview.model_dump(mode="json")
 
 
-@mcp.tool(output_schema=RankedTargetsResponse.model_json_schema())
+@mcp.tool(
+    name="nadir_rank_targets",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=PaginatedRankedTargets.model_json_schema(),
+)
 async def rank_targets(
     location: dict[str, Any],
     equipment: dict[str, Any],
     start: datetime,
     end: datetime,
     preferences: dict[str, Any] | None = None,
+    offset: int = 0,
 ) -> dict[str, Any]:
     """Rank curated night-sky targets for a site, window, and setup.
+
+    The full ranked list is computed once and paginated by ``preferences.max_targets``
+    (default 4) starting at ``offset``.  Use the returned ``next_offset`` and
+    ``has_more`` to walk the list.
 
     Args:
         location: Serialized Location dict.
@@ -636,21 +856,43 @@ async def rank_targets(
         end: End of the observing window; must be later than start.
         preferences: Optional SessionPreferences-like dict. When omitted,
             defaults to imaging mode, efficient pacing, medium moon tolerance,
-            30° minimum altitude, and up to 4 targets.
+            30° minimum altitude, and up to 4 targets per page.
+        offset: Page offset within the ranked list (default 0).
 
     Returns:
-        Structured response with the computed night overview and a ranked list
-        of curated targets including scores, reasons, and warnings.
+        Paginated response: ``location``, ``window``, ``overview``, ``targets``
+        (page slice), ``total_count``, ``offset``, ``has_more``, ``next_offset``.
     """
+    if offset < 0:
+        raise ValueError(f"offset must be >= 0, got {offset}.")
     loc = Location.model_validate(location)
     eq = Equipment.model_validate(equipment)
     window = TimeWindow(start=start, end=end)
     prefs = SessionPreferences.model_validate(preferences or {})
-    ranked = await _planner_get_ranked_targets(loc, window, eq, prefs)
-    return ranked.model_dump(mode="json")
+    full: RankedTargetsResponse = await _planner_get_ranked_targets(loc, window, eq, prefs)
+
+    total = len(full.targets)
+    limit = prefs.max_targets
+    page = list(full.targets[offset : offset + limit])
+    has_more = offset + limit < total
+    next_offset = offset + limit if has_more else None
+    return {
+        "location": full.location.model_dump(mode="json"),
+        "window": full.window.model_dump(mode="json"),
+        "overview": full.overview.model_dump(mode="json"),
+        "targets": [t.model_dump(mode="json") for t in page],
+        "total_count": total,
+        "offset": offset,
+        "has_more": has_more,
+        "next_offset": next_offset,
+    }
 
 
-@mcp.tool(output_schema=SessionPlanModel.model_json_schema())
+@mcp.tool(
+    name="nadir_build_session_plan",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=SessionPlanModel.model_json_schema(),
+)
 async def build_session_plan(
     location: dict[str, Any],
     equipment: dict[str, Any],
@@ -669,7 +911,9 @@ async def build_session_plan(
 
     Returns:
         Structured session plan with overview, scheduled targets, alternatives,
-        and planning notes.
+        and planning notes.  Each scheduled item's ``best_time`` is clamped to
+        its ``[start, end]`` slot — see ``astronomical_optimum_time`` for the
+        unconstrained astronomical optimum.
     """
     request = SessionRequest(
         location=Location.model_validate(location),
@@ -681,7 +925,11 @@ async def build_session_plan(
     return plan.model_dump(mode="json")
 
 
-@mcp.tool(output_schema=TargetObservabilityResponse.model_json_schema())
+@mcp.tool(
+    name="nadir_target_observability",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=TargetObservabilityResponse.model_json_schema(),
+)
 async def target_observability(
     target: str,
     location: dict[str, Any],
@@ -733,3 +981,38 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Re-export to satisfy linters about apparently unused imports.
+__all__ = [
+    "FieldOfViewResult",
+    "FrameGroupWithSvg",
+    "FrameWithSvg",
+    "ImageScaleResult",
+    "PaginatedRankedTargets",
+    "ResolvedTarget",
+    "SamplingCheckResult",
+    "SeasonName",
+    "aliases_resource",
+    "build_session_plan",
+    "capabilities_resource",
+    "equipment_profile_resource",
+    "featured_targets_resource",
+    "field_of_view",
+    "frame",
+    "frame_group",
+    "image_scale",
+    "main",
+    "mcp",
+    "night_overview",
+    "night_planning_playbook_resource",
+    "plan_night_session",
+    "rank_targets",
+    "resolve_place",
+    "resolve_target",
+    "sampling_check",
+    "session_preferences_resource",
+    "session_request_resource",
+    "sun_now",
+    "target_observability",
+]

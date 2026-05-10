@@ -60,7 +60,7 @@ def _pick_display_name(canonical_id: str, aliases: tuple[str, ...]) -> str:
     return canonical_id
 
 
-def _target_from_opennc(canonical_id: str) -> DeepSkyTarget:
+def target_from_opennc(canonical_id: str) -> DeepSkyTarget:
     """Build a :class:`DeepSkyTarget` from a canonical OpenNGC ID.
 
     Args:
@@ -119,7 +119,7 @@ def resolve_target(name: str) -> SolarTarget | DeepSkyTarget | TargetGroup:
     #    normalisation so we pass the original name rather than `key`).
     alias = lookup_alias(name)
     if alias is not None:
-        members = tuple(_target_from_opennc(oid) for oid in alias.members)
+        members = tuple(target_from_opennc(oid) for oid in alias.members)
         if len(members) == 1:
             return members[0]
         return TargetGroup(name=alias.display_name, members=members)
@@ -127,6 +127,6 @@ def resolve_target(name: str) -> SolarTarget | DeepSkyTarget | TargetGroup:
     # 3. Direct OpenNGC lookup (normalises "M31" → "M 31", etc.)
     entry = lookup_opennc(name)
     if entry is not None:
-        return _target_from_opennc(entry.canonical_id)
+        return target_from_opennc(entry.canonical_id)
 
     raise TargetNotFoundError(name)

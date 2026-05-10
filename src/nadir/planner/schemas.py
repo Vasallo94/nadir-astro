@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -12,6 +12,8 @@ from nadir.core.schemas import (
     Equipment,
     Location,
     ObservingMode,
+    Target,
+    TargetGroup,
 )
 from nadir.core.scoring.schemas import DerivedTargetMetrics
 
@@ -197,5 +199,34 @@ class SessionRequest(BaseModel):
     window: TimeWindow
     equipment: Equipment
     preferences: SessionPreferences = Field(default_factory=SessionPreferences)
+
+    model_config = ConfigDict(frozen=True)
+
+
+class AltAzSample(BaseModel):
+    """One altitude/azimuth sample in an observability curve."""
+
+    when: AwareDatetime
+    altitude_deg: float
+    azimuth_deg: float
+
+    model_config = ConfigDict(frozen=True)
+
+
+class TargetObservabilityResponse(BaseModel):
+    """Detailed observability report for a single target or target group."""
+
+    target: Annotated[Target | TargetGroup, Field(discriminator=None)]
+    location: Location
+    window: TimeWindow
+    altitude_curve: tuple[AltAzSample, ...]
+    culmination_time: AwareDatetime | None
+    max_altitude_deg: float
+    minutes_above_min_altitude: int
+    moon_separation_at_culmination_deg: float | None
+    derived_metrics: DerivedTargetMetrics | None
+    framing_fit_score: float | None
+    framing_label: FramingLabel | None
+    rating: NightRating
 
     model_config = ConfigDict(frozen=True)

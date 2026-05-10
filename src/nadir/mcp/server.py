@@ -31,6 +31,7 @@ from nadir.core.targets.catalog import _target_from_opennc, resolve_target
 from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
+from nadir.planner.observability import compute_target_observability
 from nadir.planner.schemas import (
     NightOverview as NightOverviewModel,
 )
@@ -38,6 +39,7 @@ from nadir.planner.schemas import (
     RankedTargetsResponse,
     SessionPreferences,
     SessionRequest,
+    TargetObservabilityResponse,
     TimeWindow,
 )
 from nadir.planner.schemas import (
@@ -594,6 +596,51 @@ async def build_session_plan(
     )
     plan = await _planner_build_session_plan(request)
     return plan.model_dump(mode="json")
+
+
+@mcp.tool(output_schema=TargetObservabilityResponse.model_json_schema())
+async def target_observability(
+    target: str,
+    location: dict[str, Any],
+    start: datetime,
+    end: datetime,
+    equipment: dict[str, Any] | None = None,
+    min_altitude_deg: float = 30.0,
+) -> dict[str, Any]:
+    """Compute a detailed observability report for a target or target group.
+
+    Samples the target's altitude/azimuth track at 5-minute intervals across the
+    given window and returns an altitude curve, culmination time, minutes above the
+    minimum altitude, moon separation at culmination, derived physical metrics (for
+    deep-sky targets), framing fit (when equipment is provided), and an overall
+    observability rating.
+
+    Args:
+        target: Target name; resolved via the Nadir catalog.  Examples: ``"Sun"``,
+            ``"M 31"``, ``"Leo Triplet"``.
+        location: Serialised Location dict (name, latitude, longitude,
+            elevation_m, optional bortle).
+        start: Start of the observing window; must be timezone-aware.
+        end: End of the observing window; must be later than start.
+        equipment: Optional serialised Equipment dict.  When provided, a framing
+            fit score and label are computed for single deep-sky targets.
+        min_altitude_deg: Altitude threshold in degrees for counting observable
+            time (default 30°).
+
+    Returns:
+        Structured observability report with altitude curve, culmination, moon
+        separation, derived metrics, framing fit, and overall rating.
+
+    Raises:
+        ValueError / TargetNotFoundError: When the target name cannot be resolved.
+        NotImplementedError: For lunar or planetary targets (Sprint 4).
+    """
+    resolved = resolve_target(target)
+    loc = Location.model_validate(location)
+    win = TimeWindow(start=start, end=end)
+    eq = Equipment.model_validate(equipment) if equipment is not None else None
+    resp = compute_target_observability(resolved, loc, win, eq, min_altitude_deg)
+    return resp.model_dump(mode="json")
 
 
 def main() -> None:

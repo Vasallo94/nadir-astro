@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#0a0a1a"/>
+  <rect x="274.90" y="255.57" width="50.19" height="88.85" fill="none" stroke="#888888" stroke-width="1" stroke-dasharray="5,5"/>
+  <rect x="50.00" y="132.95" width="500.00" height="334.10" fill="none" stroke="#ff3030" stroke-width="2"/>
+  <ellipse cx="333.05" cy="319.62" rx="10.77" ry="2.72" fill="#dadada" opacity="0.6" transform="rotate(173.00, 333.05, 319.62)"/>
+  <ellipse cx="284.09" cy="334.61" rx="11.27" ry="5.08" fill="#dadada" opacity="0.6" transform="rotate(160.00, 284.09, 334.61)"/>
+  <ellipse cx="282.86" cy="245.76" rx="18.33" ry="4.46" fill="#dadada" opacity="0.6" transform="rotate(102.00, 282.86, 245.76)"/>
+  <text x="333.05" y="311.62" fill="#ffffff" font-size="11" text-anchor="middle">NGC 3623</text>
+  <text x="284.09" y="326.61" fill="#ffffff" font-size="11" text-anchor="middle">NGC 3627</text>
+  <text x="282.86" y="237.76" fill="#ffffff" font-size="11" text-anchor="middle">NGC 3628</text>
+  <text x="300" y="20" fill="#ffffff" font-size="14" text-anchor="middle">N</text>
+  <text x="588" y="300" fill="#ffffff" font-size="14" text-anchor="end">E</text>
+  <text x="300" y="594" fill="#ffffff" font-size="14" text-anchor="middle">S</text>
+  <text x="14" y="300" fill="#ffffff" font-size="14">W</text>
+  <text x="20" y="30" fill="#ffffff" font-size="16">Leo Triplet from Maó at 2027-03-15 01:30 UTC</text>
+  <text x="20" y="50" fill="#ffffff" font-size="14">Members: NGC 3623, NGC 3627, NGC 3628</text>
+  <text x="20" y="490" fill="#ffffff" font-size="14">FOV: 3.365 x 2.249 deg</text>
+  <text x="20" y="510" fill="#ffffff" font-size="14">Scale: 1.939 arcsec/px</text>
+  <text x="20" y="530" fill="#ffffff" font-size="14">Alt: 53.1 deg</text>
+  <text x="20" y="550" fill="#ffffff" font-size="14">Az: 231.6 deg</text>
+  <text x="20" y="570" fill="#ffffff" font-size="14">Airmass: 1.25</text>
+  <text x="20" y="590" fill="#ffffff" font-size="14">Sampling: oversampled</text>
+</svg>

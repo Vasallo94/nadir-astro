@@ -21,6 +21,8 @@ from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
+from nadir.planner.observability import compute_target_observability
+from nadir.planner.schemas import TimeWindow
 
 app = typer.Typer(
     name="nadir",
@@ -436,6 +438,78 @@ def frame_group(
     else:
         typer.echo("")
         typer.echo(svg)
+
+
+def _parse_dt(value: str, param_name: str) -> datetime:
+    """Parse an ISO 8601 datetime string (with or without trailing Z) to UTC-aware datetime."""
+    # Python 3.11+ fromisoformat handles 'Z'; normalise for older compatibility.
+    normalised = value.replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(normalised)
+    except ValueError:
+        typer.echo(
+            f"Error: '--{param_name}' value {value!r} is not a valid ISO 8601 datetime.",
+            err=True,
+        )
+        raise typer.Exit(code=2) from None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+    return dt
+
+
+@app.command(name="target")
+def target_cmd(
+    name: str = typer.Option(
+        ..., "--name", help="Target name (catalog ID, Messier, NGC/IC, or folk alias)."
+    ),
+    place: str = typer.Option(..., "--place", help="Observer location name."),
+    start: str = typer.Option(
+        ..., "--start", help="Window start (ISO datetime, UTC e.g. 2026-10-15T19:00:00Z)."
+    ),
+    end: str = typer.Option(..., "--end", help="Window end (ISO datetime, UTC)."),
+    min_altitude_deg: float = typer.Option(
+        30.0, "--min-altitude", help="Minimum altitude for visibility minutes."
+    ),
+) -> None:
+    """Show observability summary for a target over a time window."""
+    start_dt = _parse_dt(start, "start")
+    end_dt = _parse_dt(end, "end")
+
+    try:
+        location = asyncio.run(_places.resolve_place(place))
+    except FeedError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    try:
+        resolved = resolve_target(name)
+    except (KeyError, ValueError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    win = TimeWindow(start=start_dt, end=end_dt)
+    resp = compute_target_observability(resolved, location, win, None, min_altitude_deg)
+
+    # Header line: describe the target type.
+    if isinstance(resolved, TargetGroup):
+        typer.echo(f"Target: {resolved.name} (group, {len(resolved.members)} members)")
+    elif isinstance(resolved, DeepSkyTarget):
+        typer.echo(f"Target: {resolved.name} ({resolved.canonical_id})")
+    else:
+        typer.echo(f"Target: {resolved.name}")
+
+    typer.echo(f"Window: {win.start.isoformat()} -> {win.end.isoformat()}")
+    typer.echo(f"Above {min_altitude_deg:.0f} deg: {resp.minutes_above_min_altitude} minutes")
+    typer.echo(f"Max altitude: {resp.max_altitude_deg:.1f} deg")
+    if resp.culmination_time is not None:
+        typer.echo(f"Culmination: {resp.culmination_time.isoformat()}")
+    moon_sep_str = (
+        f"{resp.moon_separation_at_culmination_deg:.1f} deg"
+        if resp.moon_separation_at_culmination_deg is not None
+        else "N/A"
+    )
+    typer.echo(f"Moon sep: {moon_sep_str}")
+    typer.echo(f"Rating: {resp.rating}")
 
 
 if __name__ == "__main__":

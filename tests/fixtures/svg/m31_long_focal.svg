@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#0a0a1a"/>
+  <ellipse cx="300.00" cy="300.00" rx="230.77" ry="72.87" fill="#dadada" opacity="0.6" transform="rotate(35.00, 300.00, 300.00)"/>
+  <rect x="252.82" y="252.82" width="94.36" height="94.36" fill="none" stroke="#ff3030" stroke-width="2"/>
+  <text x="20" y="30" fill="#ffffff" font-size="16">M 31 (NGC 224) from Mahón at 2026-10-15 22:00 UTC</text>
+  <text x="20" y="50" fill="#ffffff" font-size="14">galaxy</text>
+  <text x="20" y="70" fill="#ffffff" font-size="14">Mag: 3.4</text>
+  <text x="20" y="490" fill="#ffffff" font-size="14">FOV: 0.647 x 0.647 deg</text>
+  <text x="20" y="510" fill="#ffffff" font-size="14">Scale: 0.776 arcsec/px</text>
+  <text x="20" y="530" fill="#ffffff" font-size="14">Alt: 80.5 deg</text>
+  <text x="20" y="550" fill="#ffffff" font-size="14">Az: 76.7 deg</text>
+  <text x="20" y="570" fill="#ffffff" font-size="14">Airmass: 1.01</text>
+  <text x="20" y="590" fill="#ffffff" font-size="14">Sampling: well-sampled</text>
+  <text x="300" y="20" fill="#ffffff" font-size="14" text-anchor="middle">N</text>
+  <text x="588" y="300" fill="#ffffff" font-size="14" text-anchor="end">E</text>
+  <text x="300" y="594" fill="#ffffff" font-size="14" text-anchor="middle">S</text>
+  <text x="14" y="300" fill="#ffffff" font-size="14">W</text>
+</svg>

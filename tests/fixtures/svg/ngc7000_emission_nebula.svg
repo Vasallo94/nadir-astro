@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#0a0a1a"/>
+  <ellipse cx="300.00" cy="300.00" rx="148.58" ry="123.82" fill="#ff7070" opacity="0.6"/>
+  <rect x="50.00" y="132.95" width="500.00" height="334.10" fill="none" stroke="#ff3030" stroke-width="2"/>
+  <text x="20" y="30" fill="#ffffff" font-size="16">NGC 7000 (NGC 7000) from Mahón at 2026-10-15 22:00 UTC</text>
+  <text x="20" y="50" fill="#ffffff" font-size="14">emission nebula</text>
+  <text x="20" y="70" fill="#ffffff" font-size="14">Mag: 4.0</text>
+  <text x="20" y="490" fill="#ffffff" font-size="14">FOV: 3.365 x 2.249 deg</text>
+  <text x="20" y="510" fill="#ffffff" font-size="14">Scale: 1.939 arcsec/px</text>
+  <text x="20" y="530" fill="#ffffff" font-size="14">Alt: 57.7 deg</text>
+  <text x="20" y="550" fill="#ffffff" font-size="14">Az: 293.1 deg</text>
+  <text x="20" y="570" fill="#ffffff" font-size="14">Airmass: 1.18</text>
+  <text x="20" y="590" fill="#ffffff" font-size="14">Sampling: oversampled</text>
+  <text x="300" y="20" fill="#ffffff" font-size="14" text-anchor="middle">N</text>
+  <text x="588" y="300" fill="#ffffff" font-size="14" text-anchor="end">E</text>
+  <text x="300" y="594" fill="#ffffff" font-size="14" text-anchor="middle">S</text>
+  <text x="14" y="300" fill="#ffffff" font-size="14">W</text>
+</svg>

@@ -189,4 +189,4 @@ class TestComposeGroupFrameStructure:
         desc = compose_group_frame(leo_position, NEWTON_200_F5_ASI533)
         new_val = not desc.group_fits_in_frame
         with pytest.raises(ValidationError):
-            desc.group_fits_in_frame = new_val  # noqa: E501
+            desc.group_fits_in_frame = new_val

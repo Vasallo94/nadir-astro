@@ -11,12 +11,13 @@ from pathlib import Path
 
 import typer
 
-from nadir.core.ephemeris.positions import compute_target_position
-from nadir.core.framing.compose import compose_frame
+from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
+from nadir.core.framing.compose import compose_frame, compose_group_frame
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
-from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import resolve_target
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location, TargetGroup
+from nadir.core.targets.catalog import _target_from_opennc, resolve_target
+from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
 from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
@@ -219,11 +220,10 @@ def frame(
 
     try:
         target_obj = resolve_target(target)
-        # TargetGroup framing is handled in Task 19; reject groups until then.
         if isinstance(target_obj, TargetGroup):
             raise ValueError(
                 f"Target {target!r} resolved to a group ({target_obj.name!r}). "
-                "Use individual member IDs for framing (e.g. 'NGC 3623')."
+                "Use 'nadir frame-group' for multi-member folk groups."
             )
         target_pos = compute_target_position(target_obj, location, observed_at)
     except (ValueError, NotImplementedError) as exc:
@@ -234,25 +234,201 @@ def frame(
     svg = render_svg(frame_desc)
 
     typer.echo(f"Target:    {target_obj.name}")
+    # DSO-specific fields
+    if isinstance(target_obj, DeepSkyTarget):
+        typer.echo(f"Canonical ID: {target_obj.canonical_id}")
+        typer.echo(f"Subtype:   {target_obj.subtype}")
+        if target_obj.magnitude_v is not None:
+            typer.echo(f"Mag:       {target_obj.magnitude_v:.1f}")
+        # Size line: major x minor' @ PA deg
+        if target_obj.angular_size_major_arcmin is not None:
+            minor = target_obj.angular_size_minor_arcmin
+            pa = target_obj.position_angle_deg
+            if minor is not None and pa is not None:
+                typer.echo(
+                    f"Size:      {target_obj.angular_size_major_arcmin:.1f}"
+                    f"x{minor:.1f}' @ PA {pa:.0f} deg"
+                )
+            elif minor is not None:
+                typer.echo(
+                    f"Size:      {target_obj.angular_size_major_arcmin:.1f}"
+                    f"x{minor:.1f}'"
+                )
+            else:
+                typer.echo(f"Size:      {target_obj.angular_size_major_arcmin:.1f}'")
     typer.echo(
         f"Location:  {location.name} "
         f"({location.latitude:.4f}°, {location.longitude:.4f}°, "
         f"{location.elevation_m:.0f} m)"
     )
     typer.echo(f"When:      {observed_at.isoformat()}")
-    typer.echo(f"Altitude:  {target_pos.altitude_deg:.2f}°")
-    typer.echo(f"Azimuth:   {target_pos.azimuth_deg:.2f}°")
+    typer.echo(f"Alt:       {target_pos.altitude_deg:.2f}°")
+    typer.echo(f"Az:        {target_pos.azimuth_deg:.2f}°")
     if target_pos.airmass is not None:
         typer.echo(f"Airmass:   {target_pos.airmass:.2f}")
     else:
         typer.echo("Airmass:   N/A (below horizon)")
     typer.echo(
-        f"FOV:       {frame_desc.fov_width_deg:.3f}° x "
-        f"{frame_desc.fov_height_deg:.3f}°"
+        f"FOV:       {frame_desc.fov_width_deg:.3f} x "
+        f"{frame_desc.fov_height_deg:.3f} deg"
     )
     typer.echo(f"Scale:     {frame_desc.image_scale_arcsec_per_px:.3f} arcsec/px")
     typer.echo(f"Sampling:  {frame_desc.sampling.verdict}")
     typer.echo(f"Fits:      {'yes' if frame_desc.target_fits_in_frame else 'no'}")
+
+    if out is not None:
+        out.write_text(svg, encoding="utf-8")
+        typer.echo(f"\nSVG written to {out}")
+    else:
+        typer.echo("")
+        typer.echo(svg)
+
+
+@app.command(name="frame-group")
+def frame_group(
+    group: str = typer.Option(
+        ..., "--group", help="Folk name of the group, e.g. 'Leo Triplet'."
+    ),
+    place: str | None = typer.Option(
+        None, "--place", help="Place name (mutually exclusive with --lat/--lon)."
+    ),
+    lat: float | None = typer.Option(
+        None, "--lat", help="Observer latitude in degrees."
+    ),
+    lon: float | None = typer.Option(
+        None, "--lon", help="Observer longitude in degrees."
+    ),
+    elevation: float = typer.Option(
+        0.0, "--elevation", help="Observer elevation in metres (used with --lat/--lon)."
+    ),
+    when: datetime | None = typer.Option(  # noqa: B008
+        None, "--when", help="ISO 8601 UTC datetime; default: now."
+    ),
+    focal: float = typer.Option(
+        ..., "--focal", help="Telescope base focal length in mm (without --barlow)."
+    ),
+    aperture: float = typer.Option(..., "--aperture", help="Aperture in mm."),
+    pixel: float = typer.Option(..., "--pixel", help="Pixel pitch in microns."),
+    sensor_w: float = typer.Option(..., "--sensor-w", help="Sensor width in mm."),
+    sensor_h: float = typer.Option(..., "--sensor-h", help="Sensor height in mm."),
+    barlow: float = typer.Option(
+        1.0, "--barlow", help="Barlow / reducer multiplier (effective = focal x barlow)."
+    ),
+    telescope: str = typer.Option("", "--telescope", help="Telescope label (optional)."),
+    camera: str = typer.Option("", "--camera", help="Camera label (optional)."),
+    seeing: float = typer.Option(2.0, "--seeing", help="Expected FWHM seeing in arcsec."),
+    out: Path | None = typer.Option(  # noqa: B008
+        None, "--out", help="Write the SVG to this path; default: stdout."
+    ),
+) -> None:
+    """Compose a framing description for a folk-name group (e.g. 'Leo Triplet')."""
+    if place is None and (lat is None or lon is None):
+        typer.echo(
+            "Error: must provide either --place or both --lat and --lon.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    if place is not None and (lat is not None or lon is not None):
+        typer.echo(
+            "Error: --place is mutually exclusive with --lat/--lon.", err=True
+        )
+        raise typer.Exit(code=2)
+
+    try:
+        if place is not None:
+            location = asyncio.run(_places.resolve_place(place))
+        elif lat is not None and lon is not None:
+            location = Location(
+                name=f"({lat:.4f}, {lon:.4f})",
+                latitude=lat,
+                longitude=lon,
+                elevation_m=elevation,
+            )
+        else:  # unreachable — validated above
+            raise RuntimeError(
+                "internal error: location guard above should have caught this"
+            )
+    except FeedError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    # Resolve the alias
+    alias = lookup_alias(group)
+    if alias is None:
+        typer.echo(f"Error: Alias '{group}' not found.", err=True)
+        raise typer.Exit(code=1)
+    if len(alias.members) == 1:
+        typer.echo(
+            f"Error: '{group}' is a single-target alias. Use 'nadir frame' instead.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    members = tuple(_target_from_opennc(oid) for oid in alias.members)
+    group_obj = TargetGroup(name=alias.display_name, members=members)
+
+    equipment = Equipment(
+        telescope=telescope,
+        focal_length_mm=focal,
+        aperture_mm=aperture,
+        camera=camera,
+        pixel_um=pixel,
+        sensor_width_mm=sensor_w,
+        sensor_height_mm=sensor_h,
+        barlow=barlow,
+    )
+    observed_at = when if when is not None else datetime.now(UTC)
+    if observed_at.tzinfo is None:
+        observed_at = observed_at.replace(tzinfo=UTC)
+
+    gp = compute_group_position(group_obj, location, observed_at)
+    desc = compose_group_frame(gp, equipment, seeing_arcsec=seeing)
+    svg = render_svg(desc)
+
+    typer.echo(f"Group:     {group_obj.name}")
+    typer.echo("Members:")
+    for mpos in gp.members:
+        mt = mpos.target
+        assert isinstance(mt, DeepSkyTarget)
+        parts = [f"  · {mt.canonical_id}"]
+        if mt.name != mt.canonical_id:
+            parts.append(f"({mt.name})")
+        parts.append(f"— {mt.subtype}")
+        if mt.magnitude_v is not None:
+            parts.append(f"mag {mt.magnitude_v:.1f}")
+        if mt.angular_size_major_arcmin is not None:
+            major = mt.angular_size_major_arcmin
+            minor = mt.angular_size_minor_arcmin
+            if minor is not None:
+                parts.append(f"size {major:.1f}x{minor:.1f}'")
+            else:
+                parts.append(f"size {major:.1f}'")
+        typer.echo(" ".join(parts))
+
+    centroid_ra, centroid_dec = group_obj.centroid_ra_dec
+    bbox_w, bbox_h = desc.group_position.bounding_box_deg
+    typer.echo("")
+    typer.echo(f"Centroid:  RA {centroid_ra:.2f}° Dec {centroid_dec:.2f}°")
+    typer.echo(f"Bounding:  {bbox_w:.2f} x {bbox_h:.2f} deg")
+    typer.echo("")
+    typer.echo(
+        f"Location:  {location.name} "
+        f"({location.latitude:.4f}°, {location.longitude:.4f}°, "
+        f"{location.elevation_m:.0f} m)"
+    )
+    typer.echo(f"When:      {observed_at.isoformat()}")
+    typer.echo(f"Alt:       {gp.centroid.altitude_deg:.2f}°")
+    typer.echo(f"Az:        {gp.centroid.azimuth_deg:.2f}°")
+    typer.echo(
+        f"FOV:       {desc.fov_width_deg:.3f} x "
+        f"{desc.fov_height_deg:.3f} deg"
+    )
+    group_fits_str = "YES" if desc.group_fits_in_frame else "NO"
+    typer.echo(f"Group fits in frame: {group_fits_str}")
+    if desc.members_outside_frame:
+        typer.echo(f"Members outside frame: {', '.join(desc.members_outside_frame)}")
+    typer.echo(f"Scale:     {desc.image_scale_arcsec_per_px:.3f} arcsec/px")
+    typer.echo(f"Sampling:  {desc.sampling.verdict}")
 
     if out is not None:
         out.write_text(svg, encoding="utf-8")

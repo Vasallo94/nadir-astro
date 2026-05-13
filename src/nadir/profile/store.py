@@ -1,10 +1,11 @@
 """Filesystem layer for the Nadir user profile.
 
-Owns:
-- Resolving the profile directory cross-platform.
-- Atomic load/save with rolling .bak backups.
-- File-level schema_version guard.
-- Slug generation.
+Today this module owns:
+- Cross-platform resolution of the profile directory.
+- File-level ``schema_version`` guard.
+
+Upcoming tasks will add atomic load/save with rolling ``.bak`` backups
+(Task 5) and slug generation (Task 3).
 """
 
 from __future__ import annotations

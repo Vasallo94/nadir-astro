@@ -72,6 +72,7 @@ from nadir.profile.schemas import (
     CameraEntry,
     EyepieceEntry,
     LocationEntry,
+    ProfileMeta,
     SetupEntry,
     TelescopeEntry,
 )
@@ -1290,6 +1291,81 @@ async def remove_setup(slug: str) -> dict[str, Any]:
     return removed.model_dump(mode="json")
 
 
+# ---------------------------------------------------------------------------
+# Profile — set_default_* tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_set_default_location",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_location(slug: str | None) -> dict[str, Any]:
+    """Set or clear the user's default observing location.
+
+    Passing ``slug=None`` clears the default.
+    """
+    if slug is not None:
+        locations = store.load_locations()
+        if slug not in locations:
+            raise store.ProfileEntryNotFound(
+                f"Location '{slug}' not in profile. Available: {sorted(locations)}"
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_location": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_set_default_imaging_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_imaging_setup(slug: str | None) -> dict[str, Any]:
+    """Set or clear the default imaging setup.  ``slug=None`` clears."""
+    if slug is not None:
+        setups = store.load_setups()
+        if slug not in setups:
+            raise store.ProfileEntryNotFound(
+                f"Setup '{slug}' not in profile. Available: {sorted(setups)}"
+            )
+        if setups[slug].mode != "imaging":
+            raise ValueError(
+                f"Setup '{slug}' has mode='{setups[slug].mode}', cannot be "
+                f"used as default_imaging_setup."
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_imaging_setup": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_set_default_visual_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_visual_setup(slug: str | None) -> dict[str, Any]:
+    """Set or clear the default visual setup.  ``slug=None`` clears."""
+    if slug is not None:
+        setups = store.load_setups()
+        if slug not in setups:
+            raise store.ProfileEntryNotFound(
+                f"Setup '{slug}' not in profile. Available: {sorted(setups)}"
+            )
+        if setups[slug].mode != "visual":
+            raise ValueError(
+                f"Setup '{slug}' has mode='{setups[slug].mode}', cannot be "
+                f"used as default_visual_setup."
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_visual_setup": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1339,6 +1415,9 @@ __all__ = [
     "save_telescope",
     "session_preferences_resource",
     "session_request_resource",
+    "set_default_imaging_setup",
+    "set_default_location",
+    "set_default_visual_setup",
     "sun_now",
     "target_observability",
 ]

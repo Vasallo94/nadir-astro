@@ -6,7 +6,11 @@ the file root (see ``nadir.profile.store``), not per entry.
 
 from __future__ import annotations
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from typing import Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+
+_BARREL_SIZES_MM: frozenset[float] = frozenset({24.5, 31.75, 50.8, 76.2})
 
 
 class ProfileMeta(BaseModel):
@@ -36,3 +40,78 @@ class LocationEntry(BaseModel):
     created_at: AwareDatetime
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class TelescopeEntry(BaseModel):
+    """Telescope optical tube in ``telescopes.toml``."""
+
+    slug: str
+    name: str
+    optical_design: Literal[
+        "refractor-achromat",
+        "refractor-apo",
+        "refractor-petzval",
+        "newton",
+        "sct",
+        "edge-sct",
+        "rasa",
+        "hyperstar",
+        "rc",
+        "cdk",
+        "mak-cass",
+        "mak-newton",
+        "solar-ha",
+        "solar-white-light",
+        "other",
+    ]
+    focal_mm: float = Field(gt=0)
+    aperture_mm: float = Field(gt=0)
+    notes: str | None = None
+    created_at: AwareDatetime
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class CameraEntry(BaseModel):
+    """Imaging sensor in ``cameras.toml``."""
+
+    slug: str
+    name: str
+    sensor_type: Literal["mono", "osc", "dslr", "other"]
+    pixel_um: float = Field(gt=0)
+    sensor_width_mm: float = Field(gt=0)
+    sensor_height_mm: float = Field(gt=0)
+    resolution_x_px: int | None = Field(default=None, gt=0)
+    resolution_y_px: int | None = Field(default=None, gt=0)
+    cooled: bool | None = None
+    read_noise_e: float | None = Field(default=None, ge=0)
+    full_well_e: int | None = Field(default=None, gt=0)
+    notes: str | None = None
+    created_at: AwareDatetime
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class EyepieceEntry(BaseModel):
+    """Eyepiece in ``eyepieces.toml`` — for visual observation."""
+
+    slug: str
+    name: str
+    focal_mm: float = Field(gt=0)
+    afov_deg: float = Field(gt=0, le=120)
+    barrel_mm: float | None = None
+    eye_relief_mm: float | None = Field(default=None, gt=0)
+    optical_design: str | None = None
+    notes: str | None = None
+    created_at: AwareDatetime
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    @field_validator("barrel_mm")
+    @classmethod
+    def _barrel_must_be_standard(cls, v: float | None) -> float | None:
+        if v is not None and v not in _BARREL_SIZES_MM:
+            raise ValueError(
+                f"barrel_mm must be one of {sorted(_BARREL_SIZES_MM)}, got {v}"
+            )
+        return v

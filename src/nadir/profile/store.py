@@ -27,7 +27,13 @@ import tomli_w
 from platformdirs import user_config_dir
 from pydantic import BaseModel, ValidationError
 
-from nadir.profile.schemas import LocationEntry, ProfileMeta
+from nadir.profile.schemas import (
+    CameraEntry,
+    EyepieceEntry,
+    LocationEntry,
+    ProfileMeta,
+    TelescopeEntry,
+)
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -341,3 +347,69 @@ def save_location(entry: LocationEntry, *, overwrite_existing: bool = False) -> 
 def remove_location(slug: str) -> LocationEntry:
     """Delete a LocationEntry by slug; returns the removed entry."""
     return _remove_entity(_LOCATIONS_FILE, LocationEntry, slug)
+
+
+# ---------------------------------------------------------------------------
+# TelescopeEntry wrappers
+# ---------------------------------------------------------------------------
+
+_TELESCOPES_FILE = "telescopes.toml"
+
+
+def load_telescopes() -> dict[str, TelescopeEntry]:
+    """Return all stored telescopes keyed by slug."""
+    return _load_entity_file(_TELESCOPES_FILE, TelescopeEntry)
+
+
+def save_telescope(entry: TelescopeEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist a TelescopeEntry."""
+    _save_entity(_TELESCOPES_FILE, TelescopeEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_telescope(slug: str) -> TelescopeEntry:
+    """Delete a TelescopeEntry by slug; returns the removed entry."""
+    return _remove_entity(_TELESCOPES_FILE, TelescopeEntry, slug)
+
+
+# ---------------------------------------------------------------------------
+# CameraEntry wrappers
+# ---------------------------------------------------------------------------
+
+_CAMERAS_FILE = "cameras.toml"
+
+
+def load_cameras() -> dict[str, CameraEntry]:
+    """Return all stored cameras keyed by slug."""
+    return _load_entity_file(_CAMERAS_FILE, CameraEntry)
+
+
+def save_camera(entry: CameraEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist a CameraEntry."""
+    _save_entity(_CAMERAS_FILE, CameraEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_camera(slug: str) -> CameraEntry:
+    """Delete a CameraEntry by slug; returns the removed entry."""
+    return _remove_entity(_CAMERAS_FILE, CameraEntry, slug)
+
+
+# ---------------------------------------------------------------------------
+# EyepieceEntry wrappers
+# ---------------------------------------------------------------------------
+
+_EYEPIECES_FILE = "eyepieces.toml"
+
+
+def load_eyepieces() -> dict[str, EyepieceEntry]:
+    """Return all stored eyepieces keyed by slug."""
+    return _load_entity_file(_EYEPIECES_FILE, EyepieceEntry)
+
+
+def save_eyepiece(entry: EyepieceEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist an EyepieceEntry."""
+    _save_entity(_EYEPIECES_FILE, EyepieceEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_eyepiece(slug: str) -> EyepieceEntry:
+    """Delete an EyepieceEntry by slug; returns the removed entry."""
+    return _remove_entity(_EYEPIECES_FILE, EyepieceEntry, slug)

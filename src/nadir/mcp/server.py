@@ -29,7 +29,8 @@ from fastmcp import FastMCP
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
-from nadir.core.framing.compose import compose_frame, compose_group_frame
+from nadir.core.framing.compose import compose_frame as compose_frame_compose
+from nadir.core.framing.compose import compose_group_frame
 from nadir.core.framing.schemas import FrameDescription, FrameGroupDescription
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
@@ -702,56 +703,56 @@ async def resolve_target(name: str) -> dict[str, Any]:
     annotations=_OFFLINE_READ_ONLY,
     output_schema=FrameWithSvg.model_json_schema(),
 )
-async def frame(
+async def compose_frame(
     target: str,
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     when: AwareDatetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     seeing_arcsec: float = 2.0,
     include_svg: bool = True,
 ) -> dict[str, Any]:
     """Compose a target framing description (FOV-on-target) with optional SVG.
 
-    Supports the Sun and deep-sky objects (catalog IDs, Messier numbers, and
-    single-member folk aliases such as "Andromeda Galaxy").  For multi-object
-    folk groups (e.g. "Leo Triplet") use ``nadir_compose_frame_group`` instead;
-    this tool returns an actionable error pointing there.
+    Supports the Sun and deep-sky objects. For folk-name groups (e.g. "Leo
+    Triplet") use ``nadir_compose_frame_group``.
 
-    Lunar and planetary targets are not yet implemented and raise
-    NotImplementedError.
+    Equipment shorthand:
+        - ``setup=<slug>`` expands a saved combination from your profile.
+        - ``telescope`` / ``camera`` / ``barlow`` / ``reducer`` / ``filters``
+          override individual components inline.
+        - Omitting both falls back to ``default_imaging_setup``.
 
-    Args:
-        target: Target name; resolved via the Nadir catalog.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, bortle).
-        equipment: Serialised Equipment dict (telescope, focal_length_mm,
-            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
-            barlow). Note focal_length_mm is the BASE telescope focal; the
-            effective length used internally is focal_length_mm * barlow.
-        when: UTC-aware ISO 8601 datetime. Naive datetimes are rejected at
-            validation time — pass an offset (e.g. ``2026-08-12T17:00:00Z``).
-        seeing_arcsec: Expected FWHM seeing for the sampling check.
-        include_svg: When True (default), the response includes a 'svg' key
-            with the rendered SVG string.
+    Location shorthand:
+        - ``location`` may be a dict, a slug, or omitted (uses ``default_location``).
 
     Returns:
-        Dict with FrameDescription fields plus optional 'svg'.
+        FrameDescription fields plus optional 'svg' overlay.
     """
     target_obj = _resolve_target_core(target)
     if isinstance(target_obj, TargetGroup):
         raise ValueError(
-            f"{target!r} resolves to a group of {len(target_obj.members)} targets. "
-            "Use nadir_compose_frame_group instead."
+            f"{target!r} resolves to a group of {len(target_obj.members)} "
+            f"targets. Use nadir_compose_frame_group instead."
         )
     if not isinstance(target_obj, SolarTarget | DeepSkyTarget):
         raise NotImplementedError(
-            f"{target!r} resolved to {type(target_obj).__name__}, which is not "
-            "yet supported by nadir_compose_frame (Sprint 4)."
+            f"{target!r} resolved to {type(target_obj).__name__}, which is "
+            f"not yet supported by nadir_compose_frame (Sprint 4)."
         )
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=None,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode="imaging",
+    )
     target_pos = compute_target_position(target_obj, loc, when)
-    frame_desc = compose_frame(target_pos, eq, seeing_arcsec=seeing_arcsec)
+    frame_desc = compose_frame_compose(target_pos, eq, seeing_arcsec=seeing_arcsec)
     payload = frame_desc.model_dump(mode="json")
     if include_svg:
         payload["svg"] = render_svg(frame_desc)
@@ -763,36 +764,23 @@ async def frame(
     annotations=_OFFLINE_READ_ONLY,
     output_schema=FrameGroupWithSvg.model_json_schema(),
 )
-async def frame_group(
+async def compose_frame_group(
     group_name: str,
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     when: AwareDatetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     seeing_arcsec: float = 2.0,
     include_svg: bool = True,
 ) -> dict[str, Any]:
-    """Compose a framing description for a folk-name group of DSO targets with optional SVG.
+    """Compose a group framing description (multi-object folk groups).
 
-    Use this tool when a folk name (e.g. "Leo Triplet", "Markarian's Chain") refers to
-    a multi-member group of objects that you want to frame together.  For single-object
-    targets use ``nadir_compose_frame`` instead.
-
-    Args:
-        group_name: Folk name of the group, e.g. "Leo Triplet".  Case-insensitive;
-            resolved via the Nadir alias catalog.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, bortle).
-        equipment: Serialised Equipment dict (telescope, focal_length_mm,
-            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
-            barlow).
-        when: UTC-aware ISO 8601 datetime.  Naive datetimes are rejected at
-            validation time — pass an offset (e.g. ``2027-03-15T01:30:00Z``).
-        seeing_arcsec: Expected FWHM seeing for the sampling check.
-        include_svg: When True (default), the response includes a 'svg' key
-            with the rendered SVG string.
-
-    Returns:
-        Dict with FrameGroupDescription fields plus optional 'svg'.
+    Equipment + location shorthand identical to ``nadir_compose_frame``.
+    Always assumes mode='imaging' (no eyepiece can frame a multi-object group).
 
     Raises:
         ValueError: If the group name is unknown, or if it maps to a
@@ -805,12 +793,18 @@ async def frame_group(
         )
     if len(alias.members) == 1:
         raise ValueError(
-            f"{group_name!r} is a single-target alias. Use nadir_compose_frame instead."
+            f"{group_name!r} is a single-target alias. Use "
+            f"nadir_compose_frame instead."
         )
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=None,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode="imaging",
+    )
     members = tuple(target_from_opennc(oid) for oid in alias.members)
     group = TargetGroup(name=alias.display_name, members=members)
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
     gp = compute_group_position(group, loc, when)
     desc = compose_group_frame(gp, eq, seeing_arcsec=seeing_arcsec)
     payload = desc.model_dump(mode="json")
@@ -1653,12 +1647,12 @@ __all__ = [
     "aliases_resource",
     "build_session_plan",
     "capabilities_resource",
+    "compose_frame",
+    "compose_frame_group",
     "describe_profile_entry",
     "equipment_profile_resource",
     "featured_targets_resource",
     "field_of_view",
-    "frame",
-    "frame_group",
     "image_scale",
     "main",
     "mcp",

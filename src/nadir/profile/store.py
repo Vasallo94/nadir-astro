@@ -25,6 +25,7 @@ from typing import Any
 
 import tomli_w
 from platformdirs import user_config_dir
+from pydantic import BaseModel, ValidationError
 
 from nadir.profile.schemas import ProfileMeta
 
@@ -224,3 +225,97 @@ def save_profile(meta: ProfileMeta) -> None:
     """
     path = get_profile_dir() / _PROFILE_FILE
     _atomic_write_toml(path, meta.model_dump(mode="json", exclude_none=True))
+
+
+# ---------------------------------------------------------------------------
+# Generic entity persistence
+# ---------------------------------------------------------------------------
+
+
+class ProfileEntryNotFound(ValueError):  # noqa: N818
+    """Raised when a slug is referenced but not present in its file."""
+
+
+class ProfileEntryExists(ValueError):  # noqa: N818
+    """Raised when ``save_*`` would overwrite without ``overwrite_existing=True``."""
+
+
+def _load_entity_file[EntryT: BaseModel](
+    filename: str, model: type[EntryT]
+) -> dict[str, EntryT]:
+    """Load and parse ``filename`` as a dict[slug, model_instance].
+
+    Returns an empty dict when the file is missing.  Validates each sub-table
+    via Pydantic.  Skips the top-level ``schema_version`` key.
+    """
+    path = get_profile_dir() / filename
+    raw = _load_toml(path)
+    if not raw:
+        return {}
+    version = int(raw.pop("schema_version", 1))
+    _check_schema_version(filename, version)
+
+    result: dict[str, EntryT] = {}
+    for slug, sub in raw.items():
+        if not isinstance(sub, dict):
+            # Stray top-level scalars are ignored to be forgiving with hand
+            # edits. Pydantic-level validation guarantees structured entries.
+            continue
+        try:
+            result[slug] = model.model_validate(sub)
+        except ValidationError as exc:
+            raise ValueError(
+                f"Invalid entry '{slug}' in {filename}: {exc}"
+            ) from exc
+    return result
+
+
+def _serialise_dict_for_toml[EntryT: BaseModel](
+    entries: dict[str, EntryT],
+) -> dict[str, Any]:
+    """Build a TOML-ready payload from a dict of entries."""
+    payload: dict[str, Any] = {"schema_version": CURRENT_SCHEMA_VERSION}
+    for slug, entry in entries.items():
+        payload[slug] = entry.model_dump(mode="json", exclude_none=True)
+    return payload
+
+
+def _save_entity[EntryT: BaseModel](
+    filename: str,
+    model: type[EntryT],
+    entry: EntryT,
+    *,
+    overwrite_existing: bool,
+) -> None:
+    """Insert or replace ``entry`` in ``filename`` atomically."""
+    existing = _load_entity_file(filename, model)
+    slug: str = entry.slug  # type: ignore[attr-defined]
+    if slug in existing and not overwrite_existing:
+        raise ProfileEntryExists(
+            f"An entry with slug '{slug}' already exists in {filename}. "
+            f"Pass overwrite_existing=True to replace it."
+        )
+    existing[slug] = entry
+    _atomic_write_toml(
+        get_profile_dir() / filename,
+        _serialise_dict_for_toml(existing),
+    )
+
+
+def _remove_entity[EntryT: BaseModel](
+    filename: str,
+    model: type[EntryT],
+    slug: str,
+) -> EntryT:
+    """Remove the entry with ``slug`` and return it."""
+    existing = _load_entity_file(filename, model)
+    if slug not in existing:
+        raise ProfileEntryNotFound(
+            f"No entry with slug '{slug}' in {filename}."
+        )
+    removed = existing.pop(slug)
+    _atomic_write_toml(
+        get_profile_dir() / filename,
+        _serialise_dict_for_toml(existing),
+    )
+    return removed

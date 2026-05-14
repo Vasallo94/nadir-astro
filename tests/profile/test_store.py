@@ -83,3 +83,105 @@ class TestProfileMetaPersistence:
         with open(profile_dir / "profile.toml.bak", "rb") as fh:
             bak = tomllib.load(fh)
         assert bak["default_location"] == "first"
+
+
+class TestGenericEntityPersistence:
+    """Validate the generic load/save/remove helpers using a real entity.
+
+    LocationEntry is the simplest with concrete fields, used here as a probe.
+    Per-entity convenience wrappers are tested in later tasks.
+    """
+
+    def test_load_missing_file_returns_empty_dict(self) -> None:
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        result = store._load_entity_file(
+            "locations.toml", LocationEntry
+        )
+        assert result == {}
+
+    def test_save_and_load_roundtrip(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        entry = LocationEntry(
+            slug="pedralba",
+            name="Pedralba",
+            latitude=41.99,
+            longitude=-6.71,
+            elevation_m=848.0,
+            created_at=datetime(2026, 5, 11, tzinfo=UTC),
+        )
+        store._save_entity(
+            "locations.toml", LocationEntry, entry, overwrite_existing=False
+        )
+        loaded = store._load_entity_file("locations.toml", LocationEntry)
+        assert "pedralba" in loaded
+        assert loaded["pedralba"] == entry
+
+    def test_save_rejects_duplicate_without_overwrite(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        entry = LocationEntry(
+            slug="pedralba",
+            name="Pedralba",
+            latitude=41.99,
+            longitude=-6.71,
+            elevation_m=848.0,
+            created_at=datetime(2026, 5, 11, tzinfo=UTC),
+        )
+        store._save_entity(
+            "locations.toml", LocationEntry, entry, overwrite_existing=False
+        )
+        with pytest.raises(store.ProfileEntryExists, match="pedralba"):
+            store._save_entity(
+                "locations.toml", LocationEntry, entry, overwrite_existing=False
+            )
+
+    def test_save_overwrites_when_flag_true(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        old = LocationEntry(
+            slug="pedralba",
+            name="Pedralba",
+            latitude=41.99,
+            longitude=-6.71,
+            elevation_m=848.0,
+            created_at=datetime(2026, 5, 11, tzinfo=UTC),
+        )
+        store._save_entity(
+            "locations.toml", LocationEntry, old, overwrite_existing=False
+        )
+        new = old.model_copy(update={"elevation_m": 900.0})
+        store._save_entity(
+            "locations.toml", LocationEntry, new, overwrite_existing=True
+        )
+        loaded = store._load_entity_file("locations.toml", LocationEntry)
+        assert loaded["pedralba"].elevation_m == 900.0
+
+    def test_remove_returns_entry_and_drops_it(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        entry = LocationEntry(
+            slug="pedralba",
+            name="Pedralba",
+            latitude=41.99,
+            longitude=-6.71,
+            elevation_m=848.0,
+            created_at=datetime(2026, 5, 11, tzinfo=UTC),
+        )
+        store._save_entity(
+            "locations.toml", LocationEntry, entry, overwrite_existing=False
+        )
+        removed = store._remove_entity(
+            "locations.toml", LocationEntry, "pedralba"
+        )
+        assert removed == entry
+        assert store._load_entity_file("locations.toml", LocationEntry) == {}
+
+    def test_remove_missing_slug_errors(self) -> None:
+        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
+        with pytest.raises(store.ProfileEntryNotFound, match="pedralba"):
+            store._remove_entity("locations.toml", LocationEntry, "pedralba")

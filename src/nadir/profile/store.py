@@ -81,9 +81,11 @@ _BRAND_NOISE: frozenset[str] = frozenset({
     "zwo", "sky-watcher", "skywatcher", "sky", "watcher",
     "gso", "celestron", "tele", "televue", "vue",
     "william", "optics", "askar", "tak", "takahashi",
-    "explore", "scientific", "es", "meade", "orion",
+    "explore", "scientific", "meade", "orion",
     "lacerta", "tecnosky", "tsa", "tmb", "vixen",
     "pentax", "baader", "antares", "antlia",
+    "ioptron", "qhy", "qhyccd", "player",
+    "svbony", "bresser", "omegon",
 })
 
 # Linguistic noise tokens stripped during slug generation.

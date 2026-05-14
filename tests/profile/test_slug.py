@@ -36,6 +36,11 @@ class TestSlugifyFallbacks:
         result = slugify("ZWO", existing, kind="telescope")
         assert result == "telescope-3"
 
+    def test_whitespace_only_falls_back(self) -> None:
+        """A name that is only whitespace falls back to {kind}-N."""
+        result = slugify("   ", set(), kind="camera")
+        assert result == "camera-1"
+
 
 class TestSlugifyCollisions:
     def test_suffix_added_on_collision(self) -> None:

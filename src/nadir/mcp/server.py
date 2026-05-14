@@ -1197,6 +1197,99 @@ async def save_setup(
     return entry.model_dump(mode="json")
 
 
+# ---------------------------------------------------------------------------
+# Profile — remove_* tools
+# ---------------------------------------------------------------------------
+
+
+def _setups_referencing(field: str, slug: str) -> list[str]:
+    """Return list of setup slugs whose ``field`` equals ``slug``."""
+    return [
+        s.slug for s in store.load_setups().values()
+        if getattr(s, field, None) == slug
+    ]
+
+
+@mcp.tool(
+    name="nadir_remove_location",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_location(slug: str) -> dict[str, Any]:
+    """Remove a Location from the user profile.
+
+    Fails listing dependent setups if any reference this location as their
+    ``default_location``. The agent should ask the user how to proceed: edit
+    the dependent setups, or remove them too.
+    """
+    dependents = _setups_referencing("default_location", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove location '{slug}': referenced as default_location "
+            f"by setups: {', '.join(dependents)}. Edit those setups or remove "
+            f"them first."
+        )
+    removed = store.remove_location(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_telescope",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_telescope(slug: str) -> dict[str, Any]:
+    """Remove a Telescope. Fails if any setup references it."""
+    dependents = _setups_referencing("telescope", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove telescope '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_telescope(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_camera",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_camera(slug: str) -> dict[str, Any]:
+    """Remove a Camera. Fails if any setup references it."""
+    dependents = _setups_referencing("camera", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove camera '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_camera(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_eyepiece",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_eyepiece(slug: str) -> dict[str, Any]:
+    """Remove an Eyepiece. Fails if any setup references it."""
+    dependents = _setups_referencing("eyepiece", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove eyepiece '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_eyepiece(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_setup",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_setup(slug: str) -> dict[str, Any]:
+    """Remove a Setup. No cascading effects."""
+    removed = store.remove_setup(slug)
+    return removed.model_dump(mode="json")
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1231,6 +1324,11 @@ __all__ = [
     "night_planning_playbook_resource",
     "plan_night_session",
     "rank_targets",
+    "remove_camera",
+    "remove_eyepiece",
+    "remove_location",
+    "remove_setup",
+    "remove_telescope",
     "resolve_place",
     "resolve_target",
     "sampling_check",

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 _BARREL_SIZES_MM: frozenset[float] = frozenset({24.5, 31.75, 50.8, 76.2})
 
@@ -115,3 +115,35 @@ class EyepieceEntry(BaseModel):
                 f"barrel_mm must be one of {sorted(_BARREL_SIZES_MM)}, got {v}"
             )
         return v
+
+
+class SetupEntry(BaseModel):
+    """A reusable gear combination in ``setups.toml``."""
+
+    slug: str
+    name: str
+    mode: Literal["visual", "imaging"]
+    telescope: str
+    camera: str | None = None
+    eyepiece: str | None = None
+    barlow: float = Field(default=1.0, gt=0)
+    reducer: float | None = Field(default=None, gt=0, le=1)
+    filters: list[str] = Field(default_factory=list)
+    mount: str | None = None
+    coma_corrector: bool = False
+    flattener: bool = False
+    default_location: str | None = None
+    notes: str | None = None
+    created_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _validate_mode_requires_component(self) -> SetupEntry:
+        if self.mode == "imaging" and self.camera is None:
+            raise ValueError("setup in 'imaging' mode requires camera")
+        if self.mode == "visual" and self.eyepiece is None:
+            raise ValueError("setup in 'visual' mode requires eyepiece")
+        if self.reducer is not None and self.barlow != 1.0:
+            raise ValueError("barlow and reducer are mutually exclusive in a setup")
+        return self
+
+    model_config = ConfigDict(frozen=True, extra="forbid")

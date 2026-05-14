@@ -12,6 +12,7 @@ from nadir.profile.schemas import (
     EyepieceEntry,
     LocationEntry,
     ProfileMeta,
+    SetupEntry,
     TelescopeEntry,
 )
 
@@ -187,3 +188,37 @@ class TestEyepieceEntry:
     def test_optical_design_free_string(self) -> None:
         EyepieceEntry(**self._base(optical_design="Plossl"))  # type: ignore[arg-type]
         EyepieceEntry(**self._base(optical_design="some-brand-new-design-2027"))  # type: ignore[arg-type]
+
+
+class TestSetupEntry:
+    def _base(self, **o: object) -> dict[str, object]:
+        return {
+            "slug": "imaging-newton-asi533",
+            "name": "Newton 1200 + ASI533",
+            "mode": "imaging",
+            "telescope": "newton-1200",
+            "camera": "asi533mm",
+            "created_at": datetime(2026, 5, 11, tzinfo=UTC),
+            **o,
+        }
+
+    def test_imaging_requires_camera(self) -> None:
+        with pytest.raises(ValidationError, match="imaging"):
+            SetupEntry(**self._base(camera=None))  # type: ignore[arg-type]
+
+    def test_visual_requires_eyepiece(self) -> None:
+        with pytest.raises(ValidationError, match="visual"):
+            SetupEntry(**self._base(mode="visual", camera=None, eyepiece=None))  # type: ignore[arg-type]
+
+    def test_visual_with_eyepiece_valid(self) -> None:
+        SetupEntry(**self._base(mode="visual", camera=None, eyepiece="ethos-21"))  # type: ignore[arg-type]
+
+    def test_barlow_and_reducer_mutually_exclusive(self) -> None:
+        with pytest.raises(ValidationError, match="mutually exclusive"):
+            SetupEntry(**self._base(barlow=2.0, reducer=0.8))  # type: ignore[arg-type]
+
+    def test_reducer_upper_bound(self) -> None:
+        SetupEntry(**self._base(reducer=0.5))  # type: ignore[arg-type]
+        SetupEntry(**self._base(reducer=1.0))  # type: ignore[arg-type]  # boundary allowed
+        with pytest.raises(ValidationError):
+            SetupEntry(**self._base(reducer=1.0001))  # type: ignore[arg-type]

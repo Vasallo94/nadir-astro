@@ -20,6 +20,7 @@ import re
 import shutil
 import tomllib
 import unicodedata
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,7 @@ from nadir.profile.schemas import (
     EyepieceEntry,
     LocationEntry,
     ProfileMeta,
+    SetupEntry,
     TelescopeEntry,
 )
 
@@ -413,3 +415,69 @@ def save_eyepiece(entry: EyepieceEntry, *, overwrite_existing: bool = False) -> 
 def remove_eyepiece(slug: str) -> EyepieceEntry:
     """Delete an EyepieceEntry by slug; returns the removed entry."""
     return _remove_entity(_EYEPIECES_FILE, EyepieceEntry, slug)
+
+
+# ---------------------------------------------------------------------------
+# SetupEntry wrappers + reference validation
+# ---------------------------------------------------------------------------
+
+_SETUPS_FILE = "setups.toml"
+
+
+@dataclass(frozen=True)
+class BrokenReference:
+    """A slug referenced from a SetupEntry that does not exist in its catalog."""
+
+    field: str   # "telescope" | "camera" | "eyepiece" | "default_location"
+    slug: str    # the missing slug
+
+
+class BrokenReferenceError(ValueError):
+    """A SetupEntry references slugs missing from the catalog at use time."""
+
+    def __init__(self, setup_slug: str, broken: list[BrokenReference]) -> None:
+        self.setup_slug = setup_slug
+        self.broken = broken
+        msg_refs = ", ".join(f"{b.field}={b.slug!r}" for b in broken)
+        super().__init__(
+            f"Setup '{setup_slug}' references missing entries: {msg_refs}."
+        )
+
+
+def load_setups() -> dict[str, SetupEntry]:
+    """Return all stored setups keyed by slug."""
+    return _load_entity_file(_SETUPS_FILE, SetupEntry)
+
+
+def save_setup(entry: SetupEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist a SetupEntry."""
+    _save_entity(_SETUPS_FILE, SetupEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_setup(slug: str) -> SetupEntry:
+    """Delete a SetupEntry by slug; returns the removed entry."""
+    return _remove_entity(_SETUPS_FILE, SetupEntry, slug)
+
+
+def validate_setup_references(setup: SetupEntry) -> list[BrokenReference]:
+    """Check a setup's slug refs exist in their respective catalogs.
+
+    Returns the list of broken references (empty if all good).  Does NOT raise;
+    callers decide whether to ignore broken refs (e.g. on simple listing) or
+    raise ``BrokenReferenceError`` (when actually using the setup).
+    """
+    telescopes = load_telescopes()
+    cameras = load_cameras()
+    eyepieces = load_eyepieces()
+    locations = load_locations()
+
+    broken: list[BrokenReference] = []
+    if setup.telescope not in telescopes:
+        broken.append(BrokenReference("telescope", setup.telescope))
+    if setup.camera is not None and setup.camera not in cameras:
+        broken.append(BrokenReference("camera", setup.camera))
+    if setup.eyepiece is not None and setup.eyepiece not in eyepieces:
+        broken.append(BrokenReference("eyepiece", setup.eyepiece))
+    if setup.default_location is not None and setup.default_location not in locations:
+        broken.append(BrokenReference("default_location", setup.default_location))
+    return broken

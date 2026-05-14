@@ -150,3 +150,44 @@ class TestGenericEntityPersistence:
     def test_remove_missing_slug_errors(self) -> None:
         with pytest.raises(store.ProfileEntryNotFound, match="pedralba"):
             store._remove_entity("locations.toml", LocationEntry, "pedralba")
+
+
+class TestSetupReferences:
+    def test_valid_setup_returns_empty(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import (
+            CameraEntry,
+            SetupEntry,
+            TelescopeEntry,
+        )
+        now = datetime(2026, 5, 11, tzinfo=UTC)
+        store.save_telescope(TelescopeEntry(
+            slug="newton-1200", name="N", optical_design="newton",
+            focal_mm=1200, aperture_mm=200, created_at=now,
+        ))
+        store.save_camera(CameraEntry(
+            slug="asi533", name="C", sensor_type="mono",
+            pixel_um=3.76, sensor_width_mm=11.31, sensor_height_mm=11.31,
+            created_at=now,
+        ))
+        setup = SetupEntry(
+            slug="s1", name="S1", mode="imaging",
+            telescope="newton-1200", camera="asi533",
+            created_at=now,
+        )
+        assert store.validate_setup_references(setup) == []
+
+    def test_broken_telescope_and_eyepiece(self) -> None:
+        from datetime import UTC, datetime
+
+        from nadir.profile.schemas import SetupEntry
+        setup_visual = SetupEntry(
+            slug="s2", name="S2", mode="visual",
+            telescope="ghost", eyepiece="also-ghost",
+            created_at=datetime(2026, 5, 11, tzinfo=UTC),
+        )
+        broken = store.validate_setup_references(setup_visual)
+        kinds = {b.field for b in broken}
+        assert "telescope" in kinds
+        assert "eyepiece" in kinds

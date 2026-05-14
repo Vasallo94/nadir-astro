@@ -20,7 +20,7 @@ hosted alongside other MCP servers.  The Python bindings keep their short names
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from textwrap import dedent
 from typing import Any
 
@@ -67,6 +67,14 @@ from nadir.planner.service import (
 from nadir.planner.service import (
     get_ranked_targets as _planner_get_ranked_targets,
 )
+from nadir.profile import store
+from nadir.profile.schemas import (
+    CameraEntry,
+    EyepieceEntry,
+    LocationEntry,
+    SetupEntry,
+    TelescopeEntry,
+)
 
 mcp: FastMCP = FastMCP("nadir")
 
@@ -88,6 +96,18 @@ _ONLINE_READ_ONLY: dict[str, bool] = {
     "destructiveHint": False,
     "idempotentHint": True,
     "openWorldHint": True,
+}
+_OFFLINE_WRITE_ADDITIVE: dict[str, bool] = {
+    "readOnlyHint": False,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+_OFFLINE_WRITE_DESTRUCTIVE: dict[str, bool] = {
+    "readOnlyHint": False,
+    "destructiveHint": True,
+    "idempotentHint": False,
+    "openWorldHint": False,
 }
 
 
@@ -974,6 +994,209 @@ async def target_observability(
     return resp.model_dump(mode="json")
 
 
+# ---------------------------------------------------------------------------
+# Profile — save_* tools
+# ---------------------------------------------------------------------------
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+@mcp.tool(
+    name="nadir_save_location",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=LocationEntry.model_json_schema(),
+)
+async def save_location(
+    name: str,
+    latitude: float,
+    longitude: float,
+    elevation_m: float,
+    slug: str | None = None,
+    bortle: int | None = None,
+    sqm_mag_arcsec2: float | None = None,
+    horizon_obstruction_deg: float | None = None,
+    timezone: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Location in the user profile.
+
+    When to use:
+        After ``nadir_register_missing(kind="location", hint=...)`` returned a
+        payload and the user confirmed the data.
+
+    Slug behaviour:
+        - If ``slug`` is omitted, it is auto-generated from ``name`` (brand /
+          linguistic noise stripped; collisions resolved by ``-2``, ``-3`` …).
+        - If ``slug`` is provided, it is used verbatim.
+
+    Existing entries:
+        - With ``overwrite_existing=False`` (default), a duplicate slug raises
+          ``ProfileEntryExists`` so the agent can surface the conflict.
+        - With ``overwrite_existing=True``, the existing entry is replaced
+          atomically (a ``.bak`` of the previous file is kept).
+
+    Returns:
+        The saved entry as a dict including the resolved ``slug``.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_locations().keys()), kind="location")
+    entry = LocationEntry(
+        slug=slug, name=name,
+        latitude=latitude, longitude=longitude, elevation_m=elevation_m,
+        bortle=bortle, sqm_mag_arcsec2=sqm_mag_arcsec2,
+        horizon_obstruction_deg=horizon_obstruction_deg,
+        timezone=timezone, notes=notes,
+        created_at=_now(),
+    )
+    store.save_location(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_telescope",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=TelescopeEntry.model_json_schema(),
+)
+async def save_telescope(
+    name: str,
+    optical_design: str,
+    focal_mm: float,
+    aperture_mm: float,
+    slug: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Telescope in the user profile.
+
+    Use after gathering specs via WebSearch + user confirmation following a
+    ``nadir_register_missing(kind="telescope", ...)``.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_telescopes().keys()), kind="telescope")
+    entry = TelescopeEntry(
+        slug=slug, name=name,
+        optical_design=optical_design,  # type: ignore[arg-type]
+        focal_mm=focal_mm, aperture_mm=aperture_mm,
+        notes=notes, created_at=_now(),
+    )
+    store.save_telescope(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_camera",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=CameraEntry.model_json_schema(),
+)
+async def save_camera(
+    name: str,
+    sensor_type: str,
+    pixel_um: float,
+    sensor_width_mm: float,
+    sensor_height_mm: float,
+    slug: str | None = None,
+    resolution_x_px: int | None = None,
+    resolution_y_px: int | None = None,
+    cooled: bool | None = None,
+    read_noise_e: float | None = None,
+    full_well_e: int | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Camera in the user profile."""
+    if slug is None:
+        slug = store.slugify(name, set(store.load_cameras().keys()), kind="camera")
+    entry = CameraEntry(
+        slug=slug, name=name,
+        sensor_type=sensor_type,  # type: ignore[arg-type]
+        pixel_um=pixel_um,
+        sensor_width_mm=sensor_width_mm, sensor_height_mm=sensor_height_mm,
+        resolution_x_px=resolution_x_px, resolution_y_px=resolution_y_px,
+        cooled=cooled, read_noise_e=read_noise_e, full_well_e=full_well_e,
+        notes=notes, created_at=_now(),
+    )
+    store.save_camera(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_eyepiece",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=EyepieceEntry.model_json_schema(),
+)
+async def save_eyepiece(
+    name: str,
+    focal_mm: float,
+    afov_deg: float,
+    slug: str | None = None,
+    barrel_mm: float | None = None,
+    eye_relief_mm: float | None = None,
+    optical_design: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) an Eyepiece in the user profile."""
+    if slug is None:
+        slug = store.slugify(name, set(store.load_eyepieces().keys()), kind="eyepiece")
+    entry = EyepieceEntry(
+        slug=slug, name=name,
+        focal_mm=focal_mm, afov_deg=afov_deg,
+        barrel_mm=barrel_mm,
+        eye_relief_mm=eye_relief_mm,
+        optical_design=optical_design,
+        notes=notes, created_at=_now(),
+    )
+    store.save_eyepiece(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=SetupEntry.model_json_schema(),
+)
+async def save_setup(
+    name: str,
+    mode: str,
+    telescope: str,
+    slug: str | None = None,
+    camera: str | None = None,
+    eyepiece: str | None = None,
+    barlow: float = 1.0,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
+    mount: str | None = None,
+    coma_corrector: bool = False,
+    flattener: bool = False,
+    default_location: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Setup in the user profile.
+
+    The setup references telescope, camera/eyepiece, default_location by slug.
+    Those refs must already exist in the catalog at save time.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_setups().keys()), kind="setup")
+    entry = SetupEntry(
+        slug=slug, name=name,
+        mode=mode,  # type: ignore[arg-type]
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer,
+        filters=filters or [],
+        mount=mount,
+        coma_corrector=coma_corrector, flattener=flattener,
+        default_location=default_location,
+        notes=notes, created_at=_now(),
+    )
+    store.save_setup(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1011,6 +1234,11 @@ __all__ = [
     "resolve_place",
     "resolve_target",
     "sampling_check",
+    "save_camera",
+    "save_eyepiece",
+    "save_location",
+    "save_setup",
+    "save_telescope",
     "session_preferences_resource",
     "session_request_resource",
     "sun_now",

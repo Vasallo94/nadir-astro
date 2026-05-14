@@ -1,0 +1,73 @@
+"""Tests for nadir://user/* resources."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from nadir.mcp.server import (
+    save_camera,
+    save_location,
+    save_setup,
+    save_telescope,
+    user_cameras_resource,
+    user_eyepieces_resource,
+    user_locations_resource,
+    user_profile_resource,
+    user_setups_resource,
+    user_telescopes_resource,
+)
+
+
+@pytest.fixture(autouse=True)
+def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("NADIR_PROFILE_DIR", str(tmp_path))
+    return tmp_path
+
+
+class TestEmptyProfileResources:
+    async def test_profile_returns_defaults(self) -> None:
+        payload = json.loads(await user_profile_resource())
+        assert payload["default_location"] is None
+        assert payload["schema_version"] == 1
+
+    async def test_locations_returns_empty_list(self) -> None:
+        payload = json.loads(await user_locations_resource())
+        assert payload == {"schema_version": 1, "entries": []}
+
+    async def test_all_entity_resources_empty(self) -> None:
+        for fn in (
+            user_telescopes_resource,
+            user_cameras_resource,
+            user_eyepieces_resource,
+            user_setups_resource,
+        ):
+            payload = json.loads(await fn())
+            assert payload["entries"] == []
+
+
+class TestPopulatedResources:
+    async def test_locations_after_save(self) -> None:
+        await save_location(
+            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+        )
+        payload = json.loads(await user_locations_resource())
+        assert len(payload["entries"]) == 1
+        assert payload["entries"][0]["slug"] == "pedralba"
+
+    async def test_setups_listing(self) -> None:
+        await save_telescope(
+            name="N", optical_design="newton", focal_mm=1200, aperture_mm=200,
+        )
+        await save_camera(
+            name="C", sensor_type="mono", pixel_um=3.76,
+            sensor_width_mm=11, sensor_height_mm=11,
+        )
+        await save_setup(
+            name="Combo", mode="imaging", telescope="n", camera="c",
+        )
+        payload = json.loads(await user_setups_resource())
+        slugs = [e["slug"] for e in payload["entries"]]
+        assert "combo" in slugs

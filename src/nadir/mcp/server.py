@@ -20,6 +20,7 @@ hosted alongside other MCP servers.  The Python bindings keep their short names
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from textwrap import dedent
 from typing import Any
@@ -1454,6 +1455,94 @@ def describe_profile_entry(kind: str) -> dict[str, Any]:
     return _PROFILE_SCHEMAS[kind].model_json_schema()
 
 
+# ---------------------------------------------------------------------------
+# Profile — user/* resources
+# ---------------------------------------------------------------------------
+
+
+def _entries_payload(entries: Mapping[str, BaseModel]) -> str:
+    """Build the JSON payload for a user/<entity> resource."""
+    return json.dumps(
+        {
+            "schema_version": store.CURRENT_SCHEMA_VERSION,
+            "entries": [e.model_dump(mode="json") for e in entries.values()],
+        },
+        indent=2,
+    )
+
+
+@mcp.resource(
+    "nadir://user/profile",
+    name="User profile defaults",
+    title="User profile defaults",
+    description="The user's profile metadata (schema_version + default location/setups).",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_profile_resource() -> str:
+    return json.dumps(store.load_profile().model_dump(mode="json"), indent=2)
+
+
+@mcp.resource(
+    "nadir://user/locations",
+    name="User observing locations",
+    title="User observing locations",
+    description="List of the user's saved observing sites.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_locations_resource() -> str:
+    return _entries_payload(store.load_locations())
+
+
+@mcp.resource(
+    "nadir://user/telescopes",
+    name="User telescopes",
+    title="User telescopes",
+    description="List of the user's saved telescopes.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_telescopes_resource() -> str:
+    return _entries_payload(store.load_telescopes())
+
+
+@mcp.resource(
+    "nadir://user/cameras",
+    name="User cameras",
+    title="User cameras",
+    description="List of the user's saved cameras.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_cameras_resource() -> str:
+    return _entries_payload(store.load_cameras())
+
+
+@mcp.resource(
+    "nadir://user/eyepieces",
+    name="User eyepieces",
+    title="User eyepieces",
+    description="List of the user's saved eyepieces.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_eyepieces_resource() -> str:
+    return _entries_payload(store.load_eyepieces())
+
+
+@mcp.resource(
+    "nadir://user/setups",
+    name="User setups",
+    title="User setups",
+    description="List of the user's saved gear combinations.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_setups_resource() -> str:
+    return _entries_payload(store.load_setups())
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1510,4 +1599,10 @@ __all__ = [
     "set_default_visual_setup",
     "sun_now",
     "target_observability",
+    "user_cameras_resource",
+    "user_eyepieces_resource",
+    "user_locations_resource",
+    "user_profile_resource",
+    "user_setups_resource",
+    "user_telescopes_resource",
 ]

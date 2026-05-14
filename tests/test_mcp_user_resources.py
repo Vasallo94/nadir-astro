@@ -71,3 +71,13 @@ class TestPopulatedResources:
         payload = json.loads(await user_setups_resource())
         slugs = [e["slug"] for e in payload["entries"]]
         assert "combo" in slugs
+
+
+class TestProfileUsageDoc:
+    def test_doc_includes_required_sections(self) -> None:
+        from nadir.mcp.server import profile_usage_resource
+        text = profile_usage_resource()
+        assert "On first session" in text
+        assert "opportunistic capture" in text
+        assert "register_missing" in text
+        assert "Pattern: delete something used by a setup" in text

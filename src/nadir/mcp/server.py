@@ -1543,6 +1543,94 @@ async def user_setups_resource() -> str:
     return _entries_payload(store.load_setups())
 
 
+def _profile_usage_markdown() -> str:
+    return dedent(
+        """
+        # How to use the Nadir user profile
+
+        This document is for the AI assistant orchestrating Nadir. Read it once
+        per session. Examples below are written in English; translate them to
+        whatever language the user is using when speaking with them.
+
+        ## On first session: detecting an empty profile
+
+        Read `nadir://user/profile` at session start. If `default_location` is
+        null AND `nadir://user/locations` is empty → the user is new.
+
+        Offer onboarding proactively in your first turn, but make it skippable:
+
+        > "It looks like this is your first session with Nadir. Want me to
+        >  register your usual observing site and gear now? Otherwise we can
+        >  pick it up as we go — I'll ask whenever something comes up."
+
+        ### If the user accepts → guided onboarding
+        1. Ask where they usually observe → `nadir_register_missing(kind="location", hint=<reply>)`
+           → confirm payload → `nadir_save_location`.
+        2. Ask "astrophotography, visual, or both?".
+        3. For each active mode: telescope → camera/eyepiece → setup.
+        4. Set defaults with `nadir_set_default_*`.
+        5. Summarise what was saved.
+
+        ### If the user declines → opportunistic capture
+        Answer their current question. Then, whenever profile-worthy facts
+        appear in conversation, offer a single targeted follow-up. Rules of
+        opportunistic capture:
+        - One follow-up at a time. Never bundle.
+        - After answering the user's actual request, not before.
+        - Skip if the user already declined for this entity this session.
+        - After two declines in a session, stop asking until next session.
+
+        | User says… | Offer |
+        |---|---|
+        | "tonight from Pedralba" | "Save Pedralba as one of your sites?" |
+        | "with my Newton 200/1000" | "Add this telescope to your profile?" |
+        | "using the ASI533MM" | "Register this camera in your profile?" |
+        | "I'd use the 21mm Ethos" | (same, eyepiece) |
+        | "as I always do" (combo) | "Save this combination as a setup?" |
+
+        ## Pattern: user mentions a known slug → just use it
+        Resolve via the resource. Don't call `register_missing`.
+
+        ## Pattern: user mentions an entity you don't recognise
+        1. Don't invent slugs.
+        2. Call `nadir_register_missing(kind=..., hint=<what the user said>)`.
+        3. For `location`, the response is auto-filled via geocoding; for the
+           others it's a skeleton — use WebSearch if needed to gather specs.
+        4. Show the filled payload in natural language. Ask "save it like this?".
+        5. On confirm, call `nadir_save_<kind>(...)`. Use the returned slug onwards.
+
+        ## Pattern: "like my setup but with X different"
+        Don't create a new setup. Pass the saved setup as base + inline override:
+
+            nadir_compose_frame(target=..., setup="newton-asi533", barlow=2.0, ...)
+
+        If the user later wants to keep the combo, call `nadir_save_setup`
+        explicitly.
+
+        ## Pattern: user asks something without specifying location/setup
+        - If `default_location` / `default_<mode>_setup` exists → use silently.
+        - Otherwise ask once and offer to set as default with `nadir_set_default_*`.
+
+        ## Pattern: delete something used by a setup
+        The remove will fail listing dependent setups. Show the list to the
+        user and ask whether to delete those setups too or modify them first.
+        Orchestrate explicitly. Never cascade silently.
+        """
+    ).strip()
+
+
+@mcp.resource(
+    "nadir://docs/profile-usage",
+    name="Profile usage guide",
+    title="Profile usage guide",
+    description="Assistant-facing guide for using the Nadir user profile.",
+    mime_type="text/markdown",
+    annotations={"audience": ["assistant"], "priority": 1.0},
+)
+def profile_usage_resource() -> str:
+    return _profile_usage_markdown()
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1577,6 +1665,7 @@ __all__ = [
     "night_overview",
     "night_planning_playbook_resource",
     "plan_night_session",
+    "profile_usage_resource",
     "rank_targets",
     "register_missing",
     "remove_camera",

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 from nadir.profile import store
-from nadir.profile.schemas import ProfileMeta
+from nadir.profile.schemas import LocationEntry, ProfileMeta
 
 
 class TestGetProfileDir:
@@ -92,18 +93,8 @@ class TestGenericEntityPersistence:
     Per-entity convenience wrappers are tested in later tasks.
     """
 
-    def test_load_missing_file_returns_empty_dict(self) -> None:
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
-        result = store._load_entity_file(
-            "locations.toml", LocationEntry
-        )
-        assert result == {}
-
-    def test_save_and_load_roundtrip(self) -> None:
-        from datetime import UTC, datetime
-
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
-        entry = LocationEntry(
+    def _make_entry(self) -> LocationEntry:
+        return LocationEntry(
             slug="pedralba",
             name="Pedralba",
             latitude=41.99,
@@ -111,6 +102,13 @@ class TestGenericEntityPersistence:
             elevation_m=848.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
+
+    def test_load_missing_file_returns_empty_dict(self) -> None:
+        result = store._load_entity_file("locations.toml", LocationEntry)
+        assert result == {}
+
+    def test_save_and_load_roundtrip(self) -> None:
+        entry = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
@@ -119,17 +117,7 @@ class TestGenericEntityPersistence:
         assert loaded["pedralba"] == entry
 
     def test_save_rejects_duplicate_without_overwrite(self) -> None:
-        from datetime import UTC, datetime
-
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
-        entry = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
-            created_at=datetime(2026, 5, 11, tzinfo=UTC),
-        )
+        entry = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
@@ -139,17 +127,7 @@ class TestGenericEntityPersistence:
             )
 
     def test_save_overwrites_when_flag_true(self) -> None:
-        from datetime import UTC, datetime
-
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
-        old = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
-            created_at=datetime(2026, 5, 11, tzinfo=UTC),
-        )
+        old = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, old, overwrite_existing=False
         )
@@ -161,27 +139,14 @@ class TestGenericEntityPersistence:
         assert loaded["pedralba"].elevation_m == 900.0
 
     def test_remove_returns_entry_and_drops_it(self) -> None:
-        from datetime import UTC, datetime
-
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
-        entry = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
-            created_at=datetime(2026, 5, 11, tzinfo=UTC),
-        )
+        entry = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
-        removed = store._remove_entity(
-            "locations.toml", LocationEntry, "pedralba"
-        )
+        removed = store._remove_entity("locations.toml", LocationEntry, "pedralba")
         assert removed == entry
         assert store._load_entity_file("locations.toml", LocationEntry) == {}
 
     def test_remove_missing_slug_errors(self) -> None:
-        from nadir.profile.schemas import LocationEntry  # type: ignore[attr-defined]
         with pytest.raises(store.ProfileEntryNotFound, match="pedralba"):
             store._remove_entity("locations.toml", LocationEntry, "pedralba")

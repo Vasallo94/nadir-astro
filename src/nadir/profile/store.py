@@ -27,7 +27,7 @@ import tomli_w
 from platformdirs import user_config_dir
 from pydantic import BaseModel, ValidationError
 
-from nadir.profile.schemas import ProfileMeta
+from nadir.profile.schemas import LocationEntry, ProfileMeta
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -319,3 +319,25 @@ def _remove_entity[EntryT: BaseModel](
         _serialise_dict_for_toml(existing),
     )
     return removed
+
+
+# ---------------------------------------------------------------------------
+# LocationEntry wrappers
+# ---------------------------------------------------------------------------
+
+_LOCATIONS_FILE = "locations.toml"
+
+
+def load_locations() -> dict[str, LocationEntry]:
+    """Return all stored locations keyed by slug."""
+    return _load_entity_file(_LOCATIONS_FILE, LocationEntry)
+
+
+def save_location(entry: LocationEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist a LocationEntry."""
+    _save_entity(_LOCATIONS_FILE, LocationEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_location(slug: str) -> LocationEntry:
+    """Delete a LocationEntry by slug; returns the removed entry."""
+    return _remove_entity(_LOCATIONS_FILE, LocationEntry, slug)

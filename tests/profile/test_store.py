@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from nadir.profile import store
+from nadir.profile.schemas import ProfileMeta
 
 
 class TestGetProfileDir:
@@ -55,3 +56,30 @@ class TestSchemaVersionGuard:
         # with a clear message until the first migrate_v0_to_v1 lands.
         with pytest.raises(NotImplementedError, match=r"migration.*v0.*v1"):
             store._check_schema_version("locations.toml", 0)
+
+
+class TestProfileMetaPersistence:
+    def test_load_returns_defaults_when_missing(self) -> None:
+        meta = store.load_profile()
+        assert isinstance(meta, ProfileMeta)
+        assert meta.default_location is None
+
+    def test_save_then_load_roundtrip(self) -> None:
+        original = ProfileMeta(
+            default_location="pedralba",
+            default_imaging_setup="newton-asi533",
+        )
+        store.save_profile(original)
+        loaded = store.load_profile()
+        assert loaded == original
+
+    def test_save_creates_bak_on_second_write(self) -> None:
+        store.save_profile(ProfileMeta(default_location="first"))
+        store.save_profile(ProfileMeta(default_location="second"))
+        profile_dir = store.get_profile_dir()
+        assert (profile_dir / "profile.toml").exists()
+        assert (profile_dir / "profile.toml.bak").exists()
+        import tomllib
+        with open(profile_dir / "profile.toml.bak", "rb") as fh:
+            bak = tomllib.load(fh)
+        assert bak["default_location"] == "first"

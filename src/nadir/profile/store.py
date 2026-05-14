@@ -5,19 +5,28 @@ Today this module owns:
 - File-level ``schema_version`` guard.
 - Slug generation for entity names (brand/linguistic noise filtering,
   diacritic stripping, collision resolution).
+- Atomic load/save helpers with rolling ``.bak`` backups.
+- ``ProfileMeta`` persistence (``load_profile`` / ``save_profile``).
 
-Upcoming tasks will add atomic load/save with rolling ``.bak`` backups
-(Task 5).
+Task 5 will add generic entity load/save/remove helpers reusing
+``_atomic_write_toml`` and ``_load_toml``.  Tasks 6-8 add the five
+concrete ``*Entry`` schemas and their per-file persistence functions.
 """
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
+import tomllib
 import unicodedata
 from pathlib import Path
+from typing import Any
 
+import tomli_w
 from platformdirs import user_config_dir
+
+from nadir.profile.schemas import ProfileMeta
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -156,3 +165,62 @@ def _fallback_slug(kind: str, existing: set[str]) -> str:
     while f"{kind}-{n}" in existing:
         n += 1
     return f"{kind}-{n}"
+
+
+# ---------------------------------------------------------------------------
+# Atomic write helpers
+# ---------------------------------------------------------------------------
+
+
+def _atomic_write_toml(path: Path, payload: dict[str, Any]) -> None:
+    """Write ``payload`` to ``path`` atomically with a rolling .bak backup.
+
+    Steps:
+    1. Write ``path.tmp``.
+    2. Copy current ``path`` (if any) to ``path.bak``.
+    3. ``os.replace(path.tmp, path)``.
+
+    Guarantees ``path`` is never left half-written even on crash.
+    """
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_bytes(tomli_w.dumps(payload).encode("utf-8"))
+    if path.exists():
+        shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
+    os.replace(tmp, path)
+
+
+def _load_toml(path: Path) -> dict[str, Any]:
+    """Read a TOML file, returning ``{}`` if it does not exist."""
+    if not path.exists():
+        return {}
+    with open(path, "rb") as fh:
+        return tomllib.load(fh)
+
+
+# ---------------------------------------------------------------------------
+# ProfileMeta persistence
+# ---------------------------------------------------------------------------
+
+_PROFILE_FILE = "profile.toml"
+
+
+def load_profile() -> ProfileMeta:
+    """Load ``profile.toml``.  Returns defaults if the file is missing."""
+    path = get_profile_dir() / _PROFILE_FILE
+    raw = _load_toml(path)
+    if not raw:
+        return ProfileMeta()
+    version = int(raw.get("schema_version", 1))
+    _check_schema_version(_PROFILE_FILE, version)
+    return ProfileMeta.model_validate(raw)
+
+
+def save_profile(meta: ProfileMeta) -> None:
+    """Persist ``meta`` to ``profile.toml`` atomically.
+
+    ``None`` fields are omitted from the TOML file because TOML has no null
+    type.  They round-trip correctly: absent keys deserialise back to ``None``
+    via Pydantic defaults.
+    """
+    path = get_profile_dir() / _PROFILE_FILE
+    _atomic_write_toml(path, meta.model_dump(mode="json", exclude_none=True))

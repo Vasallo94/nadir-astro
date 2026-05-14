@@ -1366,6 +1366,94 @@ async def set_default_visual_setup(slug: str | None) -> dict[str, Any]:
     return updated.model_dump(mode="json")
 
 
+# ---------------------------------------------------------------------------
+# Profile — assistance tools
+# ---------------------------------------------------------------------------
+
+_PROFILE_SCHEMAS: dict[str, type[BaseModel]] = {
+    "location": LocationEntry,
+    "telescope": TelescopeEntry,
+    "camera": CameraEntry,
+    "eyepiece": EyepieceEntry,
+    "setup": SetupEntry,
+}
+
+
+@mcp.tool(
+    name="nadir_register_missing",
+    annotations={
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,  # conservative: location hits the network
+    },
+)
+async def register_missing(kind: str, hint: str) -> dict[str, Any]:
+    """Produce a pre-filled or skeleton payload for a profile entry the agent
+    is about to create.
+
+    When to use this:
+        Whenever the user mentions a location/telescope/camera/eyepiece/setup
+        that does not appear in ``nadir://user/<entity>``. Always before
+        ``nadir_save_*``, never after.
+
+    What you get back:
+        - kind="location": a geocoded payload (latitude, longitude, elevation_m,
+          name) ready to confirm with the user and pass to nadir_save_location.
+        - other kinds: a skeleton with name=hint and JSON Schema metadata under
+          ``_schema`` so the host knows what to ask the user.
+
+    The ``_needs_confirmation: true`` field signals that the agent should ask
+    the user to confirm before calling nadir_save_*.
+    """
+    if kind == "location":
+        location = await _places.resolve_place(hint)
+        slug_proposal = store.slugify(
+            location.name, set(store.load_locations().keys()), kind="location",
+        )
+        return {
+            "slug": slug_proposal,
+            "name": location.name,
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "elevation_m": location.elevation_m,
+            "bortle": location.bortle,
+            "_needs_confirmation": True,
+        }
+    if kind not in _PROFILE_SCHEMAS:
+        raise ValueError(
+            f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
+            f"eyepiece, setup."
+        )
+    model = _PROFILE_SCHEMAS[kind]
+    skeleton: dict[str, Any] = {"name": hint, "_needs_confirmation": True}
+    for field_name, field in model.model_fields.items():
+        if field_name in skeleton or field_name in ("slug", "created_at"):
+            continue
+        skeleton[field_name] = None if field.is_required() else field.default
+    skeleton["_schema"] = model.model_json_schema()
+    return skeleton
+
+
+@mcp.tool(
+    name="nadir_describe_profile_entry",
+    annotations=_OFFLINE_READ_ONLY,
+)
+def describe_profile_entry(kind: str) -> dict[str, Any]:
+    """Return the JSON Schema of a profile entry kind.
+
+    Use this to introspect required fields, types, and constraints before
+    walking the user through a complex save (e.g. camera with read_noise_e,
+    full_well_e, etc.).
+    """
+    if kind not in _PROFILE_SCHEMAS:
+        raise ValueError(
+            f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
+            f"eyepiece, setup."
+        )
+    return _PROFILE_SCHEMAS[kind].model_json_schema()
+
+
 def main() -> None:
     """Entry point for the ``nadir-mcp`` console script."""
     mcp.run()
@@ -1388,6 +1476,7 @@ __all__ = [
     "aliases_resource",
     "build_session_plan",
     "capabilities_resource",
+    "describe_profile_entry",
     "equipment_profile_resource",
     "featured_targets_resource",
     "field_of_view",
@@ -1400,6 +1489,7 @@ __all__ = [
     "night_planning_playbook_resource",
     "plan_night_session",
     "rank_targets",
+    "register_missing",
     "remove_camera",
     "remove_eyepiece",
     "remove_location",

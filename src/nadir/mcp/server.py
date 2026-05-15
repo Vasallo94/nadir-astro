@@ -192,8 +192,10 @@ def _capabilities_markdown() -> str:
         # Nadir MCP capabilities
 
         Nadir is an astronomy planning and framing capability server.  All
-        tools are read-only and idempotent; ``openWorldHint`` is true only for
-        tools that hit live feeds (Nominatim, Open-Meteo, NOAA SWPC).
+        calculation tools are read-only and idempotent; ``openWorldHint`` is
+        true only for tools that hit live feeds (Nominatim, Open-Meteo, NOAA
+        SWPC).  Profile tools write the user's local config but never reach
+        the network.
 
         ## What Nadir can do
 
@@ -208,12 +210,9 @@ def _capabilities_markdown() -> str:
           Triplet") with bounding box and per-member positions
         - Build full night-session plans: night overview, ranked targets,
           observability curves, and fallbacks
-
-        ## Surface philosophy
-
-        - Tools are the executable astronomy interface
-        - Resources document schemas, capabilities, and curated catalogs
-        - Prompts provide host-invoked workflows
+        - Maintain a persistent **user profile** (locations, telescopes,
+          cameras, eyepieces, setups) with defaults; all calc tools accept
+          shorthand (slug | dict | omitted-uses-default)
 
         ## Tools (all prefixed ``nadir_``)
 
@@ -229,27 +228,49 @@ def _capabilities_markdown() -> str:
         - ``nadir_resolve_target(name)`` — discriminated single | group
         - ``nadir_get_sun_now()`` — NOAA SWPC snapshot
 
-        Framing:
+        Framing (accept shorthand):
 
-        - ``nadir_compose_frame(target, location, equipment, when, ...)``
-        - ``nadir_compose_frame_group(group_name, location, equipment, when, ...)``
+        - ``nadir_compose_frame(target, when, [location], [setup], [components])``
+        - ``nadir_compose_frame_group(group_name, when, [location], [setup], [components])``
 
-        Night planning:
+        Night planning (accept shorthand):
 
-        - ``nadir_get_night_overview(location, start, end)``
-        - ``nadir_rank_targets(location, equipment, start, end, preferences, offset)``
-        - ``nadir_build_session_plan(location, equipment, start, end, preferences)``
-        - ``nadir_target_observability(target, location, start, end, equipment, ...)``
+        - ``nadir_get_night_overview(start, end, [location])``
+        - ``nadir_rank_targets(start, end, [location], [setup|components], [offset], [prefs])``
+        - ``nadir_build_session_plan(start, end, [location], [setup|components], [preferences])``
+        - ``nadir_target_observability(target, start, end, [location], [setup|components])``
+
+        User profile — CRUD:
+
+        - ``nadir_save_location / telescope / camera / eyepiece / setup``
+        - ``nadir_remove_location / telescope / camera / eyepiece / setup``
+
+        User profile — defaults:
+
+        - ``nadir_set_default_location(slug | None)``
+        - ``nadir_set_default_imaging_setup(slug | None)``
+        - ``nadir_set_default_visual_setup(slug | None)``
+
+        User profile — assistance:
+
+        - ``nadir_register_missing(kind, hint)`` — pre-filled payload (location
+          auto-geocoded) or skeleton for the host to fill from WebSearch + user
+        - ``nadir_describe_profile_entry(kind)`` — JSON Schema introspection
 
         ## Resources
 
         - ``nadir://docs/capabilities`` — this document
+        - ``nadir://docs/profile-usage`` — assistant guide for profile workflows
         - ``nadir://docs/night-planning-playbook`` — host workflow guide
         - ``nadir://schemas/equipment-profile`` — Equipment example
         - ``nadir://schemas/session-preferences`` — SessionPreferences example
         - ``nadir://schemas/session-request`` — SessionRequest example
         - ``nadir://catalog/featured-targets/{season}`` — curated DSO list per season
         - ``nadir://catalog/aliases`` — folk-name alias catalog
+        - ``nadir://user/profile`` — defaults + schema_version
+        - ``nadir://user/locations`` — saved observing sites
+        - ``nadir://user/telescopes``, ``nadir://user/cameras``, ``nadir://user/eyepieces``
+        - ``nadir://user/setups`` — saved gear combinations
         """
     ).strip()
 

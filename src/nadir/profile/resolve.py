@@ -38,6 +38,23 @@ class ConflictingArgumentsError(ValueError):
     """Inline components conflict with the expanded setup (e.g. camera on a visual setup)."""
 
 
+def resolve_location_only(
+    location: dict[str, Any] | str | None,
+) -> Location:
+    """Resolve just a location (slug | dict | default).  No Equipment.
+
+    Use this in tools that take only a location (e.g. night_overview).
+    """
+    profile = store.load_profile()
+    resolved = _resolve_location(location, profile)
+    if resolved is None:
+        raise store.ProfileEntryNotFound(
+            "No location resolved. Pass location=<slug|dict> or set "
+            "ProfileMeta.default_location via nadir_set_default_location."
+        )
+    return resolved
+
+
 def resolve_observation_context(
     *,
     location: dict[str, Any] | str | None,

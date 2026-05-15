@@ -23,7 +23,7 @@ import json
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from textwrap import dedent
-from typing import Any
+from typing import Any, Literal
 
 from fastmcp import FastMCP
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -824,23 +824,16 @@ async def compose_frame_group(
     output_schema=NightOverviewModel.model_json_schema(),
 )
 async def night_overview(
-    location: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
 ) -> dict[str, Any]:
     """Summarize darkness, Moon, and weather for one observing window.
 
-    Args:
-        location: Serialized Location dict (name, latitude, longitude,
-            elevation_m, optional bortle).
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-
-    Returns:
-        Structured night overview with astronomical darkness, Moon state,
-        weather summary, and an overall quality rating.
+    Location shorthand: dict, slug, or omitted (uses default_location).
     """
-    loc = Location.model_validate(location)
+    from nadir.profile.resolve import resolve_location_only
+    loc = resolve_location_only(location)
     window = TimeWindow(start=start, end=end)
     overview = await _planner_get_night_overview(loc, window)
     return overview.model_dump(mode="json")
@@ -852,41 +845,35 @@ async def night_overview(
     output_schema=PaginatedRankedTargets.model_json_schema(),
 )
 async def rank_targets(
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     preferences: dict[str, Any] | None = None,
     offset: int = 0,
 ) -> dict[str, Any]:
     """Rank curated night-sky targets for a site, window, and setup.
 
-    The full ranked list is computed once and paginated by ``preferences.max_targets``
-    (default 4) starting at ``offset``.  Use the returned ``next_offset`` and
-    ``has_more`` to walk the list.
-
-    Args:
-        location: Serialized Location dict.
-        equipment: Serialized Equipment dict.
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        preferences: Optional SessionPreferences-like dict. When omitted,
-            defaults to imaging mode, efficient pacing, medium moon tolerance,
-            30° minimum altitude, and up to 4 targets per page.
-        offset: Page offset within the ranked list (default 0).
-
-    Returns:
-        Paginated response: ``location``, ``window``, ``overview``, ``targets``
-        (page slice), ``total_count``, ``offset``, ``has_more``, ``next_offset``.
+    Location + equipment shorthand identical to ``nadir_compose_frame``.
     """
     if offset < 0:
         raise ValueError(f"offset must be >= 0, got {offset}.")
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
-    window = TimeWindow(start=start, end=end)
     prefs = SessionPreferences.model_validate(preferences or {})
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode=prefs.mode,
+    )
+    window = TimeWindow(start=start, end=end)
     full: RankedTargetsResponse = await _planner_get_ranked_targets(loc, window, eq, prefs)
-
     total = len(full.targets)
     limit = prefs.max_targets
     page = list(full.targets[offset : offset + limit])
@@ -910,32 +897,35 @@ async def rank_targets(
     output_schema=SessionPlanModel.model_json_schema(),
 )
 async def build_session_plan(
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     preferences: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a structured observing plan for a single night window.
 
-    Args:
-        location: Serialized Location dict.
-        equipment: Serialized Equipment dict.
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        preferences: Optional SessionPreferences-like dict.
-
-    Returns:
-        Structured session plan with overview, scheduled targets, alternatives,
-        and planning notes.  Each scheduled item's ``best_time`` is clamped to
-        its ``[start, end]`` slot — see ``astronomical_optimum_time`` for the
-        unconstrained astronomical optimum.
+    Location + equipment shorthand. See ``nadir_compose_frame`` for details.
     """
+    prefs = SessionPreferences.model_validate(preferences or {})
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode=prefs.mode,
+    )
     request = SessionRequest(
-        location=Location.model_validate(location),
+        location=loc,
         window=TimeWindow(start=start, end=end),
-        equipment=Equipment.model_validate(equipment),
-        preferences=SessionPreferences.model_validate(preferences or {}),
+        equipment=eq,
+        preferences=prefs,
     )
     plan = await _planner_build_session_plan(request)
     return plan.model_dump(mode="json")
@@ -948,44 +938,44 @@ async def build_session_plan(
 )
 async def target_observability(
     target: str,
-    location: dict[str, Any],
     start: datetime,
     end: datetime,
-    equipment: dict[str, Any] | None = None,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     min_altitude_deg: float = 30.0,
 ) -> dict[str, Any]:
     """Compute a detailed observability report for a target or target group.
 
-    Samples the target's altitude/azimuth track at 5-minute intervals across the
-    given window and returns an altitude curve, culmination time, minutes above the
-    minimum altitude, moon separation at culmination, derived physical metrics (for
-    deep-sky targets), framing fit (when equipment is provided), and an overall
-    observability rating.
-
-    Args:
-        target: Target name; resolved via the Nadir catalog.  Examples: ``"Sun"``,
-            ``"M 31"``, ``"Leo Triplet"``.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, optional bortle).
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        equipment: Optional serialised Equipment dict.  When provided, a framing
-            fit score and label are computed for single deep-sky targets.
-        min_altitude_deg: Altitude threshold in degrees for counting observable
-            time (default 30°).
-
-    Returns:
-        Structured observability report with altitude curve, culmination, moon
-        separation, derived metrics, framing fit, and overall rating.
-
-    Raises:
-        ValueError / TargetNotFoundError: When the target name cannot be resolved.
-        NotImplementedError: For lunar or planetary targets (Sprint 4).
+    Equipment is optional — when provided, framing-fit metrics are added.
+    Location shorthand identical to other tools.
     """
     resolved = _resolve_target_core(target)
-    loc = Location.model_validate(location)
+    from nadir.profile.resolve import resolve_location_only, resolve_observation_context
+    loc = resolve_location_only(location)
     win = TimeWindow(start=start, end=end)
-    eq = Equipment.model_validate(equipment) if equipment is not None else None
+    any_equipment_arg = any(x is not None for x in (
+        setup, telescope, camera, eyepiece, barlow, reducer, filters,
+    ))
+    eq: Equipment | None = None
+    if any_equipment_arg:
+        # Infer mode from explicit hint (eyepiece → visual; camera → imaging).
+        inferred_mode: Literal["visual", "imaging"] | None = None
+        if eyepiece is not None:
+            inferred_mode = "visual"
+        elif camera is not None:
+            inferred_mode = "imaging"
+        _, eq = resolve_observation_context(
+            location=location, setup=setup,
+            telescope=telescope, camera=camera, eyepiece=eyepiece,
+            barlow=barlow, reducer=reducer, filters=filters,
+            required_mode=inferred_mode,
+        )
     resp = compute_target_observability(resolved, loc, win, eq, min_altitude_deg)
     return resp.model_dump(mode="json")
 

@@ -113,3 +113,31 @@ class TestComposeFrameShorthand:
                 when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
                 include_svg=False,
             )
+
+
+class TestBuildSessionPlanShorthand:
+    async def test_uses_default_setup(self) -> None:
+        await _seed_imaging_profile()
+        await set_default_location(slug="pedralba")
+        await set_default_imaging_setup(slug="imaging-combo")
+        from nadir.mcp.server import build_session_plan
+        result = await build_session_plan(
+            start=datetime(2026, 5, 11, 21, 0, tzinfo=UTC),
+            end=datetime(2026, 5, 12, 4, 0, tzinfo=UTC),
+            preferences={"mode": "imaging", "max_targets": 2},
+        )
+        assert "recommended_targets" in result
+
+    async def test_setup_overridden_by_components(self) -> None:
+        await _seed_imaging_profile()
+        from nadir.mcp.server import rank_targets
+        result = await rank_targets(
+            start=datetime(2026, 5, 11, 21, 0, tzinfo=UTC),
+            end=datetime(2026, 5, 12, 4, 0, tzinfo=UTC),
+            location="pedralba",
+            setup="imaging-combo",
+            barlow=2.0,
+            preferences={"mode": "imaging", "max_targets": 2},
+        )
+        assert "targets" in result
+        assert "total_count" in result

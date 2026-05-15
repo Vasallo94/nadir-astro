@@ -11,6 +11,7 @@ from nadir.profile import store
 from nadir.profile.resolve import (
     ConflictingArgumentsError,
     NoDefaultSetupError,
+    resolve_location_only,
     resolve_observation_context,
 )
 from nadir.profile.schemas import (
@@ -291,3 +292,28 @@ class TestResolveBrokenReferences:
                 barlow=None, reducer=None, filters=None,
                 required_mode="visual",
             )
+
+
+class TestResolveLocationOnly:
+    def test_slug_resolves(self) -> None:
+        _seed_basic_catalog()
+        loc = resolve_location_only("pedralba")
+        assert isinstance(loc, Location)
+        assert loc.name == "Pedralba"
+
+    def test_dict_resolves(self) -> None:
+        loc = resolve_location_only(
+            {"name": "Custom", "latitude": 40.0, "longitude": -3.0, "elevation_m": 600.0}
+        )
+        assert isinstance(loc, Location)
+        assert loc.latitude == pytest.approx(40.0)
+
+    def test_none_with_default_resolves(self) -> None:
+        _seed_basic_catalog()
+        store.save_profile(ProfileMeta(default_location="pedralba"))
+        loc = resolve_location_only(None)
+        assert loc.name == "Pedralba"
+
+    def test_none_without_default_raises(self) -> None:
+        with pytest.raises(store.ProfileEntryNotFound):
+            resolve_location_only(None)

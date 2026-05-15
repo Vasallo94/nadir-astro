@@ -2,127 +2,198 @@
 
 > *Nadir es el punto de anclaje desde donde contemplamos el cosmos — y ahora además te ayuda a hacerlo más sencillo.*
 
-**Nadir** es un asistente multi-agente de IA para astrofotografía: planificación de sesiones, vigilancia solar en tiempo real, cálculos de equipamiento, estrategia para el eclipse total del **12 de agosto de 2026**, e integración con tu knowledge base (Obsidian).
+**Nadir** es un servidor MCP de astronomía para Claude (y cualquier otro host MCP).
+Planifica sesiones de observación, calcula encuadres de telescopio + cámara,
+clasifica targets por noche y sitio, vigila la actividad solar, y mantiene un
+perfil persistente con tus sitios y equipos para que el asistente no te pregunte
+los datos cada vez.
 
-Construido sobre `deepagents` + LangGraph + `astropy`, con arquitectura en capas:
+> **Estado**: Sprint 4 cerrado — servidor MCP funcional, 508 tests verdes,
+> `mypy --strict` + `ruff` limpios. Pre-1.0; uso local.
 
-- `nadir.core` — lógica de dominio pura (matemática, modelos)
-- `nadir.feeds` — adaptadores a fuentes externas (NOAA SWPC, SDO, meteo)
-- `nadir.mcp` — servidor MCP que expone herramientas a Claude / Cursor / Zed
-- `nadir.cli` — Typer CLI para scripts y crons
-- `nadir.agent` — orquestador `deepagents` con sub-agentes especializados *(futuro)*
+## Qué hace hoy
 
-> **Estado**: pre-alpha. Iteración en abierto.
+- **Resolución de sitios y targets**: geocodifica un nombre de pueblo + altitud,
+  resuelve cualquier objeto del catálogo OpenNGC (~14k DSOs), aliases folk
+  (Leo Triplet, Pleyades), o targets solares.
+- **Encuadre (framing)**: dada una combinación telescopio + cámara, devuelve
+  FOV, escala arcsec/px, verdict de sampling vs seeing, y un SVG con el
+  objeto dentro del sensor.
+- **Planificación de noche**: dado un sitio + ventana horaria + tu setup,
+  produce un overview (oscuridad astronómica, luna, meteo), ranking de
+  targets viables, y un plan de sesión con slots ordenados.
+- **Observabilidad detallada**: curva de altitud cada 5 min, hora de culminación,
+  separación lunar, rating de la noche para ese target específico.
+- **Solar**: snapshot en vivo de NOAA SWPC (manchas activas, fulguraciones,
+  índice Kp).
+- **Perfil de usuario** (Sprint 4): guarda tus sitios, telescopios, cámaras,
+  oculares y setups en `~/Library/Application Support/nadir/` (macOS) /
+  `~/.config/nadir/` (Linux) / `%APPDATA%\nadir\` (Windows). Defaults
+  separados por modo (imaging vs visual). El agente lee el perfil al inicio
+  y resuelve referencias por nombre natural.
 
-## Instalación (desarrollo)
+## Instalación
+
+Necesitas Python 3.12+ y [`uv`](https://github.com/astral-sh/uv).
 
 ```bash
+git clone https://github.com/enriquevasallo/nadir-astro.git
+cd nadir-astro
 uv sync --extra dev
-cp .env.example .env
 ```
 
-## Uso rápido
-
-### CLI
+Verifica que arranca:
 
 ```bash
-# Cálculo de sampling (focal efectiva y pixel pitch)
-uv run nadir sampling --focal 4000 --pixel 9 --seeing 2.0
-# → Scale:   0.464 arcsec/px
-# → Nyquist: 0.928" seeing required
-# → Verdict: oversampled (expected seeing: 2.0")
-
-# Campo de visión
-uv run nadir fov --focal 800 --width 14.5 --height 10.0
-# → FOV: 1.038° x 0.716°
+uv run nadir --help
+uv run nadir-mcp                 # arranca el servidor MCP en stdio
 ```
 
-### MCP server
+## Integración con Claude Desktop
 
-```bash
-uv run nadir-mcp
-```
-
-Luego añádelo a tu `claude_desktop_config.json` (u otro cliente MCP):
+Añade Nadir a tu `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "nadir": {
       "command": "uv",
-      "args": ["run", "--directory", "/ruta/a/nadir-astro", "nadir-mcp"]
+      "args": ["run", "--directory", "/ruta/absoluta/a/nadir-astro", "nadir-mcp"]
     }
   }
 }
 ```
 
-## Tests y calidad
+Reinicia Claude Desktop. El primer turno, el asistente detectará que tu perfil
+está vacío y te ofrecerá registrar tu sitio + setup principal. Aceptar es
+opcional — también puedes ir guardándolos según los menciones en conversación
+(*"esta noche desde Pedralba con el Newton 200"* → "¿guardo Pedralba y el
+Newton como favoritos?").
+
+## Uso rápido — CLI
 
 ```bash
-uv run pytest
-uv run ruff check .
-uv run mypy src tests
+# Cálculo de sampling
+uv run nadir sampling --focal 1000 --pixel 3.76 --seeing 2.0
+# → Scale: 0.776 arcsec/px ; Nyquist: 1.55" ; Verdict: well-sampled
+
+# Campo de visión
+uv run nadir fov --focal 1000 --width 11.31 --height 11.31
+# → FOV: 0.648° x 0.648°
+
+# Encuadre de M 31 desde Pedralba
+uv run nadir frame --target "M 31" --place "Pedralba de la Pradería" \
+                   --when 2026-10-15T22:00:00Z --focal 1000 --aperture 200 \
+                   --pixel 3.76 --sensor-width 11.31 --sensor-height 11.31
+
+# Snapshot solar en vivo
+uv run nadir sun
+```
+
+## Uso desde el asistente (MCP)
+
+Una vez conectado, basta con preguntar en lenguaje natural:
+
+> *"Encuádrame M 31 desde mi sitio habitual esta noche."*
+
+El agente lee `nadir://user/profile`, encuentra tu `default_location` y tu
+`default_imaging_setup`, llama a `nadir_compose_frame(target="M 31", when=...)`
+y te muestra el SVG resultante.
+
+> *"Plan de sesión para esta noche, modo showpiece imaging."*
+
+Llama a `nadir_build_session_plan` con tus defaults y devuelve los 4 mejores
+targets ordenados por timing práctico.
+
+> *"Igual que mi setup pero con la barlow 2x, a ver cómo queda M 13."*
+
+`nadir_compose_frame(target="M 13", setup="newton-asi533", barlow=2.0)`.
+Si te gusta el combo, te ofrecerá guardarlo como setup nuevo.
+
+## Calidad y tests
+
+```bash
+uv run pytest              # 508 passed, 1 skipped
+uv run ruff check .        # clean
+uv run mypy src tests      # mypy --strict clean
 ```
 
 ## Arquitectura
 
-Nadir sigue el patrón **layered + thin wrappers** inspirado en [Solvay](https://github.com/enriquevasallo/Solvay):
-
 ```
-┌─────────────────────────────────────────────────────────┐
-│  CLI       MCP       deepagents-agent       (PWA?)      │
-└──────┬──────────┬──────────┬──────────────────┬─────────┘
-       └──────────┴──────────┴──────────────────┘
-                          │
-                  ┌───────▼───────┐
-                  │  nadir.core   │  pura, sin I/O
-                  │  nadir.feeds  │  I/O externo
-                  └───────────────┘
+┌──────────── superficies ────────────┐
+│  CLI    MCP    (agente futuro)      │
+└────┬─────┬───────────┬──────────────┘
+     │     │           │
+  ┌──▼─────▼───────────▼──┐
+  │  nadir.core           │  pura: matemática, modelos
+  │  nadir.feeds          │  I/O remoto (NOAA, Nominatim, Open-Meteo)
+  │  nadir.profile        │  I/O local del usuario (sitios, equipo, setups)
+  │  nadir.planner        │  scoring + ranking + sesiones
+  └───────────────────────┘
 ```
 
-Un único core reutilizable; múltiples superficies encima.
+Decisiones documentadas en [`docs/adr/`](docs/adr/) (5 ADRs). Specs por sprint
+en [`docs/superpowers/specs/`](docs/superpowers/specs/).
 
 ## Roadmap
 
-- **v0.1** — sampling, FOV, check_sampling via CLI + MCP *(en construcción)*
-- **v0.2** — `sun_now()` consumiendo NOAA SWPC
-- **v0.3** — eclipse: contact times + distancia a centralidad
-- **v0.4** — ephemerides: `target_visibility()` con astroplan
-- **v0.5** — `vault_scribe` — integración con Obsidian via MCP
-- **v1.0** — agente `deepagents` con sub-agentes (session_planner, solar_watcher, eclipse_strategist, post_processor)
+Cerrado:
+- **Sprint 0** — sampling / FOV / check_sampling (CLI + MCP)
+- **Sprint 1** — NOAA SWPC solar feed + cache infrastructure
+- **Sprint 2** — target framing + ephemeris (Sun-only)
+- **Sprint 2.5** — planner: night overview + ranking + session plan
+- **Sprint 3** — deep-sky targets + OpenNGC catalog (~14k) + derived metrics
+- **Sprint 4** — user profile (locations / telescopes / cameras / eyepieces /
+  setups) con defaults; shorthand resolution en todos los tools de cálculo;
+  15 nuevos tools MCP + 7 resources
+
+Próximo:
+- **Sprint 5** (candidato) — lunar + planetary targets; cálculos de montura
+  (guiding RMS, alt-az field rotation); filtros como entidad de primera
+  clase; `nadir_estimate_sky_brightness` (Falchi 2016 / VIIRS DNB);
+  pre-commit hooks + GitHub Actions CI.
+
+## Convenciones para contribuir
+
+Si te animas a contribuir, lee primero
+[`AGENTS.md`](AGENTS.md) (convenciones para agentes de IA y humanos).
+Resumen rápido: Python 3.12, `mypy --strict`, `ruff`, TDD obligatorio,
+Pydantic `frozen=True, extra="forbid"`, `nadir.core` debe seguir puro.
 
 ## Datos de terceros
 
-Nadir incluye un snapshot del catálogo [OpenNGC](https://github.com/mattiaverga/OpenNGC)
-de Mattia Verga, con licencia **CC BY-SA 4.0**.
-El texto completo de la licencia está en
-[`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
-Para el listado completo de fuentes de terceros, véase
+Nadir incluye el catálogo [OpenNGC](https://github.com/mattiaverga/OpenNGC)
+de Mattia Verga (~14k entradas), bajo licencia **CC BY-SA 4.0**.
+Texto completo en [`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
+Índice de todas las dependencias y sus licencias en
 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ## Licencia
 
-MIT. Véase [`LICENSE`](./LICENSE).
+MIT — véase [`LICENSE`](./LICENSE). El catálogo OpenNGC empaquetado conserva
+su licencia CC BY-SA 4.0 original.
 
 ---
 
 # Nadir (English)
 
-> *Nadir is the anchor point from which we contemplate the cosmos — and now it also helps you do it more easily.*
+> *Nadir is the anchor point from which we contemplate the cosmos — and now
+> it also helps you do it more easily.*
 
-Multi-agent AI assistant for astrophotography: session planning, real-time solar watching, equipment math, strategy for the **12 August 2026 total solar eclipse**, and Obsidian knowledge-base integration.
+**Nadir** is an astronomy MCP server for Claude (and any MCP host). It plans
+observing sessions, computes telescope + camera framing, ranks targets per
+night and site, watches solar activity, and keeps a persistent profile of
+your sites and gear so the assistant doesn't have to ask for the data every
+time.
 
-Built on `deepagents` + LangGraph + `astropy`, with a layered architecture (core / feeds / MCP / CLI / agent).
+> **Status**: Sprint 4 closed — functional MCP server, 508 tests green,
+> `mypy --strict` + `ruff` clean. Pre-1.0; local use.
 
-See sections above for installation and usage — the CLI and MCP commands are the same.
-
-## Third-party data
-
-Nadir bundles a snapshot of the [OpenNGC](https://github.com/mattiaverga/OpenNGC)
-catalog by Mattia Verga, licensed under **CC BY-SA 4.0**.
-Full license text: [`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
-See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) for the full third-party index.
+See the sections above for installation, Claude Desktop integration, and
+usage examples — commands and MCP behavior are identical.
 
 ## License
 
-MIT.
+MIT — see [`LICENSE`](./LICENSE). Bundled OpenNGC catalog retains its
+original CC BY-SA 4.0 license.

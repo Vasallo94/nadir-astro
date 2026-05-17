@@ -148,12 +148,20 @@ class RankedTargetsResponse(BaseModel):
 
 
 class SessionPlanItem(BaseModel):
-    """One scheduled block within a proposed night session."""
+    """One scheduled block within a proposed night session.
+
+    ``best_time`` is the recommended observation moment **inside** the
+    ``[start, end]`` slot (clamped if the astronomical optimum falls outside
+    the slot due to pacing).  ``astronomical_optimum_time`` exposes the
+    unconstrained optimum (target's culmination / peak observability), which
+    may differ from ``best_time`` when the slot was shifted to fit the night.
+    """
 
     target: DeepSkyTarget
     start: AwareDatetime
     end: AwareDatetime
     best_time: AwareDatetime
+    astronomical_optimum_time: AwareDatetime
     score: float = Field(ge=0, le=100)
     reasons: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -162,6 +170,8 @@ class SessionPlanItem(BaseModel):
     def _validate_order(self) -> SessionPlanItem:
         if self.end <= self.start:
             raise ValueError("end must be later than start")
+        if not (self.start <= self.best_time <= self.end):
+            raise ValueError("best_time must lie within [start, end]")
         return self
 
     model_config = ConfigDict(frozen=True)

@@ -1,4 +1,4 @@
-"""FastMCP server exposing Nadir's core astrophotography tools.
+"""FastMCP server exposing Nadir's astronomy capabilities.
 
 Run with:
     uv run nadir-mcp
@@ -9,32 +9,41 @@ Or register in Claude Desktop / any MCP client with:
         "nadir": { "command": "uv", "args": ["run", "nadir-mcp"] }
       }
     }
+
+Tool naming
+-----------
+All MCP tools are exposed under the ``nadir_*`` prefix to avoid collisions when
+hosted alongside other MCP servers.  The Python bindings keep their short names
+(``frame``, ``resolve_target`` …) for ergonomic in-process imports.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from collections.abc import Mapping
+from datetime import UTC, datetime
 from textwrap import dedent
-from typing import Any
+from typing import Any, Literal
 
 from fastmcp import FastMCP
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
-from nadir.core.framing.compose import compose_frame, compose_group_frame
-from nadir.core.framing.schemas import FrameGroupDescription
+from nadir.core.framing.compose import compose_frame as compose_frame_compose
+from nadir.core.framing.compose import compose_group_frame
+from nadir.core.framing.schemas import FrameDescription, FrameGroupDescription
 from nadir.core.framing.svg import render_svg
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
-from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import (
-    _target_from_opennc,
-)
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location, SolarTarget, TargetGroup
+from nadir.core.solar.schemas import SolarStatus
 from nadir.core.targets.catalog import (
     resolve_target as _resolve_target_core,
 )
+from nadir.core.targets.catalog import (
+    target_from_opennc,
+)
 from nadir.data.aliases import load_aliases, lookup_alias
-from nadir.data.featured import featured_for_season
+from nadir.data.featured import SeasonName, featured_for_season
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
 from nadir.planner.observability import compute_target_observability
@@ -60,8 +69,121 @@ from nadir.planner.service import (
 from nadir.planner.service import (
     get_ranked_targets as _planner_get_ranked_targets,
 )
+from nadir.profile import store
+from nadir.profile.schemas import (
+    CameraEntry,
+    EyepieceEntry,
+    LocationEntry,
+    ProfileMeta,
+    SetupEntry,
+    TelescopeEntry,
+)
 
 mcp: FastMCP = FastMCP("nadir")
+
+# ---------------------------------------------------------------------------
+# Tool annotation presets
+# ---------------------------------------------------------------------------
+# Per MCP best practices §"Tool Annotations".  Every Nadir tool is read-only
+# and idempotent; the only axis that varies is whether it touches external
+# services (openWorldHint).
+
+_OFFLINE_READ_ONLY: dict[str, bool] = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+_ONLINE_READ_ONLY: dict[str, bool] = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": True,
+}
+_OFFLINE_WRITE_ADDITIVE: dict[str, bool] = {
+    "readOnlyHint": False,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+_OFFLINE_WRITE_DESTRUCTIVE: dict[str, bool] = {
+    "readOnlyHint": False,
+    "destructiveHint": True,
+    "idempotentHint": False,
+    "openWorldHint": False,
+}
+
+
+# ---------------------------------------------------------------------------
+# Output models for compact tools (so MCP clients can introspect schemas)
+# ---------------------------------------------------------------------------
+
+
+class ImageScaleResult(BaseModel):
+    """Result of ``nadir_compute_image_scale``."""
+
+    scale_arcsec_per_px: float = Field(gt=0)
+    model_config = ConfigDict(frozen=True)
+
+
+class FieldOfViewResult(BaseModel):
+    """Result of ``nadir_compute_fov``."""
+
+    width_deg: float = Field(gt=0)
+    height_deg: float = Field(gt=0)
+    model_config = ConfigDict(frozen=True)
+
+
+class SamplingCheckResult(BaseModel):
+    """Result of ``nadir_check_sampling``."""
+
+    scale_arcsec_per_px: float = Field(gt=0)
+    nyquist_seeing_arcsec: float = Field(gt=0)
+    verdict: str = Field(description='"undersampled" | "well-sampled" | "oversampled"')
+    model_config = ConfigDict(frozen=True)
+
+
+class FrameWithSvg(FrameDescription):
+    """Single-target framing description plus optional SVG overlay."""
+
+    svg: str | None = None
+
+
+class FrameGroupWithSvg(FrameGroupDescription):
+    """Group framing description plus optional SVG overlay."""
+
+    svg: str | None = None
+
+
+class ResolvedTarget(BaseModel):
+    """Discriminated payload returned by ``nadir_resolve_target``.
+
+    ``kind`` is ``"single"`` for :class:`SolarTarget` or :class:`DeepSkyTarget`,
+    and ``"group"`` for :class:`TargetGroup`.  The remaining fields mirror the
+    resolved object's model fields.
+    """
+
+    kind: str = Field(description='"single" | "group"')
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+
+class PaginatedRankedTargets(BaseModel):
+    """Paginated wrapper around :class:`RankedTargetsResponse`."""
+
+    location: Location
+    window: TimeWindow
+    overview: NightOverviewModel
+    targets: list[Any] = Field(description="Page of RankedTarget items.")
+    total_count: int = Field(ge=0, description="Total ranked targets before paging.")
+    offset: int = Field(ge=0, description="Offset of this page within the ranked list.")
+    has_more: bool
+    next_offset: int | None = None
+    model_config = ConfigDict(frozen=True)
+
+
+# ---------------------------------------------------------------------------
+# Capability + workflow markdown blobs
+# ---------------------------------------------------------------------------
 
 
 def _capabilities_markdown() -> str:
@@ -69,37 +191,86 @@ def _capabilities_markdown() -> str:
         """
         # Nadir MCP capabilities
 
-        Nadir is an astronomy planning and framing capability server.
+        Nadir is an astronomy planning and framing capability server.  All
+        calculation tools are read-only and idempotent; ``openWorldHint`` is
+        true only for tools that hit live feeds (Nominatim, Open-Meteo, NOAA
+        SWPC).  Profile tools write the user's local config but never reach
+        the network.
 
-        ## What Nadir can do today
+        ## What Nadir can do
 
-        - Resolve a human place name into a structured observing site with elevation
-        - Compute image scale
-        - Compute field of view
-        - Evaluate sampling against expected seeing
-        - Fetch current solar activity from NOAA SWPC
-        - Build a solar framing description and optional SVG
+        - Resolve human place names into structured observing sites with elevation
+        - Resolve target names (catalog IDs, Messier, folk-name aliases, "Sun")
+          to discriminated single | group payloads
+        - Compute image scale, field of view, and sampling verdicts
+        - Snapshot current solar activity from NOAA SWPC
+        - Compose framing descriptions (FOV-on-target) for the Sun and deep-sky
+          objects, with optional SVG previews
+        - Compose group framing for folk-name multi-object groups (e.g. "Leo
+          Triplet") with bounding box and per-member positions
+        - Build full night-session plans: night overview, ranked targets,
+          observability curves, and fallbacks
+        - Maintain a persistent **user profile** (locations, telescopes,
+          cameras, eyepieces, setups) with defaults; all calc tools accept
+          shorthand (slug | dict | omitted-uses-default)
 
-        ## Surface philosophy
+        ## Tools (all prefixed ``nadir_``)
 
-        - Tools are the executable astronomy interface
-        - Resources document schemas and workflows
-        - Prompts provide user-invoked workflows for hosts
+        Imaging math (offline, deterministic):
 
-        ## Current canonical tools
+        - ``nadir_compute_image_scale(focal_mm, pixel_um)``
+        - ``nadir_compute_fov(focal_mm, sensor_width_mm, sensor_height_mm)``
+        - ``nadir_check_sampling(focal_mm, pixel_um, expected_seeing_arcsec)``
 
-        - `resolve_place(query)`
-        - `image_scale(focal_mm, pixel_um)`
-        - `field_of_view(focal_mm, sensor_width_mm, sensor_height_mm)`
-        - `sampling_check(focal_mm, pixel_um, expected_seeing_arcsec)`
-        - `sun_now()`
-        - `frame(target, location, equipment, when, seeing_arcsec, include_svg)`
+        Resolution & live feeds:
 
-        ## Night-planner tools
+        - ``nadir_resolve_place(query)`` — geocode + elevation
+        - ``nadir_resolve_target(name)`` — discriminated single | group
+        - ``nadir_get_sun_now()`` — NOAA SWPC snapshot
 
-        - `night_overview(...)`
-        - `rank_targets(...)`
-        - `build_session_plan(...)`
+        Framing (accept shorthand):
+
+        - ``nadir_compose_frame(target, when, [location], [setup], [components])``
+        - ``nadir_compose_frame_group(group_name, when, [location], [setup], [components])``
+
+        Night planning (accept shorthand):
+
+        - ``nadir_get_night_overview(start, end, [location])``
+        - ``nadir_rank_targets(start, end, [location], [setup|components], [offset], [prefs])``
+        - ``nadir_build_session_plan(start, end, [location], [setup|components], [preferences])``
+        - ``nadir_target_observability(target, start, end, [location], [setup|components])``
+
+        User profile — CRUD:
+
+        - ``nadir_save_location / telescope / camera / eyepiece / setup``
+        - ``nadir_remove_location / telescope / camera / eyepiece / setup``
+
+        User profile — defaults:
+
+        - ``nadir_set_default_location(slug | None)``
+        - ``nadir_set_default_imaging_setup(slug | None)``
+        - ``nadir_set_default_visual_setup(slug | None)``
+
+        User profile — assistance:
+
+        - ``nadir_register_missing(kind, hint)`` — pre-filled payload (location
+          auto-geocoded) or skeleton for the host to fill from WebSearch + user
+        - ``nadir_describe_profile_entry(kind)`` — JSON Schema introspection
+
+        ## Resources
+
+        - ``nadir://docs/capabilities`` — this document
+        - ``nadir://docs/profile-usage`` — assistant guide for profile workflows
+        - ``nadir://docs/night-planning-playbook`` — host workflow guide
+        - ``nadir://schemas/equipment-profile`` — Equipment example
+        - ``nadir://schemas/session-preferences`` — SessionPreferences example
+        - ``nadir://schemas/session-request`` — SessionRequest example
+        - ``nadir://catalog/featured-targets/{season}`` — curated DSO list per season
+        - ``nadir://catalog/aliases`` — folk-name alias catalog
+        - ``nadir://user/profile`` — defaults + schema_version
+        - ``nadir://user/locations`` — saved observing sites
+        - ``nadir://user/telescopes``, ``nadir://user/cameras``, ``nadir://user/eyepieces``
+        - ``nadir://user/setups`` — saved gear combinations
         """
     ).strip()
 
@@ -120,13 +291,14 @@ def _night_planning_playbook_markdown() -> str:
            - moon tolerance
            - minimum altitude
            - number of targets
-        5. If the place is textual, call `resolve_place`
-        6. Normalize the request using `nadir://schemas/session-request`
+        5. If the place is textual, call ``nadir_resolve_place``
+        6. Normalize the request using ``nadir://schemas/session-request``
         7. Call:
-           - `night_overview`
-           - `rank_targets`
-           - `build_session_plan`
-           - optionally `frame` for finalists
+           - ``nadir_get_night_overview``
+           - ``nadir_rank_targets`` (paginate with ``offset`` if needed)
+           - ``nadir_build_session_plan``
+           - optionally ``nadir_compose_frame`` / ``nadir_compose_frame_group``
+             for finalists
 
         ## Async orchestration guidance
 
@@ -134,8 +306,8 @@ def _night_planning_playbook_markdown() -> str:
 
         - run independent feed lookups concurrently
         - keep dependent calls sequential
-        - prefer one composed planning tool when the same 3-4 step chain is always
-          required for a good answer
+        - prefer one composed planning tool when the same 3-4 step chain is
+          always required for a good answer
         """
     ).strip()
 
@@ -184,6 +356,11 @@ def _session_request_example() -> str:
         "preferences": json.loads(_session_preferences_example()),
     }
     return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Resources
+# ---------------------------------------------------------------------------
 
 
 @mcp.resource(
@@ -267,10 +444,16 @@ async def featured_targets_resource(season: str) -> str:
         JSON with keys ``season`` (str) and ``targets`` (list of DeepSkyTarget).
 
     Raises:
-        KeyError: If *season* is not a valid season name.
+        ValueError: If *season* is not a valid season name.  The message lists
+            the accepted values.
     """
-    ids = featured_for_season(season)  # type: ignore[arg-type]  # raises KeyError if invalid
-    targets = [_target_from_opennc(i) for i in ids]
+    valid: tuple[SeasonName, ...] = ("spring", "summer", "autumn", "winter")
+    if season not in valid:
+        raise ValueError(
+            f"Unknown season {season!r}. Valid values: {', '.join(valid)}."
+        )
+    ids = featured_for_season(season)
+    targets = [target_from_opennc(i) for i in ids]
     return json.dumps(
         {"season": season, "targets": [t.model_dump(mode="json") for t in targets]},
         indent=2,
@@ -299,6 +482,11 @@ async def aliases_resource() -> str:
         {"aliases": [a.model_dump(mode="json") for a in aliases.values()]},
         indent=2,
     )
+
+
+# ---------------------------------------------------------------------------
+# Prompts
+# ---------------------------------------------------------------------------
 
 
 @mcp.prompt(
@@ -331,15 +519,17 @@ def plan_night_session(
            - visual vs imaging mode
            - target classes or priorities
            - constraints such as moon tolerance, minimum altitude, and max targets
-        2. If the destination is textual rather than already structured, call `resolve_place`.
+        2. If the destination is textual rather than already structured, call
+           ``nadir_resolve_place``.
         3. Normalize the planning request to match the session-request schema.
-        4. Use `night_overview`, `rank_targets`, and `build_session_plan` for the
-           final recommendation.
+        4. Use ``nadir_get_night_overview``, ``nadir_rank_targets``, and
+           ``nadir_build_session_plan`` for the final recommendation.
 
         When discussing tool orchestration:
         - use async/concurrent calls only for independent lookups
         - keep dependent calls sequential
-        - prefer one composed planning tool when the same multi-step chain is always required
+        - prefer one composed planning tool when the same multi-step chain is
+          always required
         """
     ).strip()
 
@@ -376,7 +566,16 @@ def plan_night_session(
     ]
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Imaging math tools (offline, pure)
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_compute_image_scale",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=ImageScaleResult.model_json_schema(),
+)
 def image_scale(focal_mm: float, pixel_um: float) -> dict[str, float]:
     """Compute image scale in arcseconds per pixel.
 
@@ -390,7 +589,11 @@ def image_scale(focal_mm: float, pixel_um: float) -> dict[str, float]:
     return {"scale_arcsec_per_px": compute_image_scale(focal_mm, pixel_um)}
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_compute_fov",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FieldOfViewResult.model_json_schema(),
+)
 def field_of_view(
     focal_mm: float,
     sensor_width_mm: float,
@@ -410,7 +613,11 @@ def field_of_view(
     return {"width_deg": width_deg, "height_deg": height_deg}
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_check_sampling",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=SamplingCheckResult.model_json_schema(),
+)
 def sampling_check(
     focal_mm: float,
     pixel_um: float,
@@ -436,7 +643,16 @@ def sampling_check(
     }
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Live-feed tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_get_sun_now",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=SolarStatus.model_json_schema(),
+)
 async def sun_now() -> dict[str, Any]:
     """Snapshot of current solar activity from NOAA SWPC.
 
@@ -450,7 +666,11 @@ async def sun_now() -> dict[str, Any]:
     return status.model_dump(mode="json")
 
 
-@mcp.tool
+@mcp.tool(
+    name="nadir_resolve_place",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=Location.model_json_schema(),
+)
 async def resolve_place(query: str) -> dict[str, Any]:
     """Geocode a place name to a Location with elevation.
 
@@ -468,7 +688,16 @@ async def resolve_place(query: str) -> dict[str, Any]:
     return location.model_dump(mode="json")
 
 
-@mcp.tool
+# ---------------------------------------------------------------------------
+# Resolution & framing tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_resolve_target",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=ResolvedTarget.model_json_schema(),
+)
 async def resolve_target(name: str) -> dict[str, Any]:
     """Resolve a target name to structured data.
 
@@ -490,89 +719,93 @@ async def resolve_target(name: str) -> dict[str, Any]:
     return {"kind": "single", **res.model_dump(mode="json")}
 
 
-@mcp.tool
-async def frame(
+@mcp.tool(
+    name="nadir_compose_frame",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FrameWithSvg.model_json_schema(),
+)
+async def compose_frame(
     target: str,
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     when: AwareDatetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     seeing_arcsec: float = 2.0,
     include_svg: bool = True,
 ) -> dict[str, Any]:
     """Compose a target framing description (FOV-on-target) with optional SVG.
 
-    Sprint 2 v0 supports target='Sun' (case-insensitive). Other targets raise
-    NotImplementedError pointing at the Sprint that adds them (2.5 for
-    lunar / planetary, 3+ for deep-sky).
+    Supports the Sun and deep-sky objects. For folk-name groups (e.g. "Leo
+    Triplet") use ``nadir_compose_frame_group``.
 
-    Args:
-        target: Target name; resolved via core.targets.catalog.resolve_target.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, bortle).
-        equipment: Serialised Equipment dict (telescope, focal_length_mm,
-            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
-            barlow). Note focal_length_mm is the BASE telescope focal; the
-            effective length used internally is focal_length_mm * barlow.
-        when: UTC-aware ISO 8601 datetime. Naive datetimes are rejected at
-            validation time — pass an offset (e.g. ``2026-08-12T17:00:00Z``).
-        seeing_arcsec: Expected FWHM seeing for the sampling check.
-        include_svg: When True (default), the response includes a 'svg' key
-            with the rendered SVG string.
+    Equipment shorthand:
+        - ``setup=<slug>`` expands a saved combination from your profile.
+        - ``telescope`` / ``camera`` / ``barlow`` / ``reducer`` / ``filters``
+          override individual components inline.
+        - Omitting both falls back to ``default_imaging_setup``.
+
+    Location shorthand:
+        - ``location`` may be a dict, a slug, or omitted (uses ``default_location``).
 
     Returns:
-        Dict with FrameDescription fields plus optional 'svg'.
+        FrameDescription fields plus optional 'svg' overlay.
     """
     target_obj = _resolve_target_core(target)
     if isinstance(target_obj, TargetGroup):
         raise ValueError(
-            f"{target!r} resolves to a group of {len(target_obj.members)} targets. "
-            "Use frame_group instead."
+            f"{target!r} resolves to a group of {len(target_obj.members)} "
+            f"targets. Use nadir_compose_frame_group instead."
         )
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
+    if not isinstance(target_obj, SolarTarget | DeepSkyTarget):
+        raise NotImplementedError(
+            f"{target!r} resolved to {type(target_obj).__name__}, which is "
+            f"not yet supported by nadir_compose_frame (Sprint 4)."
+        )
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=None,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode="imaging",
+    )
     target_pos = compute_target_position(target_obj, loc, when)
-    frame_desc = compose_frame(target_pos, eq, seeing_arcsec=seeing_arcsec)
+    frame_desc = compose_frame_compose(target_pos, eq, seeing_arcsec=seeing_arcsec)
     payload = frame_desc.model_dump(mode="json")
     if include_svg:
         payload["svg"] = render_svg(frame_desc)
     return payload
 
 
-@mcp.tool(output_schema=FrameGroupDescription.model_json_schema())
-async def frame_group(
+@mcp.tool(
+    name="nadir_compose_frame_group",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=FrameGroupWithSvg.model_json_schema(),
+)
+async def compose_frame_group(
     group_name: str,
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     when: AwareDatetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     seeing_arcsec: float = 2.0,
     include_svg: bool = True,
 ) -> dict[str, Any]:
-    """Compose a framing description for a folk-name group of DSO targets with optional SVG.
+    """Compose a group framing description (multi-object folk groups).
 
-    Use this tool when a folk name (e.g. "Leo Triplet", "Markarian's Chain") refers to
-    a multi-member group of objects that you want to frame together.  For single-object
-    targets use ``frame`` instead.
-
-    Args:
-        group_name: Folk name of the group, e.g. "Leo Triplet".  Case-insensitive;
-            resolved via the Nadir alias catalog.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, bortle).
-        equipment: Serialised Equipment dict (telescope, focal_length_mm,
-            aperture_mm, camera, pixel_um, sensor_width_mm, sensor_height_mm,
-            barlow).
-        when: UTC-aware ISO 8601 datetime.  Naive datetimes are rejected at
-            validation time — pass an offset (e.g. ``2027-03-15T01:30:00Z``).
-        seeing_arcsec: Expected FWHM seeing for the sampling check.
-        include_svg: When True (default), the response includes a 'svg' key
-            with the rendered SVG string.
-
-    Returns:
-        Dict with FrameGroupDescription fields plus optional 'svg'.
+    Equipment + location shorthand identical to ``nadir_compose_frame``.
+    Always assumes mode='imaging' (no eyepiece can frame a multi-object group).
 
     Raises:
         ValueError: If the group name is unknown, or if it maps to a
-            single-target alias (use ``frame`` for those).
+            single-target alias (use ``nadir_compose_frame`` for those).
     """
     alias = lookup_alias(group_name)
     if alias is None:
@@ -581,12 +814,18 @@ async def frame_group(
         )
     if len(alias.members) == 1:
         raise ValueError(
-            f"{group_name!r} is a single-target alias. Use frame instead."
+            f"{group_name!r} is a single-target alias. Use "
+            f"nadir_compose_frame instead."
         )
-    members = tuple(_target_from_opennc(oid) for oid in alias.members)
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=None,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode="imaging",
+    )
+    members = tuple(target_from_opennc(oid) for oid in alias.members)
     group = TargetGroup(name=alias.display_name, members=members)
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
     gp = compute_group_position(group, loc, when)
     desc = compose_group_frame(gp, eq, seeing_arcsec=seeing_arcsec)
     payload = desc.model_dump(mode="json")
@@ -595,135 +834,806 @@ async def frame_group(
     return payload
 
 
-@mcp.tool(output_schema=NightOverviewModel.model_json_schema())
+# ---------------------------------------------------------------------------
+# Night-planning tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_get_night_overview",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=NightOverviewModel.model_json_schema(),
+)
 async def night_overview(
-    location: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
 ) -> dict[str, Any]:
     """Summarize darkness, Moon, and weather for one observing window.
 
-    Args:
-        location: Serialized Location dict (name, latitude, longitude,
-            elevation_m, optional bortle).
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-
-    Returns:
-        Structured night overview with astronomical darkness, Moon state,
-        weather summary, and an overall quality rating.
+    Location shorthand: dict, slug, or omitted (uses default_location).
     """
-    loc = Location.model_validate(location)
+    from nadir.profile.resolve import resolve_location_only
+    loc = resolve_location_only(location)
     window = TimeWindow(start=start, end=end)
     overview = await _planner_get_night_overview(loc, window)
     return overview.model_dump(mode="json")
 
 
-@mcp.tool(output_schema=RankedTargetsResponse.model_json_schema())
+@mcp.tool(
+    name="nadir_rank_targets",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=PaginatedRankedTargets.model_json_schema(),
+)
 async def rank_targets(
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     preferences: dict[str, Any] | None = None,
+    offset: int = 0,
 ) -> dict[str, Any]:
     """Rank curated night-sky targets for a site, window, and setup.
 
-    Args:
-        location: Serialized Location dict.
-        equipment: Serialized Equipment dict.
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        preferences: Optional SessionPreferences-like dict. When omitted,
-            defaults to imaging mode, efficient pacing, medium moon tolerance,
-            30° minimum altitude, and up to 4 targets.
-
-    Returns:
-        Structured response with the computed night overview and a ranked list
-        of curated targets including scores, reasons, and warnings.
+    Location + equipment shorthand identical to ``nadir_compose_frame``.
     """
-    loc = Location.model_validate(location)
-    eq = Equipment.model_validate(equipment)
-    window = TimeWindow(start=start, end=end)
+    if offset < 0:
+        raise ValueError(f"offset must be >= 0, got {offset}.")
     prefs = SessionPreferences.model_validate(preferences or {})
-    ranked = await _planner_get_ranked_targets(loc, window, eq, prefs)
-    return ranked.model_dump(mode="json")
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode=prefs.mode,
+    )
+    window = TimeWindow(start=start, end=end)
+    full: RankedTargetsResponse = await _planner_get_ranked_targets(loc, window, eq, prefs)
+    total = len(full.targets)
+    limit = prefs.max_targets
+    page = list(full.targets[offset : offset + limit])
+    has_more = offset + limit < total
+    next_offset = offset + limit if has_more else None
+    return {
+        "location": full.location.model_dump(mode="json"),
+        "window": full.window.model_dump(mode="json"),
+        "overview": full.overview.model_dump(mode="json"),
+        "targets": [t.model_dump(mode="json") for t in page],
+        "total_count": total,
+        "offset": offset,
+        "has_more": has_more,
+        "next_offset": next_offset,
+    }
 
 
-@mcp.tool(output_schema=SessionPlanModel.model_json_schema())
+@mcp.tool(
+    name="nadir_build_session_plan",
+    annotations=_ONLINE_READ_ONLY,
+    output_schema=SessionPlanModel.model_json_schema(),
+)
 async def build_session_plan(
-    location: dict[str, Any],
-    equipment: dict[str, Any],
     start: datetime,
     end: datetime,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     preferences: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a structured observing plan for a single night window.
 
-    Args:
-        location: Serialized Location dict.
-        equipment: Serialized Equipment dict.
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        preferences: Optional SessionPreferences-like dict.
-
-    Returns:
-        Structured session plan with overview, scheduled targets, alternatives,
-        and planning notes.
+    Location + equipment shorthand. See ``nadir_compose_frame`` for details.
     """
+    prefs = SessionPreferences.model_validate(preferences or {})
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location, setup=setup,
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer, filters=filters,
+        required_mode=prefs.mode,
+    )
     request = SessionRequest(
-        location=Location.model_validate(location),
+        location=loc,
         window=TimeWindow(start=start, end=end),
-        equipment=Equipment.model_validate(equipment),
-        preferences=SessionPreferences.model_validate(preferences or {}),
+        equipment=eq,
+        preferences=prefs,
     )
     plan = await _planner_build_session_plan(request)
     return plan.model_dump(mode="json")
 
 
-@mcp.tool(output_schema=TargetObservabilityResponse.model_json_schema())
+@mcp.tool(
+    name="nadir_target_observability",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=TargetObservabilityResponse.model_json_schema(),
+)
 async def target_observability(
     target: str,
-    location: dict[str, Any],
     start: datetime,
     end: datetime,
-    equipment: dict[str, Any] | None = None,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    eyepiece: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
     min_altitude_deg: float = 30.0,
 ) -> dict[str, Any]:
     """Compute a detailed observability report for a target or target group.
 
-    Samples the target's altitude/azimuth track at 5-minute intervals across the
-    given window and returns an altitude curve, culmination time, minutes above the
-    minimum altitude, moon separation at culmination, derived physical metrics (for
-    deep-sky targets), framing fit (when equipment is provided), and an overall
-    observability rating.
-
-    Args:
-        target: Target name; resolved via the Nadir catalog.  Examples: ``"Sun"``,
-            ``"M 31"``, ``"Leo Triplet"``.
-        location: Serialised Location dict (name, latitude, longitude,
-            elevation_m, optional bortle).
-        start: Start of the observing window; must be timezone-aware.
-        end: End of the observing window; must be later than start.
-        equipment: Optional serialised Equipment dict.  When provided, a framing
-            fit score and label are computed for single deep-sky targets.
-        min_altitude_deg: Altitude threshold in degrees for counting observable
-            time (default 30°).
-
-    Returns:
-        Structured observability report with altitude curve, culmination, moon
-        separation, derived metrics, framing fit, and overall rating.
-
-    Raises:
-        ValueError / TargetNotFoundError: When the target name cannot be resolved.
-        NotImplementedError: For lunar or planetary targets (Sprint 4).
+    Equipment is optional — when provided, framing-fit metrics are added.
+    Location shorthand identical to other tools.
     """
     resolved = _resolve_target_core(target)
-    loc = Location.model_validate(location)
+    from nadir.profile.resolve import resolve_location_only, resolve_observation_context
+    loc = resolve_location_only(location)
     win = TimeWindow(start=start, end=end)
-    eq = Equipment.model_validate(equipment) if equipment is not None else None
+    any_equipment_arg = any(x is not None for x in (
+        setup, telescope, camera, eyepiece, barlow, reducer, filters,
+    ))
+    eq: Equipment | None = None
+    if any_equipment_arg:
+        # Infer mode from explicit hint (eyepiece → visual; camera → imaging).
+        inferred_mode: Literal["visual", "imaging"] | None = None
+        if eyepiece is not None:
+            inferred_mode = "visual"
+        elif camera is not None:
+            inferred_mode = "imaging"
+        _, eq = resolve_observation_context(
+            location=location, setup=setup,
+            telescope=telescope, camera=camera, eyepiece=eyepiece,
+            barlow=barlow, reducer=reducer, filters=filters,
+            required_mode=inferred_mode,
+        )
     resp = compute_target_observability(resolved, loc, win, eq, min_altitude_deg)
     return resp.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------------------
+# Profile — save_* tools
+# ---------------------------------------------------------------------------
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+@mcp.tool(
+    name="nadir_save_location",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=LocationEntry.model_json_schema(),
+)
+async def save_location(
+    name: str,
+    latitude: float,
+    longitude: float,
+    elevation_m: float,
+    slug: str | None = None,
+    bortle: int | None = None,
+    sqm_mag_arcsec2: float | None = None,
+    horizon_obstruction_deg: float | None = None,
+    timezone: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Location in the user profile.
+
+    When to use:
+        After ``nadir_register_missing(kind="location", hint=...)`` returned a
+        payload and the user confirmed the data.
+
+    Slug behaviour:
+        - If ``slug`` is omitted, it is auto-generated from ``name`` (brand /
+          linguistic noise stripped; collisions resolved by ``-2``, ``-3`` …).
+        - If ``slug`` is provided, it is used verbatim.
+
+    Existing entries:
+        - With ``overwrite_existing=False`` (default), a duplicate slug raises
+          ``ProfileEntryExists`` so the agent can surface the conflict.
+        - With ``overwrite_existing=True``, the existing entry is replaced
+          atomically (a ``.bak`` of the previous file is kept).
+
+    Returns:
+        The saved entry as a dict including the resolved ``slug``.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_locations().keys()), kind="location")
+    entry = LocationEntry(
+        slug=slug, name=name,
+        latitude=latitude, longitude=longitude, elevation_m=elevation_m,
+        bortle=bortle, sqm_mag_arcsec2=sqm_mag_arcsec2,
+        horizon_obstruction_deg=horizon_obstruction_deg,
+        timezone=timezone, notes=notes,
+        created_at=_now(),
+    )
+    store.save_location(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_telescope",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=TelescopeEntry.model_json_schema(),
+)
+async def save_telescope(
+    name: str,
+    optical_design: str,
+    focal_mm: float,
+    aperture_mm: float,
+    slug: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Telescope in the user profile.
+
+    Use after gathering specs via WebSearch + user confirmation following a
+    ``nadir_register_missing(kind="telescope", ...)``.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_telescopes().keys()), kind="telescope")
+    entry = TelescopeEntry(
+        slug=slug, name=name,
+        optical_design=optical_design,  # type: ignore[arg-type]
+        focal_mm=focal_mm, aperture_mm=aperture_mm,
+        notes=notes, created_at=_now(),
+    )
+    store.save_telescope(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_camera",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=CameraEntry.model_json_schema(),
+)
+async def save_camera(
+    name: str,
+    sensor_type: str,
+    pixel_um: float,
+    sensor_width_mm: float,
+    sensor_height_mm: float,
+    slug: str | None = None,
+    resolution_x_px: int | None = None,
+    resolution_y_px: int | None = None,
+    cooled: bool | None = None,
+    read_noise_e: float | None = None,
+    full_well_e: int | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Camera in the user profile."""
+    if slug is None:
+        slug = store.slugify(name, set(store.load_cameras().keys()), kind="camera")
+    entry = CameraEntry(
+        slug=slug, name=name,
+        sensor_type=sensor_type,  # type: ignore[arg-type]
+        pixel_um=pixel_um,
+        sensor_width_mm=sensor_width_mm, sensor_height_mm=sensor_height_mm,
+        resolution_x_px=resolution_x_px, resolution_y_px=resolution_y_px,
+        cooled=cooled, read_noise_e=read_noise_e, full_well_e=full_well_e,
+        notes=notes, created_at=_now(),
+    )
+    store.save_camera(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_eyepiece",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=EyepieceEntry.model_json_schema(),
+)
+async def save_eyepiece(
+    name: str,
+    focal_mm: float,
+    afov_deg: float,
+    slug: str | None = None,
+    barrel_mm: float | None = None,
+    eye_relief_mm: float | None = None,
+    optical_design: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) an Eyepiece in the user profile."""
+    if slug is None:
+        slug = store.slugify(name, set(store.load_eyepieces().keys()), kind="eyepiece")
+    entry = EyepieceEntry(
+        slug=slug, name=name,
+        focal_mm=focal_mm, afov_deg=afov_deg,
+        barrel_mm=barrel_mm,
+        eye_relief_mm=eye_relief_mm,
+        optical_design=optical_design,
+        notes=notes, created_at=_now(),
+    )
+    store.save_eyepiece(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_save_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=SetupEntry.model_json_schema(),
+)
+async def save_setup(
+    name: str,
+    mode: str,
+    telescope: str,
+    slug: str | None = None,
+    camera: str | None = None,
+    eyepiece: str | None = None,
+    barlow: float = 1.0,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
+    mount: str | None = None,
+    coma_corrector: bool = False,
+    flattener: bool = False,
+    default_location: str | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) a Setup in the user profile.
+
+    The setup references telescope, camera/eyepiece, default_location by slug.
+    Those refs must already exist in the catalog at save time.
+    """
+    if slug is None:
+        slug = store.slugify(name, set(store.load_setups().keys()), kind="setup")
+    entry = SetupEntry(
+        slug=slug, name=name,
+        mode=mode,  # type: ignore[arg-type]
+        telescope=telescope, camera=camera, eyepiece=eyepiece,
+        barlow=barlow, reducer=reducer,
+        filters=filters or [],
+        mount=mount,
+        coma_corrector=coma_corrector, flattener=flattener,
+        default_location=default_location,
+        notes=notes, created_at=_now(),
+    )
+    store.save_setup(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------------------
+# Profile — remove_* tools
+# ---------------------------------------------------------------------------
+
+
+def _setups_referencing(field: str, slug: str) -> list[str]:
+    """Return list of setup slugs whose ``field`` equals ``slug``."""
+    return [
+        s.slug for s in store.load_setups().values()
+        if getattr(s, field, None) == slug
+    ]
+
+
+@mcp.tool(
+    name="nadir_remove_location",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_location(slug: str) -> dict[str, Any]:
+    """Remove a Location from the user profile.
+
+    Fails listing dependent setups if any reference this location as their
+    ``default_location``. The agent should ask the user how to proceed: edit
+    the dependent setups, or remove them too.
+    """
+    dependents = _setups_referencing("default_location", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove location '{slug}': referenced as default_location "
+            f"by setups: {', '.join(dependents)}. Edit those setups or remove "
+            f"them first."
+        )
+    removed = store.remove_location(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_telescope",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_telescope(slug: str) -> dict[str, Any]:
+    """Remove a Telescope. Fails if any setup references it."""
+    dependents = _setups_referencing("telescope", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove telescope '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_telescope(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_camera",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_camera(slug: str) -> dict[str, Any]:
+    """Remove a Camera. Fails if any setup references it."""
+    dependents = _setups_referencing("camera", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove camera '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_camera(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_eyepiece",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_eyepiece(slug: str) -> dict[str, Any]:
+    """Remove an Eyepiece. Fails if any setup references it."""
+    dependents = _setups_referencing("eyepiece", slug)
+    if dependents:
+        raise ValueError(
+            f"Cannot remove eyepiece '{slug}': used by setups: "
+            f"{', '.join(dependents)}. Edit or remove those setups first."
+        )
+    removed = store.remove_eyepiece(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_remove_setup",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_setup(slug: str) -> dict[str, Any]:
+    """Remove a Setup. No cascading effects."""
+    removed = store.remove_setup(slug)
+    return removed.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------------------
+# Profile — set_default_* tools
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="nadir_set_default_location",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_location(slug: str | None) -> dict[str, Any]:
+    """Set or clear the user's default observing location.
+
+    Passing ``slug=None`` clears the default.
+    """
+    if slug is not None:
+        locations = store.load_locations()
+        if slug not in locations:
+            raise store.ProfileEntryNotFound(
+                f"Location '{slug}' not in profile. Available: {sorted(locations)}"
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_location": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_set_default_imaging_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_imaging_setup(slug: str | None) -> dict[str, Any]:
+    """Set or clear the default imaging setup.  ``slug=None`` clears."""
+    if slug is not None:
+        setups = store.load_setups()
+        if slug not in setups:
+            raise store.ProfileEntryNotFound(
+                f"Setup '{slug}' not in profile. Available: {sorted(setups)}"
+            )
+        if setups[slug].mode != "imaging":
+            raise ValueError(
+                f"Setup '{slug}' has mode='{setups[slug].mode}', cannot be "
+                f"used as default_imaging_setup."
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_imaging_setup": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_set_default_visual_setup",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=ProfileMeta.model_json_schema(),
+)
+async def set_default_visual_setup(slug: str | None) -> dict[str, Any]:
+    """Set or clear the default visual setup.  ``slug=None`` clears."""
+    if slug is not None:
+        setups = store.load_setups()
+        if slug not in setups:
+            raise store.ProfileEntryNotFound(
+                f"Setup '{slug}' not in profile. Available: {sorted(setups)}"
+            )
+        if setups[slug].mode != "visual":
+            raise ValueError(
+                f"Setup '{slug}' has mode='{setups[slug].mode}', cannot be "
+                f"used as default_visual_setup."
+            )
+    meta = store.load_profile()
+    updated = meta.model_copy(update={"default_visual_setup": slug})
+    store.save_profile(updated)
+    return updated.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------------------
+# Profile — assistance tools
+# ---------------------------------------------------------------------------
+
+_PROFILE_SCHEMAS: dict[str, type[BaseModel]] = {
+    "location": LocationEntry,
+    "telescope": TelescopeEntry,
+    "camera": CameraEntry,
+    "eyepiece": EyepieceEntry,
+    "setup": SetupEntry,
+}
+
+
+@mcp.tool(
+    name="nadir_register_missing",
+    annotations={
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,  # conservative: location hits the network
+    },
+)
+async def register_missing(kind: str, hint: str) -> dict[str, Any]:
+    """Produce a pre-filled or skeleton payload for a profile entry the agent
+    is about to create.
+
+    When to use this:
+        Whenever the user mentions a location/telescope/camera/eyepiece/setup
+        that does not appear in ``nadir://user/<entity>``. Always before
+        ``nadir_save_*``, never after.
+
+    What you get back:
+        - kind="location": a geocoded payload (latitude, longitude, elevation_m,
+          name) ready to confirm with the user and pass to nadir_save_location.
+        - other kinds: a skeleton with name=hint and JSON Schema metadata under
+          ``_schema`` so the host knows what to ask the user.
+
+    The ``_needs_confirmation: true`` field signals that the agent should ask
+    the user to confirm before calling nadir_save_*.
+    """
+    if kind == "location":
+        location = await _places.resolve_place(hint)
+        slug_proposal = store.slugify(
+            location.name, set(store.load_locations().keys()), kind="location",
+        )
+        return {
+            "slug": slug_proposal,
+            "name": location.name,
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "elevation_m": location.elevation_m,
+            "bortle": location.bortle,
+            "_needs_confirmation": True,
+        }
+    if kind not in _PROFILE_SCHEMAS:
+        raise ValueError(
+            f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
+            f"eyepiece, setup."
+        )
+    model = _PROFILE_SCHEMAS[kind]
+    skeleton: dict[str, Any] = {"name": hint, "_needs_confirmation": True}
+    for field_name, field in model.model_fields.items():
+        if field_name in skeleton or field_name in ("slug", "created_at"):
+            continue
+        skeleton[field_name] = None if field.is_required() else field.default
+    skeleton["_schema"] = model.model_json_schema()
+    return skeleton
+
+
+@mcp.tool(
+    name="nadir_describe_profile_entry",
+    annotations=_OFFLINE_READ_ONLY,
+)
+def describe_profile_entry(kind: str) -> dict[str, Any]:
+    """Return the JSON Schema of a profile entry kind.
+
+    Use this to introspect required fields, types, and constraints before
+    walking the user through a complex save (e.g. camera with read_noise_e,
+    full_well_e, etc.).
+    """
+    if kind not in _PROFILE_SCHEMAS:
+        raise ValueError(
+            f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
+            f"eyepiece, setup."
+        )
+    return _PROFILE_SCHEMAS[kind].model_json_schema()
+
+
+# ---------------------------------------------------------------------------
+# Profile — user/* resources
+# ---------------------------------------------------------------------------
+
+
+def _entries_payload(entries: Mapping[str, BaseModel]) -> str:
+    """Build the JSON payload for a user/<entity> resource."""
+    return json.dumps(
+        {
+            "schema_version": store.CURRENT_SCHEMA_VERSION,
+            "entries": [e.model_dump(mode="json") for e in entries.values()],
+        },
+        indent=2,
+    )
+
+
+@mcp.resource(
+    "nadir://user/profile",
+    name="User profile defaults",
+    title="User profile defaults",
+    description="The user's profile metadata (schema_version + default location/setups).",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_profile_resource() -> str:
+    return json.dumps(store.load_profile().model_dump(mode="json"), indent=2)
+
+
+@mcp.resource(
+    "nadir://user/locations",
+    name="User observing locations",
+    title="User observing locations",
+    description="List of the user's saved observing sites.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_locations_resource() -> str:
+    return _entries_payload(store.load_locations())
+
+
+@mcp.resource(
+    "nadir://user/telescopes",
+    name="User telescopes",
+    title="User telescopes",
+    description="List of the user's saved telescopes.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_telescopes_resource() -> str:
+    return _entries_payload(store.load_telescopes())
+
+
+@mcp.resource(
+    "nadir://user/cameras",
+    name="User cameras",
+    title="User cameras",
+    description="List of the user's saved cameras.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_cameras_resource() -> str:
+    return _entries_payload(store.load_cameras())
+
+
+@mcp.resource(
+    "nadir://user/eyepieces",
+    name="User eyepieces",
+    title="User eyepieces",
+    description="List of the user's saved eyepieces.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_eyepieces_resource() -> str:
+    return _entries_payload(store.load_eyepieces())
+
+
+@mcp.resource(
+    "nadir://user/setups",
+    name="User setups",
+    title="User setups",
+    description="List of the user's saved gear combinations.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_setups_resource() -> str:
+    return _entries_payload(store.load_setups())
+
+
+def _profile_usage_markdown() -> str:
+    return dedent(
+        """
+        # How to use the Nadir user profile
+
+        This document is for the AI assistant orchestrating Nadir. Read it once
+        per session. Examples below are written in English; translate them to
+        whatever language the user is using when speaking with them.
+
+        ## On first session: detecting an empty profile
+
+        Read `nadir://user/profile` at session start. If `default_location` is
+        null AND `nadir://user/locations` is empty → the user is new.
+
+        Offer onboarding proactively in your first turn, but make it skippable:
+
+        > "It looks like this is your first session with Nadir. Want me to
+        >  register your usual observing site and gear now? Otherwise we can
+        >  pick it up as we go — I'll ask whenever something comes up."
+
+        ### If the user accepts → guided onboarding
+        1. Ask where they usually observe → `nadir_register_missing(kind="location", hint=<reply>)`
+           → confirm payload → `nadir_save_location`.
+        2. Ask "astrophotography, visual, or both?".
+        3. For each active mode: telescope → camera/eyepiece → setup.
+        4. Set defaults with `nadir_set_default_*`.
+        5. Summarise what was saved.
+
+        ### If the user declines → opportunistic capture
+        Answer their current question. Then, whenever profile-worthy facts
+        appear in conversation, offer a single targeted follow-up. Rules of
+        opportunistic capture:
+        - One follow-up at a time. Never bundle.
+        - After answering the user's actual request, not before.
+        - Skip if the user already declined for this entity this session.
+        - After two declines in a session, stop asking until next session.
+
+        | User says… | Offer |
+        |---|---|
+        | "tonight from Pedralba" | "Save Pedralba as one of your sites?" |
+        | "with my Newton 200/1000" | "Add this telescope to your profile?" |
+        | "using the ASI533MM" | "Register this camera in your profile?" |
+        | "I'd use the 21mm Ethos" | (same, eyepiece) |
+        | "as I always do" (combo) | "Save this combination as a setup?" |
+
+        ## Pattern: user mentions a known slug → just use it
+        Resolve via the resource. Don't call `register_missing`.
+
+        ## Pattern: user mentions an entity you don't recognise
+        1. Don't invent slugs.
+        2. Call `nadir_register_missing(kind=..., hint=<what the user said>)`.
+        3. For `location`, the response is auto-filled via geocoding; for the
+           others it's a skeleton — use WebSearch if needed to gather specs.
+        4. Show the filled payload in natural language. Ask "save it like this?".
+        5. On confirm, call `nadir_save_<kind>(...)`. Use the returned slug onwards.
+
+        ## Pattern: "like my setup but with X different"
+        Don't create a new setup. Pass the saved setup as base + inline override:
+
+            nadir_compose_frame(target=..., setup="newton-asi533", barlow=2.0, ...)
+
+        If the user later wants to keep the combo, call `nadir_save_setup`
+        explicitly.
+
+        ## Pattern: user asks something without specifying location/setup
+        - If `default_location` / `default_<mode>_setup` exists → use silently.
+        - Otherwise ask once and offer to set as default with `nadir_set_default_*`.
+
+        ## Pattern: delete something used by a setup
+        The remove will fail listing dependent setups. Show the list to the
+        user and ask whether to delete those setups too or modify them first.
+        Orchestrate explicitly. Never cascade silently.
+        """
+    ).strip()
+
+
+@mcp.resource(
+    "nadir://docs/profile-usage",
+    name="Profile usage guide",
+    title="Profile usage guide",
+    description="Assistant-facing guide for using the Nadir user profile.",
+    mime_type="text/markdown",
+    annotations={"audience": ["assistant"], "priority": 1.0},
+)
+def profile_usage_resource() -> str:
+    return _profile_usage_markdown()
 
 
 def main() -> None:
@@ -733,3 +1643,60 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Re-export to satisfy linters about apparently unused imports.
+__all__ = [
+    "FieldOfViewResult",
+    "FrameGroupWithSvg",
+    "FrameWithSvg",
+    "ImageScaleResult",
+    "PaginatedRankedTargets",
+    "ResolvedTarget",
+    "SamplingCheckResult",
+    "SeasonName",
+    "aliases_resource",
+    "build_session_plan",
+    "capabilities_resource",
+    "compose_frame",
+    "compose_frame_group",
+    "describe_profile_entry",
+    "equipment_profile_resource",
+    "featured_targets_resource",
+    "field_of_view",
+    "image_scale",
+    "main",
+    "mcp",
+    "night_overview",
+    "night_planning_playbook_resource",
+    "plan_night_session",
+    "profile_usage_resource",
+    "rank_targets",
+    "register_missing",
+    "remove_camera",
+    "remove_eyepiece",
+    "remove_location",
+    "remove_setup",
+    "remove_telescope",
+    "resolve_place",
+    "resolve_target",
+    "sampling_check",
+    "save_camera",
+    "save_eyepiece",
+    "save_location",
+    "save_setup",
+    "save_telescope",
+    "session_preferences_resource",
+    "session_request_resource",
+    "set_default_imaging_setup",
+    "set_default_location",
+    "set_default_visual_setup",
+    "sun_now",
+    "target_observability",
+    "user_cameras_resource",
+    "user_eyepieces_resource",
+    "user_locations_resource",
+    "user_profile_resource",
+    "user_setups_resource",
+    "user_telescopes_resource",
+]

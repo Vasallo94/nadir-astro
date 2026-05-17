@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from nadir.mcp.server import frame_group
+from nadir.mcp.server import compose_frame_group
 
 # ---------------------------------------------------------------------------
 # Shared constants
@@ -23,28 +23,14 @@ MAHON_DICT = {
 # The Leo Triplet bounding box is ~0.338° RA x ~0.598° Dec, which just fits
 # the bbox check (both dimensions < 0.647°).  However with a Barlow the group
 # does NOT fit.
-NEWTON_DICT = {
-    "telescope": "Newton 200/1000",
-    "focal_length_mm": 1000.0,
-    "aperture_mm": 200.0,
-    "camera": "ASI533MC",
-    "pixel_um": 3.76,
-    "sensor_width_mm": 11.3,
-    "sensor_height_mm": 11.3,
+NEWTON_TELESCOPE = {"focal_mm": 1000.0, "aperture_mm": 200.0, "name": "Newton 200/1000"}
+NEWTON_CAMERA = {
+    "pixel_um": 3.76, "sensor_width_mm": 11.3, "sensor_height_mm": 11.3, "name": "ASI533MC",
 }
 
 # Same scope + Barlow 2x → effective focal 2000mm, FOV ~0.324°.
 # Leo Triplet height 0.598° > 0.324° → group does NOT fit.
-NEWTON_BARLOW2_DICT = {
-    "telescope": "Newton 200/1000",
-    "focal_length_mm": 1000.0,
-    "aperture_mm": 200.0,
-    "camera": "ASI533MC",
-    "pixel_um": 3.76,
-    "sensor_width_mm": 11.3,
-    "sensor_height_mm": 11.3,
-    "barlow": 2.0,
-}
+BARLOW_2X = 2.0
 
 REFERENCE_TIME = datetime(2027, 3, 15, 1, 30, tzinfo=UTC)
 
@@ -59,10 +45,12 @@ class TestMcpFrameGroup:
         self, mini_opennc: None
     ) -> None:
         """Leo Triplet with Barlow 2x: group does not fit in FOV."""
-        response = await frame_group(
+        response = await compose_frame_group(
             group_name="Leo Triplet",
             location=MAHON_DICT,
-            equipment=NEWTON_BARLOW2_DICT,
+            telescope=NEWTON_TELESCOPE,
+            camera=NEWTON_CAMERA,
+            barlow=BARLOW_2X,
             when=REFERENCE_TIME,
         )
         assert response["group_position"]["group"]["name"] == "Leo Triplet"
@@ -74,11 +62,12 @@ class TestMcpFrameGroup:
     async def test_leo_triplet_native_focal_structure(
         self, mini_opennc: None
     ) -> None:
-        """frame_group returns all expected top-level keys for a valid group."""
-        response = await frame_group(
+        """compose_frame_group returns all expected top-level keys for a valid group."""
+        response = await compose_frame_group(
             group_name="Leo Triplet",
             location=MAHON_DICT,
-            equipment=NEWTON_DICT,
+            telescope=NEWTON_TELESCOPE,
+            camera=NEWTON_CAMERA,
             when=REFERENCE_TIME,
         )
         assert response["group_position"]["group"]["name"] == "Leo Triplet"
@@ -92,10 +81,11 @@ class TestMcpFrameGroup:
 
     async def test_include_svg_false_omits_svg(self, mini_opennc: None) -> None:
         """When include_svg=False, the response must not contain 'svg'."""
-        response = await frame_group(
+        response = await compose_frame_group(
             group_name="Leo Triplet",
             location=MAHON_DICT,
-            equipment=NEWTON_DICT,
+            telescope=NEWTON_TELESCOPE,
+            camera=NEWTON_CAMERA,
             when=REFERENCE_TIME,
             include_svg=False,
         )
@@ -104,20 +94,22 @@ class TestMcpFrameGroup:
     async def test_unknown_alias_errors(self, mini_opennc: None) -> None:
         """An unknown folk name raises ValueError with the queried name."""
         with pytest.raises(ValueError, match="Klingon"):
-            await frame_group(
+            await compose_frame_group(
                 group_name="Klingon Cluster",
                 location=MAHON_DICT,
-                equipment=NEWTON_DICT,
+                telescope=NEWTON_TELESCOPE,
+                camera=NEWTON_CAMERA,
                 when=REFERENCE_TIME,
             )
 
     async def test_singular_alias_rejected(self, mini_opennc: None) -> None:
         """A single-member alias (e.g. 'Andromeda Galaxy') must be rejected with 'frame'."""
         with pytest.raises(ValueError, match="single"):
-            await frame_group(
+            await compose_frame_group(
                 group_name="Andromeda Galaxy",
                 location=MAHON_DICT,
-                equipment=NEWTON_DICT,
+                telescope=NEWTON_TELESCOPE,
+                camera=NEWTON_CAMERA,
                 when=REFERENCE_TIME,
             )
 
@@ -126,10 +118,11 @@ class TestMcpFrameGroup:
     ) -> None:
         """The single-target error message should mention 'frame' as the correct tool."""
         with pytest.raises(ValueError) as exc:
-            await frame_group(
+            await compose_frame_group(
                 group_name="Andromeda Galaxy",
                 location=MAHON_DICT,
-                equipment=NEWTON_DICT,
+                telescope=NEWTON_TELESCOPE,
+                camera=NEWTON_CAMERA,
                 when=REFERENCE_TIME,
             )
         assert "frame" in str(exc.value)

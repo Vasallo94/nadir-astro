@@ -32,6 +32,8 @@ dependencies = [
     "typer>=0.15",
     "python-dotenv>=1.0",
     "fastmcp>=2.0",
+    "platformdirs>=4.0",
+    "tomli-w>=1.0",
 ]
 
 [project.optional-dependencies]

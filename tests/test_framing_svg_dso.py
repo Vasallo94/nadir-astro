@@ -20,7 +20,7 @@ from nadir.core.ephemeris.positions import compute_group_position, compute_targe
 from nadir.core.framing.compose import compose_frame, compose_group_frame
 from nadir.core.framing.svg import render_svg
 from nadir.core.schemas import Equipment, Location, TargetGroup
-from nadir.core.targets.catalog import _target_from_opennc, resolve_target
+from nadir.core.targets.catalog import resolve_target, target_from_opennc
 
 _FIXTURE_DIR = Path(__file__).parent / "fixtures" / "svg"
 
@@ -55,7 +55,7 @@ def test_dso_svg_byte_stable(
     request: pytest.FixtureRequest,
 ) -> None:
     eq: Equipment = request.getfixturevalue(equipment_fixture)
-    target = _target_from_opennc(target_id)
+    target = target_from_opennc(target_id)
     pos = compute_target_position(target, MAHON, REFERENCE_UTC)
     desc = compose_frame(pos, eq, seeing_arcsec=2.0)
     actual = render_svg(desc)

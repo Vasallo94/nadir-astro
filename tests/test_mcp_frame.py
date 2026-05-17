@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from pytest_httpx import HTTPXMock
 
-from nadir.mcp.server import frame, resolve_place
+from nadir.mcp.server import compose_frame, resolve_place
 
 _FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "feeds"
 _FIXTURE_DATE = "2026-04-26"
@@ -49,21 +49,16 @@ class TestMcpFrame:
             "longitude": 4.2658,
             "elevation_m": 16.0,
         }
-        equipment_dict = {
-            "telescope": "HelioStar 100Ha",
-            "focal_length_mm": 800.0,
-            "aperture_mm": 100.0,
-            "camera": "ASI432MM",
-            "pixel_um": 9.0,
-            "sensor_width_mm": 14.47,
-            "sensor_height_mm": 9.94,
-            "barlow": 5.0,
-        }
         when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
-        result = await frame(
+        result = await compose_frame(
             target="Sun",
             location=location_dict,
-            equipment=equipment_dict,
+            telescope={"focal_mm": 800.0, "aperture_mm": 100.0, "name": "HelioStar 100Ha"},
+            camera={
+                "pixel_um": 9.0, "sensor_width_mm": 14.47,
+                "sensor_height_mm": 9.94, "name": "ASI432MM",
+            },
+            barlow=5.0,
             when=when,
         )
         assert "target_position" in result
@@ -78,16 +73,16 @@ class TestMcpFrame:
         location_dict = {
             "name": "Mahón", "latitude": 39.8896, "longitude": 4.2658, "elevation_m": 16.0,
         }
-        equipment_dict = {
-            "telescope": "HelioStar", "focal_length_mm": 800.0, "aperture_mm": 100.0,
-            "camera": "ASI432MM", "pixel_um": 9.0, "sensor_width_mm": 14.47,
-            "sensor_height_mm": 9.94, "barlow": 1.0,
-        }
         when = datetime(2026, 8, 12, 12, 0, tzinfo=UTC)
-        result = await frame(
+        result = await compose_frame(
             target="Sun",
             location=location_dict,
-            equipment=equipment_dict,
+            telescope={"focal_mm": 800.0, "aperture_mm": 100.0, "name": "HelioStar"},
+            camera={
+                "pixel_um": 9.0, "sensor_width_mm": 14.47,
+                "sensor_height_mm": 9.94, "name": "ASI432MM",
+            },
+            barlow=1.0,
             when=when,
             include_svg=False,
         )
@@ -96,21 +91,22 @@ class TestMcpFrame:
     async def test_frame_rejects_group_with_actionable_error(
         self, mini_opennc: None
     ) -> None:
-        """frame() raises ValueError with 'frame_group' and member count when given a group."""
+        """compose_frame() raises ValueError with 'frame_group' and member count."""
         location_dict = {
             "name": "Maó", "latitude": 39.89, "longitude": 4.27, "elevation_m": 9.0,
         }
-        equipment_dict = {
-            "telescope": "Newton 200/1000", "focal_length_mm": 1000.0, "aperture_mm": 200.0,
-            "camera": "ASI533MC", "pixel_um": 3.76, "sensor_width_mm": 11.3,
-            "sensor_height_mm": 11.3,
-        }
         when = datetime(2027, 3, 15, 1, 30, tzinfo=UTC)
         with pytest.raises(ValueError) as exc:
-            await frame(
+            await compose_frame(
                 target="Leo Triplet",
                 location=location_dict,
-                equipment=equipment_dict,
+                telescope={
+                    "focal_mm": 1000.0, "aperture_mm": 200.0, "name": "Newton 200/1000",
+                },
+                camera={
+                    "pixel_um": 3.76, "sensor_width_mm": 11.3,
+                    "sensor_height_mm": 11.3, "name": "ASI533MC",
+                },
                 when=when,
             )
         msg = str(exc.value)

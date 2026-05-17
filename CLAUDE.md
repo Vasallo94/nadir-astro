@@ -83,12 +83,46 @@ and the [spec](./docs/superpowers/specs/2026-05-02-sprint-3-dso-design.md).
 - [x] 393 tests passing + 1 skipped, 13.67s. ruff + mypy --strict clean.
 - [x] astropy `iers.conf.auto_max_age = None` to tolerate stale predictive table when offline.
 
-## Next (Sprint 4 candidates)
+## Sprint 4 — DONE (user profile + shorthand resolution)
 
-- Lunar + planetary targets in `compute_target_position` and SVG renderer (close the `NotImplementedError` branches).
-- Equipment presets (`~/.nadir/equipment.toml`) for CLI ergonomics.
+Per [ADR-0005](./docs/adr/0005-profile-layer-and-user-state.md)
+and the [spec](./docs/superpowers/specs/2026-05-11-sprint-4-user-profile-design.md).
+
+- [x] New `nadir.profile` package: `schemas.py` (6 Pydantic models with
+      `frozen=True, extra="forbid"`), `store.py` (paths via `platformdirs`,
+      atomic write + `.bak`, schema_version guard, slugify), `resolve.py`
+      (`resolve_observation_context` + `resolve_location_only` with full
+      precedence + structured error taxonomy).
+- [x] File layout `${user_config_dir("nadir")}/{profile,locations,
+      telescopes,cameras,eyepieces,setups}.toml` with file-level
+      `schema_version` (currently 1).
+- [x] **BREAKING:** `equipment` dict parameter removed from
+      `nadir_compose_frame`, `nadir_compose_frame_group`,
+      `nadir_get_night_overview`, `nadir_rank_targets`,
+      `nadir_build_session_plan`, `nadir_target_observability`. All accept
+      `location: dict|str|None` and `setup|components` shorthand.
+- [x] 15 new MCP tools: 5 `nadir_save_*`, 5 `nadir_remove_*`, 3
+      `nadir_set_default_*`, `nadir_register_missing`,
+      `nadir_describe_profile_entry`.
+- [x] 7 new MCP resources: 6 `nadir://user/*` + 1
+      `nadir://docs/profile-usage` (assistant-facing guide with
+      onboarding + opportunistic-capture patterns).
+- [x] No new prompts; onboarding is proactive via the doc resource.
+- [x] Two defaults split by mode: `default_imaging_setup`,
+      `default_visual_setup`, plus `default_location`.
+- [x] Test isolation via `NADIR_PROFILE_DIR` env override + autouse
+      fixture; 508 tests pass + 1 skipped; mypy --strict + ruff clean.
+
+## Next (Sprint 5 candidates)
+
+- Lunar + planetary targets in `compute_target_position` and SVG renderer.
+- Mount-derived calculations (exposure max no-guiding, FWHM ⊕ guiding RMS,
+  alt-az field rotation) → promote `mounts.toml` to first-class entity.
+- Filters as entity (`filters.toml`) with bandpass-aware scoring.
+- `nadir_estimate_sky_brightness(lat, lon)` via Falchi 2016 atlas or VIIRS DNB.
+- `nadir_import_sky_brightness_survey(...)` for ingesting user SQM CSVs.
+- `nadir_rename_<entity>(old_slug, new_slug)` with reference propagation.
 - Pre-commit hooks + GitHub Actions CI.
-- Reconcile design spec markdown with implemented surface-brightness formula (semi-axes vs full extents).
 
 ## Sibling project
 

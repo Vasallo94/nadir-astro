@@ -50,3 +50,6 @@ Thumbs.db
 *.tiff
 data/raw/
 data/tmp/
+
+# AFP local spool (drafts pending human review/promotion)
+.afp/

@@ -134,6 +134,29 @@ class TestFetchSolarStatusParseErrors:
         with pytest.raises(FeedParseError):
             await fetch_solar_status()
 
+    async def test_latest_region_with_null_numeric_field_degrades_gracefully(
+        self, httpx_mock: HTTPXMock
+    ) -> None:
+        """A single malformed latest-day region should not block the snapshot."""
+        regions = _load_fixture("solar_regions")
+        latest_date = max(item["observed_date"] for item in regions)
+        broken = [
+            dict(item, number_spots=None)
+            if item["observed_date"] == latest_date
+            else item
+            for item in regions
+        ]
+        httpx_mock.add_response(url=_URL_SOLAR_REGIONS, json=broken)
+        httpx_mock.add_response(url=_URL_XRAYS, json=_load_fixture("goes_xrays"))
+        httpx_mock.add_response(url=_URL_KP, json=_load_fixture("planetary_k_index"))
+
+        status = await fetch_solar_status()
+
+        assert isinstance(status, SolarStatus)
+        assert status.active_regions == []
+        assert status.warnings
+        assert "solar_regions" in status.warnings[0]
+
 
 # --- transport errors --------------------------------------------------------
 

@@ -9,6 +9,7 @@ import pytest
 
 from nadir.mcp.server import (
     compose_frame,
+    sampling_check,
     save_camera,
     save_location,
     save_setup,
@@ -113,6 +114,19 @@ class TestComposeFrameShorthand:
                 when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
                 include_svg=False,
             )
+
+
+class TestSamplingCheckContract:
+    def test_sampling_check_reports_regime_and_assumption(self) -> None:
+        result = sampling_check(
+            focal_mm=800,
+            pixel_um=9,
+            expected_seeing_arcsec=3,
+            regime="lucky-imaging",
+        )
+
+        assert result["regime"] == "lucky-imaging"
+        assert "lucky" in result["assumption"]
 
 
 class TestBuildSessionPlanShorthand:

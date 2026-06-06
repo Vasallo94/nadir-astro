@@ -32,6 +32,14 @@ class TestEmptyProfileResources:
         payload = json.loads(await user_profile_resource())
         assert payload["default_location"] is None
         assert payload["schema_version"] == 1
+        assert payload["is_empty"] is True
+        assert payload["entity_counts"] == {
+            "locations": 0,
+            "telescopes": 0,
+            "cameras": 0,
+            "eyepieces": 0,
+            "setups": 0,
+        }
 
     async def test_locations_returns_empty_list(self) -> None:
         payload = json.loads(await user_locations_resource())
@@ -56,6 +64,14 @@ class TestPopulatedResources:
         payload = json.loads(await user_locations_resource())
         assert len(payload["entries"]) == 1
         assert payload["entries"][0]["slug"] == "pedralba"
+
+    async def test_profile_counts_after_save(self) -> None:
+        await save_location(
+            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+        )
+        payload = json.loads(await user_profile_resource())
+        assert payload["is_empty"] is False
+        assert payload["entity_counts"]["locations"] == 1
 
     async def test_setups_listing(self) -> None:
         await save_telescope(

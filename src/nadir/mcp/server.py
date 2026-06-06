@@ -72,14 +72,18 @@ from nadir.planner.service import (
 from nadir.profile import store
 from nadir.profile.schemas import (
     CameraEntry,
+    CameraSensorType,
     EyepieceEntry,
     LocationEntry,
     ProfileMeta,
     SetupEntry,
     TelescopeEntry,
+    TelescopeOpticalDesign,
 )
 
 mcp: FastMCP = FastMCP("nadir")
+
+SamplingRegime = Literal["long-exposure", "lucky-imaging"]
 
 # ---------------------------------------------------------------------------
 # Tool annotation presets
@@ -140,6 +144,8 @@ class SamplingCheckResult(BaseModel):
     scale_arcsec_per_px: float = Field(gt=0)
     nyquist_seeing_arcsec: float = Field(gt=0)
     verdict: str = Field(description='"undersampled" | "well-sampled" | "oversampled"')
+    regime: str = Field(description='"long-exposure" | "lucky-imaging"')
+    assumption: str
     model_config = ConfigDict(frozen=True)
 
 
@@ -622,6 +628,7 @@ def sampling_check(
     focal_mm: float,
     pixel_um: float,
     expected_seeing_arcsec: float,
+    regime: SamplingRegime = "long-exposure",
 ) -> dict[str, Any]:
     """Evaluate sampling (under / well / over) for a given setup and seeing.
 
@@ -629,17 +636,31 @@ def sampling_check(
         focal_mm: Effective focal length in mm.
         pixel_um: Pixel pitch in microns.
         expected_seeing_arcsec: Expected FWHM seeing at the site/epoch.
+        regime: Sampling heuristic context. ``long-exposure`` is the default
+            seeing-limited Nyquist check; ``lucky-imaging`` keeps the same
+            numeric verdict but labels it as a conservative seeing proxy for
+            high-frame-rate solar/planetary work.
 
     Returns:
         A dict with ``scale_arcsec_per_px``, ``nyquist_seeing_arcsec``, and
-        ``verdict`` ("undersampled" | "well-sampled" | "oversampled").
+        ``verdict`` ("undersampled" | "well-sampled" | "oversampled"), plus
+        the ``regime`` and an ``assumption`` string explaining the heuristic.
     """
     scale = compute_image_scale(focal_mm, pixel_um)
     result = check_sampling(scale, expected_seeing_arcsec)
+    assumption = (
+        "lucky-imaging mode: verdict uses seeing as a conservative proxy; "
+        "high-frame-rate solar/planetary capture can tolerate more sampling "
+        "than long-exposure deep-sky imaging."
+        if regime == "lucky-imaging"
+        else "Long-exposure mode: verdict assumes seeing-limited Nyquist sampling."
+    )
     return {
         "scale_arcsec_per_px": result.scale_arcsec_per_px,
         "nyquist_seeing_arcsec": result.nyquist_seeing_arcsec,
         "verdict": result.verdict,
+        "regime": regime,
+        "assumption": assumption,
     }
 
 
@@ -1069,7 +1090,7 @@ async def save_location(
 )
 async def save_telescope(
     name: str,
-    optical_design: str,
+    optical_design: TelescopeOpticalDesign,
     focal_mm: float,
     aperture_mm: float,
     slug: str | None = None,
@@ -1080,12 +1101,17 @@ async def save_telescope(
 
     Use after gathering specs via WebSearch + user confirmation following a
     ``nadir_register_missing(kind="telescope", ...)``.
+
+    Args:
+        optical_design: One of refractor-achromat, refractor-apo,
+            refractor-petzval, newton, sct, edge-sct, rasa, hyperstar, rc,
+            cdk, mak-cass, mak-newton, solar-ha, solar-white-light, other.
     """
     if slug is None:
         slug = store.slugify(name, set(store.load_telescopes().keys()), kind="telescope")
     entry = TelescopeEntry(
         slug=slug, name=name,
-        optical_design=optical_design,  # type: ignore[arg-type]
+        optical_design=optical_design,
         focal_mm=focal_mm, aperture_mm=aperture_mm,
         notes=notes, created_at=_now(),
     )
@@ -1100,7 +1126,7 @@ async def save_telescope(
 )
 async def save_camera(
     name: str,
-    sensor_type: str,
+    sensor_type: CameraSensorType,
     pixel_um: float,
     sensor_width_mm: float,
     sensor_height_mm: float,
@@ -1113,12 +1139,17 @@ async def save_camera(
     notes: str | None = None,
     overwrite_existing: bool = False,
 ) -> dict[str, Any]:
-    """Save (or update) a Camera in the user profile."""
+    """Save (or update) a Camera in the user profile.
+
+    Args:
+        sensor_type: One of mono, osc, dslr, other. Use ``osc`` for one-shot
+            colour astronomy cameras.
+    """
     if slug is None:
         slug = store.slugify(name, set(store.load_cameras().keys()), kind="camera")
     entry = CameraEntry(
         slug=slug, name=name,
-        sensor_type=sensor_type,  # type: ignore[arg-type]
+        sensor_type=sensor_type,
         pixel_um=pixel_um,
         sensor_width_mm=sensor_width_mm, sensor_height_mm=sensor_height_mm,
         resolution_x_px=resolution_x_px, resolution_y_px=resolution_y_px,
@@ -1139,18 +1170,30 @@ async def save_eyepiece(
     focal_mm: float,
     afov_deg: float,
     slug: str | None = None,
+    focal_min_mm: float | None = None,
+    focal_max_mm: float | None = None,
+    afov_min_deg: float | None = None,
+    afov_max_deg: float | None = None,
     barrel_mm: float | None = None,
     eye_relief_mm: float | None = None,
     optical_design: str | None = None,
     notes: str | None = None,
     overwrite_existing: bool = False,
 ) -> dict[str, Any]:
-    """Save (or update) an Eyepiece in the user profile."""
+    """Save (or update) an Eyepiece in the user profile.
+
+    For zoom eyepieces, keep ``focal_mm`` and ``afov_deg`` as representative
+    values and include the first-class range fields.
+    """
     if slug is None:
         slug = store.slugify(name, set(store.load_eyepieces().keys()), kind="eyepiece")
     entry = EyepieceEntry(
         slug=slug, name=name,
         focal_mm=focal_mm, afov_deg=afov_deg,
+        focal_min_mm=focal_min_mm,
+        focal_max_mm=focal_max_mm,
+        afov_min_deg=afov_min_deg,
+        afov_max_deg=afov_max_deg,
         barrel_mm=barrel_mm,
         eye_relief_mm=eye_relief_mm,
         optical_design=optical_design,
@@ -1476,6 +1519,28 @@ def _entries_payload(entries: Mapping[str, BaseModel]) -> str:
     )
 
 
+def _profile_payload() -> dict[str, Any]:
+    profile = store.load_profile().model_dump(mode="json")
+    entity_counts = {
+        "locations": len(store.load_locations()),
+        "telescopes": len(store.load_telescopes()),
+        "cameras": len(store.load_cameras()),
+        "eyepieces": len(store.load_eyepieces()),
+        "setups": len(store.load_setups()),
+    }
+    defaults = (
+        profile["default_location"],
+        profile["default_imaging_setup"],
+        profile["default_visual_setup"],
+    )
+    return {
+        **profile,
+        "is_empty": all(v is None for v in defaults)
+        and all(count == 0 for count in entity_counts.values()),
+        "entity_counts": entity_counts,
+    }
+
+
 @mcp.resource(
     "nadir://user/profile",
     name="User profile defaults",
@@ -1485,7 +1550,7 @@ def _entries_payload(entries: Mapping[str, BaseModel]) -> str:
     annotations={"audience": ["assistant"], "priority": 0.95},
 )
 async def user_profile_resource() -> str:
-    return json.dumps(store.load_profile().model_dump(mode="json"), indent=2)
+    return json.dumps(_profile_payload(), indent=2)
 
 
 @mcp.resource(
@@ -1559,8 +1624,10 @@ def _profile_usage_markdown() -> str:
 
         ## On first session: detecting an empty profile
 
-        Read `nadir://user/profile` at session start. If `default_location` is
-        null AND `nadir://user/locations` is empty → the user is new.
+        Read `nadir://user/profile` at session start. If `is_empty` is true,
+        the user is new. Use `entity_counts` when you only need to know
+        whether a category already has entries; read the detailed
+        `nadir://user/<entity>` resources only when you need the entries.
 
         Offer onboarding proactively in your first turn, but make it skippable:
 
@@ -1601,8 +1668,13 @@ def _profile_usage_markdown() -> str:
         2. Call `nadir_register_missing(kind=..., hint=<what the user said>)`.
         3. For `location`, the response is auto-filled via geocoding; for the
            others it's a skeleton — use WebSearch if needed to gather specs.
-        4. Show the filled payload in natural language. Ask "save it like this?".
-        5. On confirm, call `nadir_save_<kind>(...)`. Use the returned slug onwards.
+        4. If unsure about constraints or enum values, call
+           `nadir_describe_profile_entry(kind=...)` before asking the user to
+           confirm. Common values: telescope `optical_design` includes
+           `refractor-apo`, `solar-ha`, `newton`; camera `sensor_type` uses
+           `mono`, `osc`, `dslr`, `other`.
+        5. Show the filled payload in natural language. Ask "save it like this?".
+        6. On confirm, call `nadir_save_<kind>(...)`. Use the returned slug onwards.
 
         ## Pattern: "like my setup but with X different"
         Don't create a new setup. Pass the saved setup as base + inline override:

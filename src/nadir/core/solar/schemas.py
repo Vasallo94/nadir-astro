@@ -92,3 +92,7 @@ class SolarStatus(BaseModel):
         description="Highest flux sample in the last 6 hours (long channel)."
     )
     latest_kp: KpIndex
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Recoverable feed parse issues; empty when all inputs were clean.",
+    )

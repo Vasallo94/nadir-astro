@@ -46,6 +46,19 @@ _PATH_XRAYS = "/json/goes/primary/xrays-6-hour.json"
 _PATH_KP = "/json/planetary_k_index_1m.json"
 
 _XRAY_LONG_BAND = "0.1-0.8nm"
+_ACTIVE_REGION_REQUIRED_FIELDS: tuple[str, ...] = (
+    "region",
+    "observed_date",
+    "location",
+    "latitude",
+    "longitude",
+    "area",
+    "spot_class",
+    "number_spots",
+    "c_flare_probability",
+    "m_flare_probability",
+    "x_flare_probability",
+)
 
 
 @ttl_cached(seconds=_CACHE_SECONDS)
@@ -84,7 +97,7 @@ async def fetch_solar_status(
             await c.aclose()
 
     try:
-        active_regions = _parse_active_regions(regions_raw)
+        active_regions, warnings = _parse_active_regions(regions_raw)
         latest_flux, peak_flux = _parse_xrays(xrays_raw)
         latest_kp = _parse_kp(kp_raw)
     except (KeyError, AttributeError, ValueError, TypeError) as exc:
@@ -96,6 +109,7 @@ async def fetch_solar_status(
         latest_xray_flux=latest_flux,
         peak_xray_flux_6h=peak_flux,
         latest_kp=latest_kp,
+        warnings=warnings,
     )
 
 
@@ -108,35 +122,49 @@ async def _get_json(client: httpx.AsyncClient, path: str) -> Any:
     return response.json()
 
 
-def _parse_active_regions(payload: Any) -> list[ActiveRegion]:
+def _parse_active_regions(payload: Any) -> tuple[list[ActiveRegion], list[str]]:
     if not isinstance(payload, list):
         raise TypeError(
             f"solar_regions expected a JSON array, got {type(payload).__name__}"
         )
     if not payload:
-        return []
+        return [], []
 
     latest: date = max(
         date.fromisoformat(item["observed_date"]) for item in payload
     )
-    return [
-        ActiveRegion(
-            number=int(item["region"]),
-            observed_date=latest,
-            location=str(item["location"]),
-            latitude=int(item["latitude"]),
-            longitude=int(item["longitude"]),
-            area=int(item["area"]),
-            spot_class=str(item["spot_class"]),
-            magnetic_class=item.get("mag_class"),
-            number_spots=int(item["number_spots"]),
-            flare_probability_c=int(item["c_flare_probability"]),
-            flare_probability_m=int(item["m_flare_probability"]),
-            flare_probability_x=int(item["x_flare_probability"]),
+    active_regions: list[ActiveRegion] = []
+    skipped_null_rows = 0
+    for item in payload:
+        if date.fromisoformat(item["observed_date"]) != latest:
+            continue
+        if any(item[field] is None for field in _ACTIVE_REGION_REQUIRED_FIELDS):
+            skipped_null_rows += 1
+            continue
+        active_regions.append(
+            ActiveRegion(
+                number=int(item["region"]),
+                observed_date=latest,
+                location=str(item["location"]),
+                latitude=int(item["latitude"]),
+                longitude=int(item["longitude"]),
+                area=int(item["area"]),
+                spot_class=str(item["spot_class"]),
+                magnetic_class=item.get("mag_class"),
+                number_spots=int(item["number_spots"]),
+                flare_probability_c=int(item["c_flare_probability"]),
+                flare_probability_m=int(item["m_flare_probability"]),
+                flare_probability_x=int(item["x_flare_probability"]),
+            )
         )
-        for item in payload
-        if date.fromisoformat(item["observed_date"]) == latest
-    ]
+
+    warnings: list[str] = []
+    if skipped_null_rows:
+        warnings.append(
+            "solar_regions: skipped "
+            f"{skipped_null_rows} latest-day row(s) with null required fields"
+        )
+    return active_regions, warnings
 
 
 def _parse_xrays(payload: Any) -> tuple[XrayFlux, XrayFlux]:

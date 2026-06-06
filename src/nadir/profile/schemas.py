@@ -12,6 +12,25 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 _BARREL_SIZES_MM: frozenset[float] = frozenset({24.5, 31.75, 50.8, 76.2})
 
+TelescopeOpticalDesign = Literal[
+    "refractor-achromat",
+    "refractor-apo",
+    "refractor-petzval",
+    "newton",
+    "sct",
+    "edge-sct",
+    "rasa",
+    "hyperstar",
+    "rc",
+    "cdk",
+    "mak-cass",
+    "mak-newton",
+    "solar-ha",
+    "solar-white-light",
+    "other",
+]
+CameraSensorType = Literal["mono", "osc", "dslr", "other"]
+
 
 class ProfileMeta(BaseModel):
     """Contents of ``profile.toml`` — defaults and the file's schema_version."""
@@ -47,23 +66,7 @@ class TelescopeEntry(BaseModel):
 
     slug: str
     name: str
-    optical_design: Literal[
-        "refractor-achromat",
-        "refractor-apo",
-        "refractor-petzval",
-        "newton",
-        "sct",
-        "edge-sct",
-        "rasa",
-        "hyperstar",
-        "rc",
-        "cdk",
-        "mak-cass",
-        "mak-newton",
-        "solar-ha",
-        "solar-white-light",
-        "other",
-    ]
+    optical_design: TelescopeOpticalDesign
     focal_mm: float = Field(gt=0)
     aperture_mm: float = Field(gt=0)
     notes: str | None = None
@@ -77,7 +80,7 @@ class CameraEntry(BaseModel):
 
     slug: str
     name: str
-    sensor_type: Literal["mono", "osc", "dslr", "other"]
+    sensor_type: CameraSensorType
     pixel_um: float = Field(gt=0)
     sensor_width_mm: float = Field(gt=0)
     sensor_height_mm: float = Field(gt=0)
@@ -99,6 +102,10 @@ class EyepieceEntry(BaseModel):
     name: str
     focal_mm: float = Field(gt=0)
     afov_deg: float = Field(gt=0, le=120)
+    focal_min_mm: float | None = Field(default=None, gt=0)
+    focal_max_mm: float | None = Field(default=None, gt=0)
+    afov_min_deg: float | None = Field(default=None, gt=0, le=120)
+    afov_max_deg: float | None = Field(default=None, gt=0, le=120)
     barrel_mm: float | None = None
     eye_relief_mm: float | None = Field(default=None, gt=0)
     optical_design: str | None = None
@@ -115,6 +122,28 @@ class EyepieceEntry(BaseModel):
                 f"barrel_mm must be one of {sorted(_BARREL_SIZES_MM)}, got {v}"
             )
         return v
+
+    @model_validator(mode="after")
+    def _validate_zoom_ranges(self) -> EyepieceEntry:
+        focal_bounds = (self.focal_min_mm, self.focal_max_mm)
+        if any(v is not None for v in focal_bounds):
+            if self.focal_min_mm is None or self.focal_max_mm is None:
+                raise ValueError("zoom focal range requires focal_min_mm and focal_max_mm")
+            if self.focal_min_mm > self.focal_max_mm:
+                raise ValueError("focal_min_mm cannot exceed focal_max_mm")
+            if not self.focal_min_mm <= self.focal_mm <= self.focal_max_mm:
+                raise ValueError("focal_mm must fall within the zoom focal range")
+
+        afov_bounds = (self.afov_min_deg, self.afov_max_deg)
+        if any(v is not None for v in afov_bounds):
+            if self.afov_min_deg is None or self.afov_max_deg is None:
+                raise ValueError("zoom AFOV range requires afov_min_deg and afov_max_deg")
+            if self.afov_min_deg > self.afov_max_deg:
+                raise ValueError("afov_min_deg cannot exceed afov_max_deg")
+            if not self.afov_min_deg <= self.afov_deg <= self.afov_max_deg:
+                raise ValueError("afov_deg must fall within the zoom AFOV range")
+
+        return self
 
 
 class SetupEntry(BaseModel):

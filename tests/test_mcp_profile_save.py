@@ -104,6 +104,22 @@ class TestSaveEyepiece:
         assert r["focal_mm"] == 21
         assert r["slug"] == "ethos-21"
 
+    async def test_zoom_eyepiece_persists_focal_and_afov_ranges(self) -> None:
+        r = await save_eyepiece(
+            name="Baader Hyperion Zoom Mark IV",
+            focal_mm=16,
+            afov_deg=60,
+            focal_min_mm=8,
+            focal_max_mm=24,
+            afov_min_deg=50,
+            afov_max_deg=68,
+        )
+
+        assert r["focal_min_mm"] == 8
+        assert r["focal_max_mm"] == 24
+        assert r["afov_min_deg"] == 50
+        assert r["afov_max_deg"] == 68
+
 
 class TestSaveSetup:
     async def test_imaging_setup(self) -> None:

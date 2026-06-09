@@ -28,7 +28,7 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 async def _seed_imaging_profile() -> None:
     await save_location(
-        name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+        name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         bortle=2,
     )
     await save_telescope(
@@ -53,7 +53,7 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         result = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
@@ -65,7 +65,7 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         result = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             telescope="newton-1200",
             camera="asi533mm",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
@@ -77,14 +77,14 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         r1 = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
         )
         r2 = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             barlow=2.0,
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
@@ -95,21 +95,21 @@ class TestComposeFrameShorthand:
 
     async def test_uses_defaults_when_unspecified(self) -> None:
         await _seed_imaging_profile()
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         await set_default_imaging_setup(slug="imaging-combo")
         result = await compose_frame(
             target="Sun",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
         )
-        assert result["location"]["name"] == "Pedralba"
+        assert result["location"]["name"] == "Teruel"
 
     async def test_unknown_setup_slug_errors(self) -> None:
         await _seed_imaging_profile()
         with pytest.raises(store.ProfileEntryNotFound):
             await compose_frame(
                 target="Sun",
-                location="pedralba",
+                location="teruel",
                 setup="ghost",
                 when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
                 include_svg=False,
@@ -132,7 +132,7 @@ class TestSamplingCheckContract:
 class TestBuildSessionPlanShorthand:
     async def test_uses_default_setup(self) -> None:
         await _seed_imaging_profile()
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         await set_default_imaging_setup(slug="imaging-combo")
         from nadir.mcp.server import build_session_plan
         result = await build_session_plan(
@@ -148,7 +148,7 @@ class TestBuildSessionPlanShorthand:
         result = await rank_targets(
             start=datetime(2026, 5, 11, 21, 0, tzinfo=UTC),
             end=datetime(2026, 5, 12, 4, 0, tzinfo=UTC),
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             barlow=2.0,
             preferences={"mode": "imaging", "max_targets": 2},

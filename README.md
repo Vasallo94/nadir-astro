@@ -67,7 +67,7 @@ Añade Nadir a tu `claude_desktop_config.json`:
 Reinicia Claude Desktop. El primer turno, el asistente detectará que tu perfil
 está vacío y te ofrecerá registrar tu sitio + setup principal. Aceptar es
 opcional — también puedes ir guardándolos según los menciones en conversación
-(*"esta noche desde Pedralba con el Newton 200"* → "¿guardo Pedralba y el
+(*"esta noche desde Teruel con el Newton 200"* → "¿guardo Teruel y el
 Newton como favoritos?").
 
 ## Uso rápido — CLI
@@ -81,8 +81,8 @@ uv run nadir sampling --focal 1000 --pixel 3.76 --seeing 2.0
 uv run nadir fov --focal 1000 --width 11.31 --height 11.31
 # → FOV: 0.648° x 0.648°
 
-# Encuadre de M 31 desde Pedralba
-uv run nadir frame --target "M 31" --place "Pedralba de la Pradería" \
+# Encuadre de M 31 desde Teruel
+uv run nadir frame --target "M 31" --place "Teruel" \
                    --when 2026-10-15T22:00:00Z --focal 1000 --aperture 200 \
                    --pixel 3.76 --sensor-width 11.31 --sensor-height 11.31
 

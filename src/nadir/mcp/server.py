@@ -1654,7 +1654,7 @@ def _profile_usage_markdown() -> str:
 
         | User says… | Offer |
         |---|---|
-        | "tonight from Pedralba" | "Save Pedralba as one of your sites?" |
+        | "tonight from Teruel" | "Save Teruel as one of your sites?" |
         | "with my Newton 200/1000" | "Add this telescope to your profile?" |
         | "using the ASI533MM" | "Register this camera in your profile?" |
         | "I'd use the 21mm Ethos" | (same, eyepiece) |

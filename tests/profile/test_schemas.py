@@ -28,7 +28,7 @@ class TestProfileMeta:
     def test_frozen(self) -> None:
         meta = ProfileMeta()
         with pytest.raises(ValidationError):
-            setattr(meta, "default_location", "pedralba")  # noqa: B010
+            setattr(meta, "default_location", "teruel")  # noqa: B010
 
     def test_extra_forbidden(self) -> None:
         with pytest.raises(ValidationError):
@@ -38,18 +38,18 @@ class TestProfileMeta:
 class TestLocationEntry:
     def _base(self, **overrides: object) -> dict[str, object]:
         return {
-            "slug": "pedralba",
-            "name": "Pedralba de la Pradería",
-            "latitude": 41.99,
-            "longitude": -6.71,
-            "elevation_m": 848.0,
+            "slug": "teruel",
+            "name": "Teruel",
+            "latitude": 40.406,
+            "longitude": -1.444,
+            "elevation_m": 915.0,
             "created_at": datetime(2026, 5, 11, tzinfo=UTC),
             **overrides,
         }
 
     def test_minimal_valid(self) -> None:
         entry = LocationEntry(**self._base())  # type: ignore[arg-type]
-        assert entry.slug == "pedralba"
+        assert entry.slug == "teruel"
         assert entry.bortle is None
 
     def test_latitude_bounds(self) -> None:

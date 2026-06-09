@@ -57,7 +57,7 @@ Follow the `nadir-astro` user-level skill at
 
 ### [docs-unclear] Missing Literal enums in save_telescope / save_camera docstrings
 
-- **When**: 2026-05-17 profile bootstrap session before first solar trip to Pedralba.
+- **When**: 2026-05-17 profile bootstrap session before first solar trip to Teruel.
 - **Context**: First call ever to `nadir_save_telescope` (FF80-APO, then HelioStar 100Ha) and `nadir_save_camera` (ASI2600MC AIR). Agent had read `nadir://docs/profile-usage` and the schema example.
 - **What happened**: `nadir_save_telescope` rejected `optical_design="refractor"` with a Pydantic `literal_error` listing the valid set (`refractor-achromat`, `refractor-apo`, `refractor-petzval`, `newton`, `sct`, `edge-sct`, `rasa`, `hyperstar`, `rc`, `cdk`, `mak-cass`, `mak-newton`, `solar-ha`, `solar-white-light`, `other`). Same with `nadir_save_camera.sensor_type="color"` → valid set is `{mono, osc, dslr, other}`. Agent learned the allowed values only from the error.
 - **Expected**: The docstring for these parameters should enumerate the allowed Literal values, or the assistant-facing doc should explicitly tell the agent to call `nadir_describe_profile_entry` before any `nadir_save_*`.
@@ -75,7 +75,7 @@ Follow the `nadir-astro` user-level skill at
 
 ### [bug] nadir_get_sun_now crashes on malformed NOAA SWPC payload
 
-- **When**: 2026-05-17, planning a solar session for 2026-05-24 from Pedralba.
+- **When**: 2026-05-17, planning a solar session for 2026-05-24 from Teruel.
 - **Context**: Routine call `nadir_get_sun_now()` to get the snapshot of solar activity. No args.
 - **What happened**: Tool returned an error: `Error calling tool 'nadir_get_sun_now': NOAA SWPC payload malformed: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'`. The agent could not present any current solar activity context to the user (active regions, X-ray flux, Kp index).
 - **Expected**: Either (a) a successful snapshot with fields populated where data is available and explicit nulls elsewhere, or (b) a structured warning that gracefully degrades — not a crash.
@@ -86,7 +86,7 @@ Follow the `nadir-astro` user-level skill at
 
 ### [bug] nadir_get_sun_now still crashing on NOAA SWPC payload (recurrence)
 
-- **When**: 2026-05-26, planning a solar session for 2026-05-27 from Pedralba.
+- **When**: 2026-05-26, planning a solar session for 2026-05-27 from Teruel.
 - **Context**: Repeat of the 2026-05-17 incident. Routine `nadir_get_sun_now()` to inform Barlow-2x AR targeting for the next-day session.
 - **What happened**: Same error nine days later — `NOAA SWPC payload malformed: int() argument must be a string, ..., not 'NoneType'`. Suggests the fixture-refresh + defensive-parse work hasn't landed yet. Agent had to send the user to SolarMonitor / SDO manually to decide whether AR close-ups were worth shooting.
 - **Expected**: Either the tool returns a partial snapshot with nulls, or the fix from the 2026-05-17 entry lands.

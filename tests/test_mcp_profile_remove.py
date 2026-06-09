@@ -29,11 +29,11 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestRemoveSimple:
     async def test_remove_returns_entry(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        removed = await remove_location(slug="pedralba")
-        assert removed["slug"] == "pedralba"
-        assert "pedralba" not in store.load_locations()
+        removed = await remove_location(slug="teruel")
+        assert removed["slug"] == "teruel"
+        assert "teruel" not in store.load_locations()
 
     async def test_remove_missing_errors(self) -> None:
         with pytest.raises(store.ProfileEntryNotFound):

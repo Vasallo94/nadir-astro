@@ -28,16 +28,16 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestSetDefaultLocation:
     async def test_sets_existing_slug(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        result = await set_default_location(slug="pedralba")
-        assert result["default_location"] == "pedralba"
+        result = await set_default_location(slug="teruel")
+        assert result["default_location"] == "teruel"
 
     async def test_clears_with_none(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         result = await set_default_location(slug=None)
         assert result["default_location"] is None
 

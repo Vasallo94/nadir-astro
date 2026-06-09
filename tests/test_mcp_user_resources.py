@@ -59,15 +59,15 @@ class TestEmptyProfileResources:
 class TestPopulatedResources:
     async def test_locations_after_save(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         payload = json.loads(await user_locations_resource())
         assert len(payload["entries"]) == 1
-        assert payload["entries"][0]["slug"] == "pedralba"
+        assert payload["entries"][0]["slug"] == "teruel"
 
     async def test_profile_counts_after_save(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         payload = json.loads(await user_profile_resource())
         assert payload["is_empty"] is False

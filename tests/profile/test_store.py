@@ -67,7 +67,7 @@ class TestProfileMetaPersistence:
 
     def test_save_then_load_roundtrip(self) -> None:
         original = ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_imaging_setup="newton-asi533",
         )
         store.save_profile(original)
@@ -95,11 +95,11 @@ class TestGenericEntityPersistence:
 
     def _make_entry(self) -> LocationEntry:
         return LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
+            slug="teruel",
+            name="Teruel",
+            latitude=40.406,
+            longitude=-1.444,
+            elevation_m=915.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
 
@@ -113,15 +113,15 @@ class TestGenericEntityPersistence:
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
         loaded = store._load_entity_file("locations.toml", LocationEntry)
-        assert "pedralba" in loaded
-        assert loaded["pedralba"] == entry
+        assert "teruel" in loaded
+        assert loaded["teruel"] == entry
 
     def test_save_rejects_duplicate_without_overwrite(self) -> None:
         entry = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
-        with pytest.raises(store.ProfileEntryExists, match="pedralba"):
+        with pytest.raises(store.ProfileEntryExists, match="teruel"):
             store._save_entity(
                 "locations.toml", LocationEntry, entry, overwrite_existing=False
             )
@@ -136,20 +136,20 @@ class TestGenericEntityPersistence:
             "locations.toml", LocationEntry, new, overwrite_existing=True
         )
         loaded = store._load_entity_file("locations.toml", LocationEntry)
-        assert loaded["pedralba"].elevation_m == 900.0
+        assert loaded["teruel"].elevation_m == 900.0
 
     def test_remove_returns_entry_and_drops_it(self) -> None:
         entry = self._make_entry()
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
-        removed = store._remove_entity("locations.toml", LocationEntry, "pedralba")
+        removed = store._remove_entity("locations.toml", LocationEntry, "teruel")
         assert removed == entry
         assert store._load_entity_file("locations.toml", LocationEntry) == {}
 
     def test_remove_missing_slug_errors(self) -> None:
-        with pytest.raises(store.ProfileEntryNotFound, match="pedralba"):
-            store._remove_entity("locations.toml", LocationEntry, "pedralba")
+        with pytest.raises(store.ProfileEntryNotFound, match="teruel"):
+            store._remove_entity("locations.toml", LocationEntry, "teruel")
 
 
 class TestSetupReferences:

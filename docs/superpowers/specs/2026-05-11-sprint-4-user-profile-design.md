@@ -261,12 +261,12 @@ keyed by slug:
 # locations.toml
 schema_version = 1
 
-[pedralba]
-slug = "pedralba"
-name = "Pedralba de la Pradería"
-latitude = 41.9913
-longitude = -6.7066
-elevation_m = 848.0
+[teruel]
+slug = "teruel"
+name = "Teruel"
+latitude = 40.406
+longitude = -1.444
+elevation_m = 915.0
 bortle = 2
 timezone = "Europe/Madrid"
 created_at = 2026-05-11T20:30:00Z
@@ -313,8 +313,8 @@ created_at = 2026-05-11T20:30:00Z
 
 `store.slugify(name: str, existing: set[str]) -> str`:
 
-1. Unicode NFKD normalize, drop non-ASCII (`"Pedralba de la Pradería"` →
-   `"Pedralba de la Pradera"`).
+1. Unicode NFKD normalize, drop non-ASCII (`"Sierra de Albarracín"` →
+   `"Sierra de Albarracin"`).
 2. Lowercase.
 3. Drop brand/manufacturer noise tokens: `zwo`, `sky-watcher`, `gso`,
    `celestron`, `tele vue`, `televue`, `william optics`, `askar`, etc.
@@ -327,7 +327,7 @@ Examples:
 
 | Name | Slug |
 |---|---|
-| "Pedralba de la Pradería" | `pedralba-pradera` |
+| "Sierra de Albarracín" | `sierra-albarracin` |
 | "Newton 1200/f6 GSO" | `newton-1200-f6` |
 | "ZWO ASI533MM Pro" | `asi533mm-pro` |
 | "Tele Vue Ethos 21" | `ethos-21` |
@@ -560,7 +560,7 @@ conversation, offer a single targeted follow-up. Rules of opportunistic capture:
 
 | User says… | Offer |
 |---|---|
-| "tonight from Pedralba" | Save Pedralba as one of your sites? |
+| "tonight from Teruel" | Save Teruel as one of your sites? |
 | "with my Newton 200/1000" | Is this telescope yours? Add it so you can refer to it by name. |
 | "using the ASI533MM" | Register this camera in your profile? |
 | "I'd use the 21mm Ethos" | (same, eyepiece) |

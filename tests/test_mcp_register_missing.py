@@ -20,16 +20,16 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestRegisterMissingLocation:
     async def test_auto_resolves_via_places(self) -> None:
         fake = Location(
-            name="Pedralba de la Pradería",
-            latitude=41.99, longitude=-6.71, elevation_m=848.0,
+            name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915.0,
         )
         with patch("nadir.feeds.places.resolve_place", AsyncMock(return_value=fake)):
             result = await register_missing(
-                kind="location", hint="pedralba de la pradera",
+                kind="location", hint="teruel",
             )
-        assert result["latitude"] == 41.99
-        assert result["longitude"] == -6.71
-        assert result["elevation_m"] == 848.0
+        assert result["latitude"] == 40.406
+        assert result["longitude"] == -1.444
+        assert result["elevation_m"] == 915.0
         assert result["_needs_confirmation"] is True
         assert "slug" in result
 

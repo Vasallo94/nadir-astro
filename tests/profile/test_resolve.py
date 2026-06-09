@@ -28,8 +28,8 @@ NOW = datetime(2026, 5, 11, tzinfo=UTC)
 
 def _seed_basic_catalog() -> None:
     store.save_location(LocationEntry(
-        slug="pedralba", name="Pedralba",
-        latitude=41.99, longitude=-6.71, elevation_m=848.0, bortle=2,
+        slug="teruel", name="Teruel",
+        latitude=40.406, longitude=-1.444, elevation_m=915.0, bortle=2,
         created_at=NOW,
     ))
     store.save_telescope(TelescopeEntry(
@@ -77,19 +77,19 @@ class TestResolveLocation:
     def test_slug_resolves_to_location(self) -> None:
         _seed_basic_catalog()
         loc, _ = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
         assert isinstance(loc, Location)
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
         assert loc.bortle == 2
 
     def test_none_uses_default_location(self) -> None:
         _seed_basic_catalog()
-        store.save_profile(ProfileMeta(default_location="pedralba"))
+        store.save_profile(ProfileMeta(default_location="teruel"))
         loc, _ = resolve_observation_context(
             location=None,
             setup="img-newton-asi533",
@@ -97,7 +97,7 @@ class TestResolveLocation:
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
 
     def test_none_without_default_errors(self) -> None:
         _seed_basic_catalog()
@@ -140,7 +140,7 @@ class TestResolveEquipmentFromSetup:
     def test_imaging_setup_expands(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
@@ -155,7 +155,7 @@ class TestResolveEquipmentFromSetup:
     def test_visual_setup_expands(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="vis-newton-ethos",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
@@ -171,7 +171,7 @@ class TestResolveOverrides:
     def test_inline_barlow_overrides_setup(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=2.0, reducer=None, filters=None,
@@ -189,7 +189,7 @@ class TestResolveOverrides:
             "sensor_height_mm": 15.7,
         }
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None,
             camera=ad_hoc_camera,
@@ -203,7 +203,7 @@ class TestResolveOverrides:
     def test_components_only_no_setup(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup=None,
             telescope="newton-1200",
             camera="asi533",
@@ -222,7 +222,7 @@ class TestResolveOverrides:
         }
         with pytest.raises(ConflictingArgumentsError, match="visual"):
             resolve_observation_context(
-                location="pedralba",
+                location="teruel",
                 setup="vis-newton-ethos",
                 telescope=None,
                 camera=ad_hoc_camera,
@@ -236,7 +236,7 @@ class TestResolveDefaults:
     def test_required_mode_imaging_uses_default(self) -> None:
         _seed_basic_catalog()
         store.save_profile(ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_imaging_setup="img-newton-asi533",
         ))
         loc, eq = resolve_observation_context(
@@ -245,14 +245,14 @@ class TestResolveDefaults:
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
         assert eq.focal_length_mm == 1200
         assert eq.pixel_um == 3.76
 
     def test_required_mode_visual_uses_default(self) -> None:
         _seed_basic_catalog()
         store.save_profile(ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_visual_setup="vis-newton-ethos",
         ))
         _, eq = resolve_observation_context(
@@ -265,7 +265,7 @@ class TestResolveDefaults:
 
     def test_no_default_for_mode_errors(self) -> None:
         _seed_basic_catalog()
-        store.save_profile(ProfileMeta(default_location="pedralba"))
+        store.save_profile(ProfileMeta(default_location="teruel"))
         with pytest.raises(NoDefaultSetupError, match="imaging"):
             resolve_observation_context(
                 location=None, setup=None,
@@ -286,7 +286,7 @@ class TestResolveBrokenReferences:
         ))
         with pytest.raises(store.BrokenReferenceError, match="missing-scope"):
             resolve_observation_context(
-                location="pedralba",
+                location="teruel",
                 setup="broken",
                 telescope=None, camera=None, eyepiece=None,
                 barlow=None, reducer=None, filters=None,
@@ -297,9 +297,9 @@ class TestResolveBrokenReferences:
 class TestResolveLocationOnly:
     def test_slug_resolves(self) -> None:
         _seed_basic_catalog()
-        loc = resolve_location_only("pedralba")
+        loc = resolve_location_only("teruel")
         assert isinstance(loc, Location)
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
 
     def test_dict_resolves(self) -> None:
         loc = resolve_location_only(
@@ -310,9 +310,9 @@ class TestResolveLocationOnly:
 
     def test_none_with_default_resolves(self) -> None:
         _seed_basic_catalog()
-        store.save_profile(ProfileMeta(default_location="pedralba"))
+        store.save_profile(ProfileMeta(default_location="teruel"))
         loc = resolve_location_only(None)
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
 
     def test_none_without_default_raises(self) -> None:
         with pytest.raises(store.ProfileEntryNotFound):

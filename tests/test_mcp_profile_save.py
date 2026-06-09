@@ -25,57 +25,57 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestSaveLocation:
     async def test_returns_entry_with_slug(self) -> None:
         result = await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        assert result["slug"] == "pedralba"
-        assert result["name"] == "Pedralba"
+        assert result["slug"] == "teruel"
+        assert result["name"] == "Teruel"
 
     async def test_persists(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         loaded = store.load_locations()
-        assert "pedralba" in loaded
+        assert "teruel" in loaded
 
     async def test_explicit_slug_wins(self) -> None:
         result = await save_location(
-            slug="custom", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="custom", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         assert result["slug"] == "custom"
 
     async def test_collision_appends_suffix(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         result = await save_location(
-            name="Pedralba", latitude=42.0, longitude=-6.7, elevation_m=850,
+            name="Teruel", latitude=40.41, longitude=-1.45, elevation_m=916,
         )
-        assert result["slug"] == "pedralba-2"
+        assert result["slug"] == "teruel-2"
 
     async def test_overwrite_existing_required_for_same_slug(self) -> None:
         await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="teruel", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         with pytest.raises(store.ProfileEntryExists):
             await save_location(
-                slug="pedralba", name="Pedralba",
-                latitude=42.0, longitude=-6.7, elevation_m=850,
+                slug="teruel", name="Teruel",
+                latitude=40.41, longitude=-1.45, elevation_m=916,
                 overwrite_existing=False,
             )
 
     async def test_overwrite_true_replaces(self) -> None:
         await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="teruel", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         result = await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=42.0, longitude=-6.7, elevation_m=850,
+            slug="teruel", name="Teruel",
+            latitude=40.41, longitude=-1.45, elevation_m=916,
             overwrite_existing=True,
         )
-        assert result["elevation_m"] == 850
+        assert result["elevation_m"] == 916
 
 
 class TestSaveTelescope:

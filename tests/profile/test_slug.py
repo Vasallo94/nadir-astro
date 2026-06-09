@@ -10,7 +10,7 @@ class TestSlugifyBasic:
         assert slugify("Newton 1200", set()) == "newton-1200"
 
     def test_strips_diacritics(self) -> None:
-        assert slugify("Pedralba de la Pradería", set()) == "pedralba-praderia"
+        assert slugify("Sierra de Albarracín", set()) == "sierra-albarracin"
 
     def test_drops_brand_noise(self) -> None:
         assert slugify("ZWO ASI533MM Pro", set()) == "asi533mm-pro"

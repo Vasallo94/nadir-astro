@@ -356,7 +356,7 @@ class TestSlugifyBasic:
         assert slugify("Newton 1200", set()) == "newton-1200"
 
     def test_strips_diacritics(self) -> None:
-        assert slugify("Pedralba de la Pradería", set()) == "pedralba-pradera"
+        assert slugify("Sierra de Albarracín", set()) == "sierra-albarracin"
 
     def test_drops_brand_noise(self) -> None:
         assert slugify("ZWO ASI533MM Pro", set()) == "asi533mm-pro"
@@ -542,7 +542,7 @@ class TestProfileMeta:
     def test_frozen(self) -> None:
         meta = ProfileMeta()
         with pytest.raises(ValidationError):
-            meta.default_location = "pedralba"  # type: ignore[misc]
+            meta.default_location = "teruel"  # type: ignore[misc]
 
     def test_extra_forbidden(self) -> None:
         with pytest.raises(ValidationError):
@@ -602,7 +602,7 @@ class TestProfileMetaPersistence:
 
     def test_save_then_load_roundtrip(self) -> None:
         original = ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_imaging_setup="newton-asi533",
         )
         store.save_profile(original)
@@ -744,35 +744,35 @@ class TestGenericEntityPersistence:
         from datetime import UTC, datetime
         from nadir.profile.schemas import LocationEntry
         entry = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
+            slug="teruel",
+            name="Teruel",
+            latitude=40.406,
+            longitude=-1.444,
+            elevation_m=915.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
         loaded = store._load_entity_file("locations.toml", LocationEntry)
-        assert "pedralba" in loaded
-        assert loaded["pedralba"] == entry
+        assert "teruel" in loaded
+        assert loaded["teruel"] == entry
 
     def test_save_rejects_duplicate_without_overwrite(self) -> None:
         from datetime import UTC, datetime
         from nadir.profile.schemas import LocationEntry
         entry = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
+            slug="teruel",
+            name="Teruel",
+            latitude=40.406,
+            longitude=-1.444,
+            elevation_m=915.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
-        with pytest.raises(store.ProfileEntryExists, match="pedralba"):
+        with pytest.raises(store.ProfileEntryExists, match="teruel"):
             store._save_entity(
                 "locations.toml", LocationEntry, entry, overwrite_existing=False
             )
@@ -781,11 +781,11 @@ class TestGenericEntityPersistence:
         from datetime import UTC, datetime
         from nadir.profile.schemas import LocationEntry
         old = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
+            slug="teruel",
+            name="Teruel",
+            latitude=40.406,
+            longitude=-1.444,
+            elevation_m=915.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
         store._save_entity(
@@ -796,32 +796,32 @@ class TestGenericEntityPersistence:
             "locations.toml", LocationEntry, new, overwrite_existing=True
         )
         loaded = store._load_entity_file("locations.toml", LocationEntry)
-        assert loaded["pedralba"].elevation_m == 900.0
+        assert loaded["teruel"].elevation_m == 900.0
 
     def test_remove_returns_entry_and_drops_it(self) -> None:
         from datetime import UTC, datetime
         from nadir.profile.schemas import LocationEntry
         entry = LocationEntry(
-            slug="pedralba",
-            name="Pedralba",
-            latitude=41.99,
-            longitude=-6.71,
-            elevation_m=848.0,
+            slug="teruel",
+            name="Teruel",
+            latitude=40.406,
+            longitude=-1.444,
+            elevation_m=915.0,
             created_at=datetime(2026, 5, 11, tzinfo=UTC),
         )
         store._save_entity(
             "locations.toml", LocationEntry, entry, overwrite_existing=False
         )
         removed = store._remove_entity(
-            "locations.toml", LocationEntry, "pedralba"
+            "locations.toml", LocationEntry, "teruel"
         )
         assert removed == entry
         assert store._load_entity_file("locations.toml", LocationEntry) == {}
 
     def test_remove_missing_slug_errors(self) -> None:
         from nadir.profile.schemas import LocationEntry
-        with pytest.raises(store.ProfileEntryNotFound, match="pedralba"):
-            store._remove_entity("locations.toml", LocationEntry, "pedralba")
+        with pytest.raises(store.ProfileEntryNotFound, match="teruel"):
+            store._remove_entity("locations.toml", LocationEntry, "teruel")
 ```
 
 (This test depends on `LocationEntry` existing — we add it in Task 6 before running.  For now move on to implementing the helpers; the LocationEntry-dependent tests will pick up once Task 6 lands.)
@@ -971,18 +971,18 @@ from nadir.profile.schemas import LocationEntry
 class TestLocationEntry:
     def _base(self, **overrides: object) -> dict[str, object]:
         return {
-            "slug": "pedralba",
-            "name": "Pedralba de la Pradería",
-            "latitude": 41.99,
-            "longitude": -6.71,
-            "elevation_m": 848.0,
+            "slug": "teruel",
+            "name": "Teruel",
+            "latitude": 40.406,
+            "longitude": -1.444,
+            "elevation_m": 915.0,
             "created_at": datetime(2026, 5, 11, tzinfo=UTC),
             **overrides,
         }
 
     def test_minimal_valid(self) -> None:
         entry = LocationEntry(**self._base())
-        assert entry.slug == "pedralba"
+        assert entry.slug == "teruel"
         assert entry.bortle is None
 
     def test_latitude_bounds(self) -> None:
@@ -1636,8 +1636,8 @@ NOW = datetime(2026, 5, 11, tzinfo=UTC)
 
 def _seed_basic_catalog() -> None:
     store.save_location(LocationEntry(
-        slug="pedralba", name="Pedralba",
-        latitude=41.99, longitude=-6.71, elevation_m=848.0, bortle=2,
+        slug="teruel", name="Teruel",
+        latitude=40.406, longitude=-1.444, elevation_m=915.0, bortle=2,
         created_at=NOW,
     ))
     store.save_telescope(TelescopeEntry(
@@ -1684,19 +1684,19 @@ class TestResolveLocation:
     def test_slug_resolves_to_location(self) -> None:
         _seed_basic_catalog()
         loc, _ = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
         assert isinstance(loc, Location)
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
         assert loc.bortle == 2
 
     def test_none_uses_default_location(self) -> None:
         _seed_basic_catalog()
-        store.save_profile(ProfileMeta(default_location="pedralba"))
+        store.save_profile(ProfileMeta(default_location="teruel"))
         loc, _ = resolve_observation_context(
             location=None,
             setup="img-newton-asi533",
@@ -1704,7 +1704,7 @@ class TestResolveLocation:
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
 
     def test_none_without_default_errors(self) -> None:
         _seed_basic_catalog()
@@ -1747,7 +1747,7 @@ class TestResolveEquipmentFromSetup:
     def test_imaging_setup_expands(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
@@ -1762,7 +1762,7 @@ class TestResolveEquipmentFromSetup:
     def test_visual_setup_expands(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="vis-newton-ethos",
             telescope=None, camera=None, eyepiece=None,
             barlow=None, reducer=None, filters=None,
@@ -1778,7 +1778,7 @@ class TestResolveOverrides:
     def test_inline_barlow_overrides_setup(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None, camera=None, eyepiece=None,
             barlow=2.0, reducer=None, filters=None,
@@ -1796,7 +1796,7 @@ class TestResolveOverrides:
             "sensor_height_mm": 15.7,
         }
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup="img-newton-asi533",
             telescope=None,
             camera=ad_hoc_camera,
@@ -1810,7 +1810,7 @@ class TestResolveOverrides:
     def test_components_only_no_setup(self) -> None:
         _seed_basic_catalog()
         _, eq = resolve_observation_context(
-            location="pedralba",
+            location="teruel",
             setup=None,
             telescope="newton-1200",
             camera="asi533",
@@ -1829,7 +1829,7 @@ class TestResolveOverrides:
         }
         with pytest.raises(ConflictingArgumentsError, match="visual"):
             resolve_observation_context(
-                location="pedralba",
+                location="teruel",
                 setup="vis-newton-ethos",
                 telescope=None,
                 camera=ad_hoc_camera,
@@ -1843,7 +1843,7 @@ class TestResolveDefaults:
     def test_required_mode_imaging_uses_default(self) -> None:
         _seed_basic_catalog()
         store.save_profile(ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_imaging_setup="img-newton-asi533",
         ))
         loc, eq = resolve_observation_context(
@@ -1852,14 +1852,14 @@ class TestResolveDefaults:
             barlow=None, reducer=None, filters=None,
             required_mode="imaging",
         )
-        assert loc.name == "Pedralba"
+        assert loc.name == "Teruel"
         assert eq.focal_length_mm == 1200
         assert eq.pixel_um == 3.76
 
     def test_required_mode_visual_uses_default(self) -> None:
         _seed_basic_catalog()
         store.save_profile(ProfileMeta(
-            default_location="pedralba",
+            default_location="teruel",
             default_visual_setup="vis-newton-ethos",
         ))
         _, eq = resolve_observation_context(
@@ -1872,7 +1872,7 @@ class TestResolveDefaults:
 
     def test_no_default_for_mode_errors(self) -> None:
         _seed_basic_catalog()
-        store.save_profile(ProfileMeta(default_location="pedralba"))
+        store.save_profile(ProfileMeta(default_location="teruel"))
         with pytest.raises(NoDefaultSetupError, match="imaging"):
             resolve_observation_context(
                 location=None, setup=None,
@@ -1893,7 +1893,7 @@ class TestResolveBrokenReferences:
         ))
         with pytest.raises(store.BrokenReferenceError, match="missing-scope"):
             resolve_observation_context(
-                location="pedralba",
+                location="teruel",
                 setup="broken",
                 telescope=None, camera=None, eyepiece=None,
                 barlow=None, reducer=None, filters=None,
@@ -2316,57 +2316,57 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestSaveLocation:
     async def test_returns_entry_with_slug(self) -> None:
         result = await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        assert result["slug"] == "pedralba"
-        assert result["name"] == "Pedralba"
+        assert result["slug"] == "teruel"
+        assert result["name"] == "Teruel"
 
     async def test_persists(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         loaded = store.load_locations()
-        assert "pedralba" in loaded
+        assert "teruel" in loaded
 
     async def test_explicit_slug_wins(self) -> None:
         result = await save_location(
-            slug="custom", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="custom", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         assert result["slug"] == "custom"
 
     async def test_collision_appends_suffix(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         result = await save_location(
-            name="Pedralba", latitude=42.0, longitude=-6.7, elevation_m=850,
+            name="Teruel", latitude=40.41, longitude=-1.45, elevation_m=916,
         )
-        assert result["slug"] == "pedralba-2"
+        assert result["slug"] == "teruel-2"
 
     async def test_overwrite_existing_required_for_same_slug(self) -> None:
         await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="teruel", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         with pytest.raises(store.ProfileEntryExists):
             await save_location(
-                slug="pedralba", name="Pedralba",
-                latitude=42.0, longitude=-6.7, elevation_m=850,
+                slug="teruel", name="Teruel",
+                latitude=40.41, longitude=-1.45, elevation_m=916,
                 overwrite_existing=False,
             )
 
     async def test_overwrite_true_replaces(self) -> None:
         await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=41.99, longitude=-6.71, elevation_m=848,
+            slug="teruel", name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         result = await save_location(
-            slug="pedralba", name="Pedralba",
-            latitude=42.0, longitude=-6.7, elevation_m=850,
+            slug="teruel", name="Teruel",
+            latitude=40.41, longitude=-1.45, elevation_m=916,
             overwrite_existing=True,
         )
-        assert result["elevation_m"] == 850
+        assert result["elevation_m"] == 916
 ```
 
 (Similar test classes follow for telescope/camera/eyepiece/setup — see Steps 10.5+.)
@@ -2733,11 +2733,11 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestRemoveSimple:
     async def test_remove_returns_entry(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        removed = await remove_location(slug="pedralba")
-        assert removed["slug"] == "pedralba"
-        assert "pedralba" not in store.load_locations()
+        removed = await remove_location(slug="teruel")
+        assert removed["slug"] == "teruel"
+        assert "teruel" not in store.load_locations()
 
     async def test_remove_missing_errors(self) -> None:
         with pytest.raises(store.ProfileEntryNotFound):
@@ -2923,16 +2923,16 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestSetDefaultLocation:
     async def test_sets_existing_slug(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        result = await set_default_location(slug="pedralba")
-        assert result["default_location"] == "pedralba"
+        result = await set_default_location(slug="teruel")
+        assert result["default_location"] == "teruel"
 
     async def test_clears_with_none(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         result = await set_default_location(slug=None)
         assert result["default_location"] is None
 
@@ -3094,16 +3094,16 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 class TestRegisterMissingLocation:
     async def test_auto_resolves_via_places(self) -> None:
         fake = Location(
-            name="Pedralba de la Pradería",
-            latitude=41.99, longitude=-6.71, elevation_m=848.0,
+            name="Teruel",
+            latitude=40.406, longitude=-1.444, elevation_m=915.0,
         )
         with patch("nadir.feeds.places.resolve_place", AsyncMock(return_value=fake)):
             result = await register_missing(
-                kind="location", hint="pedralba de la pradera",
+                kind="location", hint="teruel",
             )
-        assert result["latitude"] == 41.99
-        assert result["longitude"] == -6.71
-        assert result["elevation_m"] == 848.0
+        assert result["latitude"] == 40.406
+        assert result["longitude"] == -1.444
+        assert result["elevation_m"] == 915.0
         assert result["_needs_confirmation"] is True
         assert "slug" in result
 
@@ -3319,11 +3319,11 @@ class TestEmptyProfileResources:
 class TestPopulatedResources:
     async def test_locations_after_save(self) -> None:
         await save_location(
-            name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+            name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         )
         payload = json.loads(await user_locations_resource())
         assert len(payload["entries"]) == 1
-        assert payload["entries"][0]["slug"] == "pedralba"
+        assert payload["entries"][0]["slug"] == "teruel"
 
     async def test_setups_listing(self) -> None:
         await save_telescope(
@@ -3494,7 +3494,7 @@ def _profile_usage_markdown() -> str:
 
         | User says… | Offer |
         |---|---|
-        | "tonight from Pedralba" | "Save Pedralba as one of your sites?" |
+        | "tonight from Teruel" | "Save Teruel as one of your sites?" |
         | "with my Newton 200/1000" | "Add this telescope to your profile?" |
         | "using the ASI533MM" | "Register this camera in your profile?" |
         | "I'd use the 21mm Ethos" | (same, eyepiece) |
@@ -3614,7 +3614,7 @@ def isolated_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 async def _seed_imaging_profile() -> None:
     await save_location(
-        name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848,
+        name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915,
         bortle=2,
     )
     await save_telescope(
@@ -3639,7 +3639,7 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         result = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
@@ -3651,7 +3651,7 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         result = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             telescope="newton-1200",
             camera="asi533mm",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
@@ -3663,14 +3663,14 @@ class TestComposeFrameShorthand:
         await _seed_imaging_profile()
         r1 = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
         )
         r2 = await compose_frame(
             target="Sun",
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             barlow=2.0,
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
@@ -3681,21 +3681,21 @@ class TestComposeFrameShorthand:
 
     async def test_uses_defaults_when_unspecified(self) -> None:
         await _seed_imaging_profile()
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         await set_default_imaging_setup(slug="imaging-combo")
         result = await compose_frame(
             target="Sun",
             when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
             include_svg=False,
         )
-        assert result["location"]["name"] == "Pedralba"
+        assert result["location"]["name"] == "Teruel"
 
     async def test_unknown_setup_slug_errors(self) -> None:
         await _seed_imaging_profile()
         with pytest.raises(store.ProfileEntryNotFound):
             await compose_frame(
                 target="Sun",
-                location="pedralba",
+                location="teruel",
                 setup="ghost",
                 when=datetime(2026, 5, 11, 12, 0, tzinfo=UTC),
                 include_svg=False,
@@ -4141,7 +4141,7 @@ Append to `tests/test_mcp_calc_tools_shorthand.py`:
 class TestBuildSessionPlanShorthand:
     async def test_uses_default_setup(self) -> None:
         await _seed_imaging_profile()
-        await set_default_location(slug="pedralba")
+        await set_default_location(slug="teruel")
         await set_default_imaging_setup(slug="imaging-combo")
         from nadir.mcp.server import build_session_plan
         result = await build_session_plan(
@@ -4157,7 +4157,7 @@ class TestBuildSessionPlanShorthand:
         result = await rank_targets(
             start=datetime(2026, 5, 11, 21, 0, tzinfo=UTC),
             end=datetime(2026, 5, 12, 4, 0, tzinfo=UTC),
-            location="pedralba",
+            location="teruel",
             setup="imaging-combo",
             barlow=2.0,
             preferences={"mode": "imaging", "max_targets": 2},
@@ -4526,7 +4526,7 @@ from nadir.mcp.server import (
 
 async def main():
     await save_location(
-        name="Pedralba", latitude=41.99, longitude=-6.71, elevation_m=848, bortle=2,
+        name="Teruel", latitude=40.406, longitude=-1.444, elevation_m=915, bortle=2,
     )
     await save_telescope(
         name="Newton 1200", optical_design="newton", focal_mm=1200, aperture_mm=200,
@@ -4539,7 +4539,7 @@ async def main():
         name="Imaging combo", mode="imaging",
         telescope="newton-1200", camera="asi533mm",
     )
-    await set_default_location(slug="pedralba")
+    await set_default_location(slug="teruel")
     await set_default_imaging_setup(slug="imaging-combo")
     r = await compose_frame(
         target="Sun",

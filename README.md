@@ -149,10 +149,25 @@ Cerrado:
   15 nuevos tools MCP + 7 resources
 
 Próximo:
-- **Sprint 5** (candidato) — lunar + planetary targets; cálculos de montura
-  (guiding RMS, alt-az field rotation); filtros como entidad de primera
-  clase; `nadir_estimate_sky_brightness` (Falchi 2016 / VIIRS DNB);
-  pre-commit hooks + GitHub Actions CI.
+- **Sprint 5** — filtros como entidad de perfil, scoring sensible al filtro,
+  recomendaciones de adquisición y salida operativa tipo ASIAIR.
+- **Sprint 6** — restricciones cualitativas del sitio: contaminación por
+  dirección, obstáculos/horizonte y notas de observatorio sin exigir SQM.
+- **Sprint 7** — montura, guiding y condiciones finas: RMS, viento, seeing,
+  transparencia, rocío y límites realistas de exposición.
+- **Sprint 8** — lunar + planetary targets: terminador/libración lunar,
+  diámetro aparente, oposición, altura y sampling planetario.
+
+Futuro estructurado:
+- **Sky brightness avanzado** — Falchi/VIIRS e importadores SQM/NixNox/TAS
+  como capa opcional, no requisito para usuarios normales.
+- **Planificación multi-noche** — repartir targets/canales entre varias noches
+  y comparar ubicaciones.
+- **EAA mode** — scoring específico para observación asistida electrónicamente.
+- **Exporters** — Markdown/CSV/ASIAIR-friendly para bitácoras y secuencias.
+
+Detalle del criterio de producto:
+[`docs/design/2026-06-11-observing-reality-roadmap.md`](docs/design/2026-06-11-observing-reality-roadmap.md).
 
 ## Convenciones para contribuir
 

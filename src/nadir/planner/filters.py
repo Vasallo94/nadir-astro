@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from nadir.core.schemas import DeepSkyTarget, DSOSubtype
 from nadir.profile import store
 from nadir.profile.schemas import FilterBand, FilterEntry, FilterType
 
-_EMISSION_BANDS: frozenset[FilterBand] = frozenset({"ha", "oiii", "sii"})
+_EMISSION_BANDS: frozenset[FilterBand] = frozenset({"ha", "hb", "oiii", "sii"})
 _CLUSTER_TARGETS: frozenset[DSOSubtype] = frozenset({
     "open_cluster",
     "globular_cluster",
@@ -34,8 +35,8 @@ _BUILTIN_FILTERS: dict[str, ResolvedFilter] = {
         bands=("ha", "oiii"),
     ),
     "duoband": ResolvedFilter(
-        slug="duoband",
-        name="Duo-band",
+        slug="dual-band",
+        name="Dual-band",
         filter_type="dual-band",
         bands=("ha", "oiii"),
     ),
@@ -64,7 +65,7 @@ _BUILTIN_FILTERS: dict[str, ResolvedFilter] = {
         bands=("ha",),
     ),
     "h-alpha": ResolvedFilter(
-        slug="h-alpha",
+        slug="ha",
         name="Hydrogen-alpha",
         filter_type="narrowband",
         bands=("ha",),
@@ -103,6 +104,14 @@ def filter_score_adjustment(
         return 0.0, [], []
 
     specs = resolve_filter_specs(filters)
+    return filter_score_adjustment_for_specs(target, specs)
+
+
+def filter_score_adjustment_for_specs(
+    target: DeepSkyTarget,
+    specs: Sequence[ResolvedFilter],
+) -> tuple[float, list[str], list[str]]:
+    """Return target/filter fit adjustment for already-resolved filter specs."""
     emission_specs = [spec for spec in specs if _is_emission_filter(spec)]
     if not emission_specs:
         return 0.0, [], []

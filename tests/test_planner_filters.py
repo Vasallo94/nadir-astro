@@ -9,7 +9,11 @@ from typing import Literal
 import pytest
 
 from nadir.core.schemas import DeepSkyTarget
-from nadir.planner.filters import filter_score_adjustment, resolve_filter_specs
+from nadir.planner.filters import (
+    filter_score_adjustment,
+    filter_score_adjustment_for_specs,
+    resolve_filter_specs,
+)
 from nadir.profile import store
 from nadir.profile.schemas import FilterEntry
 
@@ -52,6 +56,12 @@ def test_resolve_filter_specs_returns_builtin_dual_band() -> None:
     assert specs[0].bands == ("ha", "oiii")
 
 
+def test_resolve_filter_specs_canonicalizes_legacy_aliases() -> None:
+    specs = resolve_filter_specs(["duoband", "h-alpha"])
+
+    assert [spec.slug for spec in specs] == ["dual-band", "ha"]
+
+
 def test_resolve_filter_specs_prefers_saved_filter_over_builtin(
     isolated_profile: Path,
 ) -> None:
@@ -78,10 +88,50 @@ def test_resolve_filter_specs_prefers_saved_filter_over_builtin(
     assert specs[0].bands == ("ha",)
 
 
+def test_filter_score_adjustment_boosts_emission_nebula_with_saved_h_beta(
+    isolated_profile: Path,
+) -> None:
+    del isolated_profile
+    store.save_filter(
+        FilterEntry(
+            slug="my-hb",
+            name="My H-beta",
+            filter_type="narrowband",
+            compatible_modes=["imaging"],
+            compatible_sensors=["mono"],
+            bands=["hb"],
+            bandwidth_nm=5.0,
+            created_at=datetime(2026, 6, 12, 8, 0, tzinfo=UTC),
+        )
+    )
+
+    adjustment, reasons, warnings = filter_score_adjustment(
+        _target("emission_nebula"),
+        ["my-hb"],
+    )
+
+    assert adjustment > 0.0
+    assert any("my-hb" in reason and "HB" in reason for reason in reasons)
+    assert warnings == []
+
+
 def test_filter_score_adjustment_boosts_emission_nebula_with_dual_band() -> None:
     adjustment, reasons, warnings = filter_score_adjustment(
         _target("emission_nebula"),
         ["dual-band"],
+    )
+
+    assert adjustment > 0.0
+    assert any("dual-band" in reason and "filter" in reason for reason in reasons)
+    assert warnings == []
+
+
+def test_filter_score_adjustment_for_specs_uses_preresolved_filters() -> None:
+    specs = resolve_filter_specs(["dual-band"])
+
+    adjustment, reasons, warnings = filter_score_adjustment_for_specs(
+        _target("emission_nebula"),
+        specs,
     )
 
     assert adjustment > 0.0

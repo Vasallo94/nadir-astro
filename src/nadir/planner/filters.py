@@ -44,7 +44,7 @@ _BUILTIN_FILTERS: dict[str, ResolvedFilter] = {
         slug="tri-band",
         name="Tri-band",
         filter_type="dual-band",
-        bands=("ha", "oiii", "sii"),
+        bands=("ha", "hb", "oiii"),
     ),
     "uv-ir-cut": ResolvedFilter(
         slug="uv-ir-cut",

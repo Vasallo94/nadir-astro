@@ -56,6 +56,13 @@ def test_resolve_filter_specs_returns_builtin_dual_band() -> None:
     assert specs[0].bands == ("ha", "oiii")
 
 
+def test_resolve_filter_specs_builtin_tri_band_includes_h_beta() -> None:
+    specs = resolve_filter_specs(["tri-band"])
+
+    assert len(specs) == 1
+    assert "hb" in specs[0].bands
+
+
 def test_resolve_filter_specs_canonicalizes_legacy_aliases() -> None:
     specs = resolve_filter_specs(["duoband", "h-alpha"])
 
@@ -126,8 +133,15 @@ def test_filter_score_adjustment_boosts_emission_nebula_with_dual_band() -> None
     assert warnings == []
 
 
-def test_filter_score_adjustment_for_specs_uses_preresolved_filters() -> None:
+def test_filter_score_adjustment_for_specs_uses_preresolved_filters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     specs = resolve_filter_specs(["dual-band"])
+    monkeypatch.setattr(
+        store,
+        "load_filters",
+        pytest.fail,
+    )
 
     adjustment, reasons, warnings = filter_score_adjustment_for_specs(
         _target("emission_nebula"),

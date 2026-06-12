@@ -12,6 +12,10 @@ from nadir.profile.schemas import FilterBand
 
 _EMISSION_BANDS: frozenset[FilterBand] = frozenset({"ha", "hb", "oiii", "sii"})
 _EMISSION_FILTER_TYPES = frozenset({"dual-band", "narrowband"})
+_CLUSTER_SUBTYPES = frozenset({"globular_cluster", "open_cluster"})
+_EMISSION_TARGET_SUBTYPES = frozenset(
+    {"emission_nebula", "planetary_nebula", "supernova_remnant"}
+)
 
 
 def recommend_acquisition(
@@ -29,6 +33,13 @@ def recommend_acquisition(
         has_emission_filter=has_emission_filter,
         sky_bortle=sky_bortle,
     )
+    available_seconds = available_duration.total_seconds()
+    if available_seconds <= 0:
+        raise ValueError("available_duration must be longer than zero seconds.")
+    if available_seconds < exposure_seconds:
+        raise ValueError(
+            "available_duration must be at least as long as the recommended exposure."
+        )
     frame_count = max(1, int(available_duration.total_seconds() // exposure_seconds))
     total_integration_minutes = round(frame_count * exposure_seconds / 60.0, 1)
 
@@ -61,7 +72,7 @@ def _recommend_exposure_seconds(
     has_emission_filter: bool,
     sky_bortle: int | None,
 ) -> int:
-    if target.subtype in {"globular_cluster", "open_cluster"}:
+    if target.subtype in _CLUSTER_SUBTYPES:
         return 60
     if target.subtype == "planetary_nebula":
         return 180 if has_emission_filter else 120
@@ -73,13 +84,13 @@ def _recommend_exposure_seconds(
 
 
 def _recommend_filter(target: DeepSkyTarget, has_emission_filter: bool) -> str:
-    if has_emission_filter:
-        return "Use selected dual-band/narrowband filter."
     if target.subtype == "galaxy":
         return "Prefer broadband luminance or UV/IR cut; avoid emission-only filters."
-    if target.subtype in {"globular_cluster", "open_cluster"}:
+    if target.subtype in _CLUSTER_SUBTYPES:
         return "Prefer broadband or UV/IR cut to preserve natural stellar color."
-    if target.subtype in {"emission_nebula", "planetary_nebula", "supernova_remnant"}:
+    if target.subtype in _EMISSION_TARGET_SUBTYPES and has_emission_filter:
+        return "Use selected dual-band/narrowband filter."
+    if target.subtype in _EMISSION_TARGET_SUBTYPES:
         return "A dual-band or narrowband emission filter can improve contrast."
     return "Use broadband or UV/IR cut unless the target benefits from a specialty filter."
 
@@ -100,5 +111,9 @@ def _recommend_warnings(target: DeepSkyTarget, has_emission_filter: bool) -> lis
     if target.subtype == "galaxy" and has_emission_filter:
         warnings.append(
             "Emission filters are not recommended for broadband galaxy continuum."
+        )
+    if target.subtype in _CLUSTER_SUBTYPES and has_emission_filter:
+        warnings.append(
+            "Emission filters reduce natural star color in clusters; prefer broadband."
         )
     return warnings

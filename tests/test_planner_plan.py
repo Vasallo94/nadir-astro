@@ -75,3 +75,28 @@ class TestBuildSessionPlan:
         plan = await planner_service.build_session_plan(request)
         assert plan.overview.weather_summary.forecast_available is False
         assert any("astronomy-only" in note for note in plan.notes)
+
+    async def test_imaging_session_plan_includes_acquisition_recommendations(
+        self, monkeypatch: pytest.MonkeyPatch, mini_opennc: pytest.MonkeyPatch
+    ) -> None:
+        async def _no_forecast(*args: object, **kwargs: object) -> None:
+            return None
+
+        monkeypatch.setattr(planner_service, "_safe_get_forecast", _no_forecast)
+        request = SessionRequest(
+            location=_mahon(),
+            window=_window(),
+            equipment=_equipment().model_copy(update={"filters": ["dual-band"]}),
+            preferences=SessionPreferences(
+                mode="imaging",
+                session_style="relaxed",
+                max_targets=2,
+            ),
+        )
+
+        plan = await planner_service.build_session_plan(request)
+
+        assert plan.recommended_targets
+        acquisition = plan.recommended_targets[0].acquisition
+        assert acquisition is not None
+        assert acquisition.frame_count >= 1

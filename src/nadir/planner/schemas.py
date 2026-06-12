@@ -147,6 +147,24 @@ class RankedTargetsResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
 
 
+class AcquisitionRecommendation(BaseModel):
+    """Deterministic imaging acquisition settings for one target block."""
+
+    exposure_seconds: int = Field(gt=0)
+    frame_count: int = Field(ge=1)
+    total_integration_minutes: float = Field(gt=0)
+    dither_every_frames: int = Field(ge=1)
+    gain: str | None = None
+    offset: str | None = None
+    cooling: str | None = None
+    filter_recommendation: str
+    autofocus: str
+    notes: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
 class SessionPlanItem(BaseModel):
     """One scheduled block within a proposed night session.
 
@@ -165,6 +183,7 @@ class SessionPlanItem(BaseModel):
     score: float = Field(ge=0, le=100)
     reasons: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    acquisition: AcquisitionRecommendation | None = None
 
     @model_validator(mode="after")
     def _validate_order(self) -> SessionPlanItem:

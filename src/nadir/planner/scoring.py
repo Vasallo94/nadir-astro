@@ -6,6 +6,11 @@ from nadir.core.schemas import DeepSkyTarget, Equipment, Location
 from nadir.core.scoring.physical import derive_metrics
 from nadir.core.scoring.schemas import DerivedTargetMetrics
 from nadir.planner.catalog import _candidates_for_session_style
+from nadir.planner.filters import (
+    ResolvedFilter,
+    filter_score_adjustment_for_specs,
+    resolve_filter_specs,
+)
 from nadir.planner.overview import ObservationGrid, compute_target_visibility
 from nadir.planner.schemas import (
     NightOverview,
@@ -27,6 +32,9 @@ def rank_targets(
 ) -> RankedTargetsResponse:
     """Rank OpenNGC targets for a specific night, place, and setup."""
     ranked: list[RankedTarget] = []
+    filter_specs = (
+        resolve_filter_specs(equipment.filters) if preferences.mode == "imaging" else ()
+    )
     for target in _candidates_for_session_style(preferences, location, equipment, window):
         metrics = derive_metrics(target)
         visibility = compute_target_visibility(
@@ -37,9 +45,19 @@ def rank_targets(
             preferences,
             grid,
         )
-        score = _score_target(target, metrics, visibility, equipment, preferences, overview)
-        reasons = _build_reasons(target, metrics, visibility, preferences)
-        warnings = _build_warnings(target, metrics, visibility, equipment, preferences, overview)
+        score = _score_target(
+            target, metrics, visibility, equipment, preferences, overview, filter_specs
+        )
+        reasons = _build_reasons(target, metrics, visibility, preferences, filter_specs)
+        warnings = _build_warnings(
+            target,
+            metrics,
+            visibility,
+            equipment,
+            preferences,
+            overview,
+            filter_specs,
+        )
         ranked.append(
             RankedTarget(
                 target=target,
@@ -74,6 +92,7 @@ def _score_target(
     equipment: Equipment,
     preferences: SessionPreferences,
     overview: NightOverview,
+    filter_specs: tuple[ResolvedFilter, ...],
 ) -> float:
     altitude_score = _scale(
         visibility.max_altitude_deg,
@@ -99,7 +118,9 @@ def _score_target(
     fit_bonus = 0.0
     if preferences.mode == "imaging":
         fit_bonus = visibility.framing_fit_score * 15.0 - 5.0
-    filter_bonus = _filter_bonus(target, equipment, preferences.mode)
+    filter_adjustment = 0.0
+    if preferences.mode == "imaging":
+        filter_adjustment = filter_score_adjustment_for_specs(target, filter_specs)[0]
     weather_multiplier = {
         "excellent": 1.0,
         "good": 0.92,
@@ -113,28 +134,10 @@ def _score_target(
         + mode_bonus
         + aperture_bonus
         + fit_bonus
-        + filter_bonus
+        + filter_adjustment
         - moon_penalty
     )
     return max(0.0, min(100.0, raw_score * weather_multiplier))
-
-
-def _filter_bonus(
-    target: DeepSkyTarget, equipment: Equipment, mode: str
-) -> float:
-    if mode != "imaging":
-        return 0.0
-    filters = [value.lower() for value in equipment.filters]
-    has_narrow = any(
-        token in item
-        for item in filters
-        for token in ("narrow", "dual", "ha", "oiii", "sii")
-    )
-    if has_narrow and target.subtype == "emission_nebula":
-        return 6.0
-    if has_narrow and target.subtype == "galaxy":
-        return -2.0
-    return 0.0
 
 
 def _moon_penalty(
@@ -165,6 +168,7 @@ def _build_reasons(
     metrics: DerivedTargetMetrics,
     visibility: TargetVisibility,
     preferences: SessionPreferences,
+    filter_specs: tuple[ResolvedFilter, ...],
 ) -> list[str]:
     reasons = [
         f"Culminates around {visibility.best_time.isoformat()} at "
@@ -179,6 +183,7 @@ def _build_reasons(
         reasons.append(
             f"Framing fit is {visibility.framing_label.replace('_', ' ')} for the current setup."
         )
+        reasons.extend(filter_score_adjustment_for_specs(target, filter_specs)[1])
     reasons.append(
         f"Moon separation near peak altitude is {visibility.moon_separation_deg:.0f}°."
     )
@@ -204,12 +209,15 @@ def _build_warnings(
     equipment: Equipment,
     preferences: SessionPreferences,
     overview: NightOverview,
+    filter_specs: tuple[ResolvedFilter, ...],
 ) -> list[str]:
     warnings: list[str] = []
     if visibility.observable_minutes == 0:
         warnings.append("Never clears the altitude and darkness thresholds in this window.")
     if preferences.mode == "imaging" and visibility.framing_label in {"too_wide", "too_tight"}:
         warnings.append("Current focal length is a weak framing match for this target.")
+    if preferences.mode == "imaging":
+        warnings.extend(filter_score_adjustment_for_specs(target, filter_specs)[2])
     if overview.moon_illumination_fraction > 0.65 and visibility.moon_separation_deg < 60.0:
         warnings.append("Bright Moon nearby may wash out contrast.")
     if (

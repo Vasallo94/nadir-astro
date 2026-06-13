@@ -30,6 +30,33 @@ TelescopeOpticalDesign = Literal[
     "other",
 ]
 CameraSensorType = Literal["mono", "osc", "dslr", "other"]
+FilterType = Literal[
+    "broadband",
+    "light-pollution",
+    "dual-band",
+    "narrowband",
+    "planetary",
+    "solar",
+    "other",
+]
+FilterBand = Literal[
+    "luminance",
+    "red",
+    "green",
+    "blue",
+    "ha",
+    "oiii",
+    "sii",
+    "hb",
+    "uv",
+    "ir",
+]
+FilterCompatibleMode = Literal["imaging", "visual", "planetary", "solar"]
+FilterCompatibleSensor = Literal["mono", "osc", "dslr", "eyepiece", "other"]
+
+
+def _default_filter_modes() -> list[FilterCompatibleMode]:
+    return ["imaging"]
 
 
 class ProfileMeta(BaseModel):
@@ -93,6 +120,32 @@ class CameraEntry(BaseModel):
     created_at: AwareDatetime
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class FilterEntry(BaseModel):
+    """Optical filter in ``filters.toml``."""
+
+    slug: str
+    name: str
+    filter_type: FilterType
+    compatible_modes: list[FilterCompatibleMode] = Field(default_factory=_default_filter_modes)
+    compatible_sensors: list[FilterCompatibleSensor] = Field(default_factory=list)
+    bands: list[FilterBand] = Field(default_factory=list)
+    bandwidth_nm: float | None = Field(default=None, gt=0)
+    notes: str | None = None
+    created_at: AwareDatetime
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    @model_validator(mode="after")
+    def _validate_filter_semantics(self) -> FilterEntry:
+        if self.filter_type in {"dual-band", "narrowband"} and not self.bands:
+            raise ValueError(f"{self.filter_type} requires at least one band")
+        if self.filter_type == "dual-band" and len(self.bands) < 2:
+            raise ValueError("dual-band requires at least two bands")
+        if self.filter_type == "narrowband" and len(self.bands) != 1:
+            raise ValueError("narrowband requires exactly one band")
+        return self
 
 
 class EyepieceEntry(BaseModel):

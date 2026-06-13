@@ -51,7 +51,12 @@ async def build_session_plan(request: SessionRequest) -> SessionPlan:
         request.equipment,
         request.preferences,
     )
-    return _build_session_plan(ranked.targets, ranked.overview, request.preferences)
+    return _build_session_plan(
+        ranked.targets,
+        ranked.overview,
+        request.equipment,
+        request.preferences,
+    )
 
 
 async def _safe_get_forecast(

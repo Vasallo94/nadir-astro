@@ -31,6 +31,7 @@ from pydantic import BaseModel, ValidationError
 from nadir.profile.schemas import (
     CameraEntry,
     EyepieceEntry,
+    FilterEntry,
     LocationEntry,
     ProfileMeta,
     SetupEntry,
@@ -415,6 +416,28 @@ def save_eyepiece(entry: EyepieceEntry, *, overwrite_existing: bool = False) -> 
 def remove_eyepiece(slug: str) -> EyepieceEntry:
     """Delete an EyepieceEntry by slug; returns the removed entry."""
     return _remove_entity(_EYEPIECES_FILE, EyepieceEntry, slug)
+
+
+# ---------------------------------------------------------------------------
+# FilterEntry wrappers
+# ---------------------------------------------------------------------------
+
+_FILTERS_FILE = "filters.toml"
+
+
+def load_filters() -> dict[str, FilterEntry]:
+    """Return all stored filters keyed by slug."""
+    return _load_entity_file(_FILTERS_FILE, FilterEntry)
+
+
+def save_filter(entry: FilterEntry, *, overwrite_existing: bool = False) -> None:
+    """Persist a FilterEntry."""
+    _save_entity(_FILTERS_FILE, FilterEntry, entry, overwrite_existing=overwrite_existing)
+
+
+def remove_filter(slug: str) -> FilterEntry:
+    """Delete a FilterEntry by slug; returns the removed entry."""
+    return _remove_entity(_FILTERS_FILE, FilterEntry, slug)
 
 
 # ---------------------------------------------------------------------------

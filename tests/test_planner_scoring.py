@@ -100,3 +100,46 @@ class TestRankTargets:
         # At least one summer-season featured object should survive the filter
         summer_in_mini = {"NGC 6523", "NGC 6720", "NGC 6853", "NGC 6205", "NGC 6656"}
         assert canonical_ids & summer_in_mini
+
+    def test_dual_band_ranking_adds_filter_reasons_and_warnings(
+        self, mini_opennc: pytest.MonkeyPatch
+    ) -> None:
+        """Semantic dual-band compatibility appears in ranked reasons and warnings."""
+        prefs = SessionPreferences(
+            mode="imaging",
+            session_style="showpiece",
+            target_classes=["emission_nebula", "galaxy"],
+            max_targets=8,
+        )
+        equipment = _equipment().model_copy(update={"filters": ["dual-band"]})
+        window = TimeWindow(
+            start=datetime(2026, 10, 12, 20, 0, tzinfo=UTC),
+            end=datetime(2026, 10, 13, 4, 0, tzinfo=UTC),
+        )
+        grid = build_observation_grid(_mahon(), window)
+        overview = compute_night_overview(_mahon(), window, grid, forecast=None)
+
+        ranked = rank_targets(_mahon(), window, equipment, prefs, overview, grid)
+
+        emission_items = [
+            item for item in ranked.targets if item.target.subtype == "emission_nebula"
+        ]
+        galaxy_items = [item for item in ranked.targets if item.target.subtype == "galaxy"]
+        assert emission_items
+        assert galaxy_items
+        assert all(
+            any(
+                token in reason.lower()
+                for reason in item.reasons
+                for token in ("filter", "dual-band", "narrowband")
+            )
+            for item in emission_items
+        )
+        assert all(
+            any(
+                token in warning.lower()
+                for warning in item.warnings
+                for token in ("filter", "galaxies")
+            )
+            for item in galaxy_items
+        )

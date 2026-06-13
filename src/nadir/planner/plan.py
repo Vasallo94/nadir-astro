@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from nadir.core.schemas import Equipment
+from nadir.planner.acquisition import recommend_acquisition
 from nadir.planner.schemas import (
     NightOverview,
     RankedTarget,
@@ -18,6 +20,7 @@ from nadir.planner.schemas import (
 def build_session_plan(
     ranked_targets: list[RankedTarget],
     overview: NightOverview,
+    equipment: Equipment,
     preferences: SessionPreferences,
 ) -> SessionPlan:
     """Turn ranked targets into an ordered session plan with fallbacks."""
@@ -26,7 +29,7 @@ def build_session_plan(
         for target in ranked_targets
         if target.score >= 20.0 and target.observable_minutes > 0
     ][: preferences.max_targets]
-    scheduled = _schedule_targets(selected, overview.window, preferences)
+    scheduled = _schedule_targets(selected, overview.window, equipment, preferences)
     alternatives = _build_alternatives(ranked_targets)
     notes = [
         "Targets are ordered by practical timing, not just by score.",
@@ -50,6 +53,7 @@ def build_session_plan(
 def _schedule_targets(
     ranked_targets: list[RankedTarget],
     window: TimeWindow,
+    equipment: Equipment,
     preferences: SessionPreferences,
 ) -> list[SessionPlanItem]:
     if not ranked_targets:
@@ -82,6 +86,17 @@ def _schedule_targets(
         # earlier slots eating into the window.  ``astronomical_optimum_time``
         # preserves the original (unconstrained) optimum for downstream UI.
         slot_best_time = max(start, min(end, ranked.best_time))
+        acquisition = None
+        if preferences.mode == "imaging":
+            try:
+                acquisition = recommend_acquisition(
+                    target=ranked.target,
+                    equipment=equipment,
+                    available_duration=end - start,
+                    sky_bortle=None,
+                )
+            except ValueError:
+                acquisition = None
         scheduled.append(
             SessionPlanItem(
                 target=ranked.target,
@@ -92,6 +107,7 @@ def _schedule_targets(
                 score=ranked.score,
                 reasons=ranked.reasons,
                 warnings=ranked.warnings,
+                acquisition=acquisition,
             )
         )
         current_start = end

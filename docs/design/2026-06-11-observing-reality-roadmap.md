@@ -1,7 +1,7 @@
 # Nadir — Observing Reality Roadmap
 
 **Fecha:** 2026-06-11
-**Estado:** Roadmap de producto, listo para desglose por sprint
+**Estado:** Roadmap de producto; Sprint 5 implementado
 
 ## Tesis
 
@@ -51,6 +51,8 @@ Primero se puede capturar como datos cualitativos estructurados simples. Más
 adelante se podrá convertir en modelos numéricos.
 
 ## Sprint 5 — Filters & Acquisition Plans
+
+**Estado:** Implementado en la primera capa práctica.
 
 **Objetivo:** Que Nadir recomiende no solo qué target observar, sino cómo
 capturarlo con el equipo real y el filtro real.
@@ -114,6 +116,29 @@ Notes: broadband target; avoid dual-band
 
 Nadir no debe intentar controlar ASIAIR. Debe producir una receta clara que un
 humano pueda meter en ASIAIR.
+
+### Implementation Notes
+
+Sprint 5 implementa:
+
+- filtros como entidad de perfil (`filters.toml`) y herramientas MCP para
+  guardarlos, eliminarlos y consultarlos;
+- resolución semántica de filtros legacy y de perfil;
+- scoring sensible a compatibilidad target/filtro;
+- recomendaciones de adquisición para imaging: exposición, frames, dithering,
+  filtro, autofocus, notas y warnings;
+- inclusión de adquisición en `nadir_build_session_plan`;
+- tool MCP `nadir_recommend_acquisition` para pedir una receta operativa de un
+  target y duración concretos.
+
+Quedan fuera de Sprint 5, de forma intencionada:
+
+- límites por montura, guiado, RMS, viento o seeing;
+- obstáculos/horizonte y contaminación por dirección;
+- importadores SQM/NixNox/TAS;
+- control directo o export real de ASIAIR.
+
+Esos puntos siguen en Sprint 6, Sprint 7 y Future Estructurado.
 
 ## Sprint 6 — Site Constraints & Qualitative Sky Model
 

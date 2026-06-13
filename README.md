@@ -8,7 +8,7 @@ clasifica targets por noche y sitio, vigila la actividad solar, y mantiene un
 perfil persistente con tus sitios y equipos para que el asistente no te pregunte
 los datos cada vez.
 
-> **Estado**: Sprint 4 cerrado — servidor MCP funcional, 508 tests verdes,
+> **Estado**: Sprint 5 cerrado — servidor MCP funcional, 547 tests verdes,
 > `mypy --strict` + `ruff` limpios. Pre-1.0; uso local.
 
 ## Qué hace hoy
@@ -26,11 +26,14 @@ los datos cada vez.
   separación lunar, rating de la noche para ese target específico.
 - **Solar**: snapshot en vivo de NOAA SWPC (manchas activas, fulguraciones,
   índice Kp).
-- **Perfil de usuario** (Sprint 4): guarda tus sitios, telescopios, cámaras,
+- **Perfil de usuario**: guarda tus sitios, telescopios, cámaras, filtros,
   oculares y setups en `~/Library/Application Support/nadir/` (macOS) /
   `~/.config/nadir/` (Linux) / `%APPDATA%\nadir\` (Windows). Defaults
   separados por modo (imaging vs visual). El agente lee el perfil al inicio
   y resuelve referencias por nombre natural.
+- **Filtros y adquisición** (Sprint 5): los filtros son entidades de perfil,
+  el ranking entiende compatibilidad target/filtro, y los planes de sesión
+  incluyen exposición, frames, dithering, filtro, autofocus y avisos prácticos.
 
 ## Instalación
 
@@ -103,7 +106,13 @@ y te muestra el SVG resultante.
 > *"Plan de sesión para esta noche, modo showpiece imaging."*
 
 Llama a `nadir_build_session_plan` con tus defaults y devuelve los 4 mejores
-targets ordenados por timing práctico.
+targets ordenados por timing práctico. En modo imaging, cada target planificado
+incluye una recomendación de adquisición.
+
+> *"Con mi dual-band, dime una secuencia para NGC 6888 de dos horas."*
+
+Llama a `nadir_recommend_acquisition` o usa `nadir_build_session_plan`, que ya
+incluye recomendaciones de exposición, frames, dithering, filtro y autofocus.
 
 > *"Igual que mi setup pero con la barlow 2x, a ver cómo queda M 13."*
 
@@ -113,7 +122,7 @@ Si te gusta el combo, te ofrecerá guardarlo como setup nuevo.
 ## Calidad y tests
 
 ```bash
-uv run pytest              # 508 passed, 1 skipped
+uv run pytest              # 547 passed, 1 skipped
 uv run ruff check .        # clean
 uv run mypy src tests      # mypy --strict clean
 ```
@@ -147,10 +156,10 @@ Cerrado:
 - **Sprint 4** — user profile (locations / telescopes / cameras / eyepieces /
   setups) con defaults; shorthand resolution en todos los tools de cálculo;
   15 nuevos tools MCP + 7 resources
-
-Próximo:
 - **Sprint 5** — filtros como entidad de perfil, scoring sensible al filtro,
   recomendaciones de adquisición y salida operativa tipo ASIAIR.
+
+Próximo:
 - **Sprint 6** — restricciones cualitativas del sitio: contaminación por
   dirección, obstáculos/horizonte y notas de observatorio sin exigir SQM.
 - **Sprint 7** — montura, guiding y condiciones finas: RMS, viento, seeing,
@@ -202,7 +211,7 @@ night and site, watches solar activity, and keeps a persistent profile of
 your sites and gear so the assistant doesn't have to ask for the data every
 time.
 
-> **Status**: Sprint 4 closed — functional MCP server, 508 tests green,
+> **Status**: Sprint 5 closed — functional MCP server, 547 tests green,
 > `mypy --strict` + `ruff` clean. Pre-1.0; local use.
 
 See the sections above for installation, Claude Desktop integration, and

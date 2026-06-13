@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from textwrap import dedent
 from typing import Any, Literal
 
@@ -46,16 +46,18 @@ from nadir.data.aliases import load_aliases, lookup_alias
 from nadir.data.featured import SeasonName, featured_for_season
 from nadir.feeds import places as _places
 from nadir.feeds.noaa_swpc import fetch_solar_status
+from nadir.planner.acquisition import recommend_acquisition as _recommend_acquisition
 from nadir.planner.observability import compute_target_observability
 from nadir.planner.schemas import (
-    NightOverview as NightOverviewModel,
-)
-from nadir.planner.schemas import (
+    AcquisitionRecommendation,
     RankedTargetsResponse,
     SessionPreferences,
     SessionRequest,
     TargetObservabilityResponse,
     TimeWindow,
+)
+from nadir.planner.schemas import (
+    NightOverview as NightOverviewModel,
 )
 from nadir.planner.schemas import (
     SessionPlan as SessionPlanModel,
@@ -1028,6 +1030,53 @@ async def target_observability(
     return resp.model_dump(mode="json")
 
 
+@mcp.tool(
+    name="nadir_recommend_acquisition",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=AcquisitionRecommendation.model_json_schema(),
+)
+async def recommend_acquisition(
+    target: str,
+    duration_minutes: int,
+    location: dict[str, Any] | str | None = None,
+    setup: str | None = None,
+    telescope: dict[str, Any] | str | None = None,
+    camera: dict[str, Any] | str | None = None,
+    barlow: float | None = None,
+    reducer: float | None = None,
+    filters: list[str] | None = None,
+) -> dict[str, Any]:
+    """Recommend deterministic imaging acquisition settings for one DSO target.
+
+    Location + equipment shorthand follows the imaging tools: pass inline
+    components, a saved setup slug, or rely on the default imaging setup.
+    """
+    resolved = _resolve_target_core(target)
+    if not isinstance(resolved, DeepSkyTarget):
+        raise ValueError(
+            "nadir_recommend_acquisition currently supports single deep-sky targets."
+        )
+    from nadir.profile.resolve import resolve_observation_context
+    loc, eq = resolve_observation_context(
+        location=location,
+        setup=setup,
+        telescope=telescope,
+        camera=camera,
+        eyepiece=None,
+        barlow=barlow,
+        reducer=reducer,
+        filters=filters,
+        required_mode="imaging",
+    )
+    rec = _recommend_acquisition(
+        target=resolved,
+        equipment=eq,
+        available_duration=timedelta(minutes=duration_minutes),
+        sky_bortle=loc.bortle,
+    )
+    return rec.model_dump(mode="json")
+
+
 # ---------------------------------------------------------------------------
 # Profile — save_* tools
 # ---------------------------------------------------------------------------
@@ -1820,6 +1869,7 @@ __all__ = [
     "plan_night_session",
     "profile_usage_resource",
     "rank_targets",
+    "recommend_acquisition",
     "register_missing",
     "remove_camera",
     "remove_eyepiece",

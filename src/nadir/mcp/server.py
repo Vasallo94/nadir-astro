@@ -74,6 +74,7 @@ from nadir.profile.schemas import (
     CameraEntry,
     CameraSensorType,
     EyepieceEntry,
+    FilterEntry,
     LocationEntry,
     ProfileMeta,
     SetupEntry,
@@ -217,7 +218,7 @@ def _capabilities_markdown() -> str:
         - Build full night-session plans: night overview, ranked targets,
           observability curves, and fallbacks
         - Maintain a persistent **user profile** (locations, telescopes,
-          cameras, eyepieces, setups) with defaults; all calc tools accept
+          cameras, eyepieces, filters, setups) with defaults; all calc tools accept
           shorthand (slug | dict | omitted-uses-default)
 
         ## Tools (all prefixed ``nadir_``)
@@ -248,8 +249,8 @@ def _capabilities_markdown() -> str:
 
         User profile — CRUD:
 
-        - ``nadir_save_location / telescope / camera / eyepiece / setup``
-        - ``nadir_remove_location / telescope / camera / eyepiece / setup``
+        - ``nadir_save_location / telescope / camera / eyepiece / filter / setup``
+        - ``nadir_remove_location / telescope / camera / eyepiece / filter / setup``
 
         User profile — defaults:
 
@@ -276,6 +277,7 @@ def _capabilities_markdown() -> str:
         - ``nadir://user/profile`` — defaults + schema_version
         - ``nadir://user/locations`` — saved observing sites
         - ``nadir://user/telescopes``, ``nadir://user/cameras``, ``nadir://user/eyepieces``
+        - ``nadir://user/filters`` — saved optical filters
         - ``nadir://user/setups`` — saved gear combinations
         """
     ).strip()
@@ -1204,6 +1206,40 @@ async def save_eyepiece(
 
 
 @mcp.tool(
+    name="nadir_save_filter",
+    annotations=_OFFLINE_WRITE_ADDITIVE,
+    output_schema=FilterEntry.model_json_schema(),
+)
+async def save_filter(
+    name: str,
+    filter_type: str,
+    slug: str | None = None,
+    compatible_modes: list[str] | None = None,
+    compatible_sensors: list[str] | None = None,
+    bands: list[str] | None = None,
+    bandwidth_nm: float | None = None,
+    notes: str | None = None,
+    overwrite_existing: bool = False,
+) -> dict[str, Any]:
+    """Save (or update) an optical Filter in the user profile."""
+    if slug is None:
+        slug = store.slugify(name, set(store.load_filters().keys()), kind="filter")
+    entry = FilterEntry(
+        slug=slug,
+        name=name,
+        filter_type=filter_type,  # type: ignore[arg-type]
+        compatible_modes=compatible_modes or [],  # type: ignore[arg-type]
+        compatible_sensors=compatible_sensors or [],  # type: ignore[arg-type]
+        bands=bands or [],  # type: ignore[arg-type]
+        bandwidth_nm=bandwidth_nm,
+        notes=notes,
+        created_at=_now(),
+    )
+    store.save_filter(entry, overwrite_existing=overwrite_existing)
+    return entry.model_dump(mode="json")
+
+
+@mcp.tool(
     name="nadir_save_setup",
     annotations=_OFFLINE_WRITE_ADDITIVE,
     output_schema=SetupEntry.model_json_schema(),
@@ -1331,6 +1367,16 @@ async def remove_eyepiece(slug: str) -> dict[str, Any]:
 
 
 @mcp.tool(
+    name="nadir_remove_filter",
+    annotations=_OFFLINE_WRITE_DESTRUCTIVE,
+)
+async def remove_filter(slug: str) -> dict[str, Any]:
+    """Remove an optical Filter. No cascading effects."""
+    removed = store.remove_filter(slug)
+    return removed.model_dump(mode="json")
+
+
+@mcp.tool(
     name="nadir_remove_setup",
     annotations=_OFFLINE_WRITE_DESTRUCTIVE,
 )
@@ -1424,6 +1470,7 @@ _PROFILE_SCHEMAS: dict[str, type[BaseModel]] = {
     "telescope": TelescopeEntry,
     "camera": CameraEntry,
     "eyepiece": EyepieceEntry,
+    "filter": FilterEntry,
     "setup": SetupEntry,
 }
 
@@ -1472,7 +1519,7 @@ async def register_missing(kind: str, hint: str) -> dict[str, Any]:
     if kind not in _PROFILE_SCHEMAS:
         raise ValueError(
             f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
-            f"eyepiece, setup."
+            f"eyepiece, filter, setup."
         )
     model = _PROFILE_SCHEMAS[kind]
     skeleton: dict[str, Any] = {"name": hint, "_needs_confirmation": True}
@@ -1498,7 +1545,7 @@ def describe_profile_entry(kind: str) -> dict[str, Any]:
     if kind not in _PROFILE_SCHEMAS:
         raise ValueError(
             f"Unknown kind {kind!r}. Valid: location, telescope, camera, "
-            f"eyepiece, setup."
+            f"eyepiece, filter, setup."
         )
     return _PROFILE_SCHEMAS[kind].model_json_schema()
 
@@ -1602,6 +1649,18 @@ async def user_eyepieces_resource() -> str:
 
 
 @mcp.resource(
+    "nadir://user/filters",
+    name="User filters",
+    title="User filters",
+    description="List of the user's saved optical filters.",
+    mime_type="application/json",
+    annotations={"audience": ["assistant"], "priority": 0.95},
+)
+async def user_filters_resource() -> str:
+    return _entries_payload(store.load_filters())
+
+
+@mcp.resource(
     "nadir://user/setups",
     name="User setups",
     title="User setups",
@@ -1658,6 +1717,7 @@ def _profile_usage_markdown() -> str:
         | "with my Newton 200/1000" | "Add this telescope to your profile?" |
         | "using the ASI533MM" | "Register this camera in your profile?" |
         | "I'd use the 21mm Ethos" | (same, eyepiece) |
+        | "through my L-eXtreme" | "Save that filter to your profile?" |
         | "as I always do" (combo) | "Save this combination as a setup?" |
 
         ## Pattern: user mentions a known slug → just use it
@@ -1672,7 +1732,8 @@ def _profile_usage_markdown() -> str:
            `nadir_describe_profile_entry(kind=...)` before asking the user to
            confirm. Common values: telescope `optical_design` includes
            `refractor-apo`, `solar-ha`, `newton`; camera `sensor_type` uses
-           `mono`, `osc`, `dslr`, `other`.
+           `mono`, `osc`, `dslr`, `other`; filter `filter_type` includes
+           `broadband`, `dual-band`, `narrowband`, `solar`, `other`.
         5. Show the filled payload in natural language. Ask "save it like this?".
         6. On confirm, call `nadir_save_<kind>(...)`. Use the returned slug onwards.
 
@@ -1747,6 +1808,7 @@ __all__ = [
     "register_missing",
     "remove_camera",
     "remove_eyepiece",
+    "remove_filter",
     "remove_location",
     "remove_setup",
     "remove_telescope",
@@ -1755,6 +1817,7 @@ __all__ = [
     "sampling_check",
     "save_camera",
     "save_eyepiece",
+    "save_filter",
     "save_location",
     "save_setup",
     "save_telescope",
@@ -1767,6 +1830,7 @@ __all__ = [
     "target_observability",
     "user_cameras_resource",
     "user_eyepieces_resource",
+    "user_filters_resource",
     "user_locations_resource",
     "user_profile_resource",
     "user_setups_resource",

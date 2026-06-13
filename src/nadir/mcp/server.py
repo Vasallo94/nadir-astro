@@ -1489,7 +1489,7 @@ async def register_missing(kind: str, hint: str) -> dict[str, Any]:
     is about to create.
 
     When to use this:
-        Whenever the user mentions a location/telescope/camera/eyepiece/setup
+        Whenever the user mentions a location/telescope/camera/eyepiece/filter/setup
         that does not appear in ``nadir://user/<entity>``. Always before
         ``nadir_save_*``, never after.
 
@@ -1573,6 +1573,7 @@ def _profile_payload() -> dict[str, Any]:
         "telescopes": len(store.load_telescopes()),
         "cameras": len(store.load_cameras()),
         "eyepieces": len(store.load_eyepieces()),
+        "filters": len(store.load_filters()),
         "setups": len(store.load_setups()),
     }
     defaults = (

@@ -9,6 +9,7 @@ import pytest
 
 from nadir.mcp.server import (
     save_camera,
+    save_filter,
     save_location,
     save_setup,
     save_telescope,
@@ -38,6 +39,7 @@ class TestEmptyProfileResources:
             "telescopes": 0,
             "cameras": 0,
             "eyepieces": 0,
+            "filters": 0,
             "setups": 0,
         }
 
@@ -72,6 +74,22 @@ class TestPopulatedResources:
         payload = json.loads(await user_profile_resource())
         assert payload["is_empty"] is False
         assert payload["entity_counts"]["locations"] == 1
+
+    async def test_profile_counts_filter_and_is_not_empty(self) -> None:
+        await save_filter(
+            name="Optolong L-eXtreme",
+            slug="l-extreme",
+            filter_type="dual-band",
+            compatible_modes=["imaging"],
+            compatible_sensors=["osc"],
+            bands=["ha", "oiii"],
+            bandwidth_nm=7.0,
+        )
+
+        payload = json.loads(await user_profile_resource())
+
+        assert payload["is_empty"] is False
+        assert payload["entity_counts"]["filters"] == 1
 
     async def test_setups_listing(self) -> None:
         await save_telescope(

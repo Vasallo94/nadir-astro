@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -44,6 +45,16 @@ class TestRegisterMissingTelescope:
         assert result["aperture_mm"] is None
         assert result["_needs_confirmation"] is True
         assert "_schema" in result  # JSON Schema metadata
+
+
+class TestRegisterMissingFilter:
+    async def test_skeleton_uses_json_serializable_default_factories(self) -> None:
+        result = await register_missing(kind="filter", hint="L-eXtreme")
+
+        assert result["compatible_modes"] == ["imaging"]
+        assert result["compatible_sensors"] == []
+        assert result["bands"] == []
+        json.dumps(result)
 
 
 class TestRegisterMissingInvalidKind:

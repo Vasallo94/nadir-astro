@@ -15,6 +15,7 @@ from nadir.mcp.server import (
     save_telescope,
     user_cameras_resource,
     user_eyepieces_resource,
+    user_filters_resource,
     user_locations_resource,
     user_profile_resource,
     user_setups_resource,
@@ -52,6 +53,7 @@ class TestEmptyProfileResources:
             user_telescopes_resource,
             user_cameras_resource,
             user_eyepieces_resource,
+            user_filters_resource,
             user_setups_resource,
         ):
             payload = json.loads(await fn())

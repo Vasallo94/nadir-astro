@@ -74,7 +74,11 @@ from nadir.profile.schemas import (
     CameraEntry,
     CameraSensorType,
     EyepieceEntry,
+    FilterBand,
+    FilterCompatibleMode,
+    FilterCompatibleSensor,
     FilterEntry,
+    FilterType,
     LocationEntry,
     ProfileMeta,
     SetupEntry,
@@ -1212,11 +1216,11 @@ async def save_eyepiece(
 )
 async def save_filter(
     name: str,
-    filter_type: str,
+    filter_type: FilterType,
     slug: str | None = None,
-    compatible_modes: list[str] | None = None,
-    compatible_sensors: list[str] | None = None,
-    bands: list[str] | None = None,
+    compatible_modes: list[FilterCompatibleMode] | None = None,
+    compatible_sensors: list[FilterCompatibleSensor] | None = None,
+    bands: list[FilterBand] | None = None,
     bandwidth_nm: float | None = None,
     notes: str | None = None,
     overwrite_existing: bool = False,
@@ -1227,10 +1231,16 @@ async def save_filter(
     entry = FilterEntry(
         slug=slug,
         name=name,
-        filter_type=filter_type,  # type: ignore[arg-type]
-        compatible_modes=compatible_modes or [],  # type: ignore[arg-type]
-        compatible_sensors=compatible_sensors or [],  # type: ignore[arg-type]
-        bands=bands or [],  # type: ignore[arg-type]
+        filter_type=filter_type,
+        compatible_modes=(
+            compatible_modes
+            if compatible_modes is not None
+            else FilterEntry.model_fields["compatible_modes"].get_default(
+                call_default_factory=True,
+            )
+        ),
+        compatible_sensors=compatible_sensors or [],
+        bands=bands or [],
         bandwidth_nm=bandwidth_nm,
         notes=notes,
         created_at=_now(),
@@ -1526,7 +1536,11 @@ async def register_missing(kind: str, hint: str) -> dict[str, Any]:
     for field_name, field in model.model_fields.items():
         if field_name in skeleton or field_name in ("slug", "created_at"):
             continue
-        skeleton[field_name] = None if field.is_required() else field.default
+        skeleton[field_name] = (
+            None
+            if field.is_required()
+            else field.get_default(call_default_factory=True)
+        )
     skeleton["_schema"] = model.model_json_schema()
     return skeleton
 

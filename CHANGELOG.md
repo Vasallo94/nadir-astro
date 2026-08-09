@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is intentionally simple for now: add concise entries per meaningful
 work block, then tighten process and release tags as the project matures.
 
+## Unreleased
+
+### Added
+
+- Planning-grade local solar-eclipse circumstances in `nadir.core`, including
+  C1-C4, maximum, magnitude, obscuration, central duration, and Sun position.
+- `nadir eclipse` CLI command and `nadir_eclipse_circumstances` MCP tool for
+  single-site details and multi-site ranking.
+- Published-reference validation for the 2026-08-12 eclipse over Ponferrada.
+
+### Safety
+
+- Geometric eclipses below the horizon are reported as not visible and rank
+  after observable sites.
+- CLI and MCP output warn that real horizon obstructions are not modeled and
+  path-edge decisions require an authoritative Besselian-elements source.
+
 ## Sprint 3 — 2026-05-10 (deep-sky + OpenNGC + derived scoring)
 
 ### Added

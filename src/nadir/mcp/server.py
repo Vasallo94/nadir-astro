@@ -28,6 +28,8 @@ from typing import Any, Literal
 from fastmcp import FastMCP
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from nadir.core.eclipse import parse_eclipse_date, rank_sites
+from nadir.core.eclipse_schemas import EclipseSitesResponse, RankedEclipseSite
 from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
 from nadir.core.framing.compose import compose_frame as compose_frame_compose
 from nadir.core.framing.compose import compose_group_frame
@@ -217,6 +219,7 @@ def _capabilities_markdown() -> str:
           to discriminated single | group payloads
         - Compute image scale, field of view, and sampling verdicts
         - Snapshot current solar activity from NOAA SWPC
+        - Compute planning-grade local solar-eclipse circumstances and rank sites
         - Compose framing descriptions (FOV-on-target) for the Sun and deep-sky
           objects, with optional SVG previews
         - Compose group framing for folk-name multi-object groups (e.g. "Leo
@@ -245,6 +248,13 @@ def _capabilities_markdown() -> str:
 
         - ``nadir_compose_frame(target, when, [location], [setup], [components])``
         - ``nadir_compose_frame_group(group_name, when, [location], [setup], [components])``
+
+        Eclipses:
+
+        - ``nadir_eclipse_circumstances(date, [sites])`` — geometric contacts,
+          observability at maximum, and candidate-site ranking. Verify path-edge
+          calls against an authoritative Besselian-elements source and check the
+          real horizon manually.
 
         Night planning (accept shorthand):
 
@@ -1028,6 +1038,51 @@ async def target_observability(
         )
     resp = compute_target_observability(resolved, loc, win, eq, min_altitude_deg)
     return resp.model_dump(mode="json")
+
+
+@mcp.tool(
+    name="nadir_eclipse_circumstances",
+    annotations=_OFFLINE_READ_ONLY,
+    output_schema=EclipseSitesResponse.model_json_schema(),
+)
+async def eclipse_circumstances(
+    date: str,
+    sites: list[dict[str, Any] | str] | None = None,
+) -> dict[str, Any]:
+    """Compute planning-grade local circumstances for a solar eclipse.
+
+    ``date`` must use ``YYYY-MM-DD``. Sites accept saved location slugs or
+    inline location dictionaries; omit them to use ``default_location``.
+    Visible sites rank ahead of geometric overlaps below the horizon.
+    Near a path edge, cross-check against authoritative Besselian elements.
+    """
+    when = parse_eclipse_date(date)
+    raw_sites: list[dict[str, Any] | str | None] = (
+        list(sites) if sites else [None]
+    )
+    if len(raw_sites) > 10:
+        raise ValueError("sites accepts at most 10 locations")
+
+    from nadir.profile.resolve import resolve_location_only
+
+    locations = [resolve_location_only(site) for site in raw_sites]
+    ranked = rank_sites(locations, when)
+    response = EclipseSitesResponse(
+        date=date,
+        accuracy=(
+            "Planning-grade geometry; verify path-edge calls against an "
+            "authoritative Besselian-elements source and check the real horizon."
+        ),
+        sites=[
+            RankedEclipseSite(
+                rank=entry.rank,
+                headline=entry.circumstances.headline,
+                circumstances=entry.circumstances,
+            )
+            for entry in ranked
+        ],
+    )
+    return response.model_dump(mode="json")
 
 
 @mcp.tool(
@@ -1858,6 +1913,7 @@ __all__ = [
     "compose_frame",
     "compose_frame_group",
     "describe_profile_entry",
+    "eclipse_circumstances",
     "equipment_profile_resource",
     "featured_targets_resource",
     "field_of_view",

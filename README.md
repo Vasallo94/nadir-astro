@@ -91,7 +91,21 @@ uv run nadir frame --target "M 31" --place "Teruel" \
 
 # Snapshot solar en vivo
 uv run nadir sun
+
+# Eclipse del 12 de agosto de 2026 desde coordenadas
+uv run nadir eclipse --date 2026-08-12 --lat 42.546 --lon -6.591 \
+                     --elevation 540 --tz Europe/Madrid
+
+# Comparar sitios guardados
+uv run nadir eclipse --date 2026-08-12 \
+                     --location ponferrada --location sanabria \
+                     --tz Europe/Madrid
 ```
+
+Las circunstancias del eclipse son geometría de planificación, no una
+predicción besseliana de precisión. Cerca del borde de la totalidad hay que
+contrastarlas con una fuente oficial. La altura y el azimut son geométricos:
+comprueba manualmente que el horizonte oeste real esté despejado.
 
 ## Uso desde el asistente (MCP)
 
@@ -114,6 +128,12 @@ incluye una recomendación de adquisición.
 Llama a `nadir_recommend_acquisition` o usa `nadir_build_session_plan`, que ya
 incluye recomendaciones de exposición, frames, dithering, filtro y autofocus.
 
+> *"Compara mis sitios para el eclipse del 12 de agosto y avísame si el Sol queda demasiado bajo."*
+
+Llama a `nadir_eclipse_circumstances`, descarta como observables los máximos
+bajo el horizonte y ordena los sitios visibles. Cerca del borde de la banda se
+debe contrastar el resultado con elementos besselianos oficiales.
+
 > *"Igual que mi setup pero con la barlow 2x, a ver cómo queda M 13."*
 
 `nadir_compose_frame(target="M 13", setup="newton-asi533", barlow=2.0)`.
@@ -122,7 +142,7 @@ Si te gusta el combo, te ofrecerá guardarlo como setup nuevo.
 ## Calidad y tests
 
 ```bash
-uv run pytest              # 547 passed, 1 skipped
+uv run pytest              # 577 passed, 1 skipped
 uv run ruff check .        # clean
 uv run mypy src tests      # mypy --strict clean
 ```
@@ -158,6 +178,8 @@ Cerrado:
   15 nuevos tools MCP + 7 resources
 - **Sprint 5** — filtros como entidad de perfil, scoring sensible al filtro,
   recomendaciones de adquisición y salida operativa tipo ASIAIR.
+- **Eclipse 2026** — circunstancias locales, contactos, visibilidad geométrica,
+  comparación de sitios y avisos de horizonte/precisión.
 
 Próximo:
 - **Sprint 6** — restricciones cualitativas del sitio: contaminación por

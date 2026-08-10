@@ -8,9 +8,12 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import typer
 
+from nadir.core.eclipse import compute_eclipse_circumstances, parse_eclipse_date, rank_sites
+from nadir.core.eclipse_schemas import EclipseCircumstances, EclipseContact
 from nadir.core.ephemeris.positions import compute_group_position, compute_target_position
 from nadir.core.framing.compose import compose_frame, compose_group_frame
 from nadir.core.framing.svg import render_svg
@@ -23,6 +26,7 @@ from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
 from nadir.planner.observability import compute_target_observability
 from nadir.planner.schemas import TimeWindow
+from nadir.profile.resolve import resolve_location_only
 
 app = typer.Typer(
     name="nadir",
@@ -559,6 +563,134 @@ def target_cmd(
     )
     typer.echo(f"Moon sep: {moon_sep_str}")
     typer.echo(f"Rating: {resp.rating}")
+
+
+@app.command(name="eclipse")
+def eclipse_cmd(
+    date: str = typer.Option(..., "--date", help="UTC date in YYYY-MM-DD format."),
+    location: list[str] | None = typer.Option(  # noqa: B008
+        None, "--location", help="Saved location slug. Repeat to compare sites."
+    ),
+    place: str | None = typer.Option(None, "--place", help="Place name to geocode."),
+    lat: float | None = typer.Option(None, "--lat", help="Observer latitude in degrees."),
+    lon: float | None = typer.Option(None, "--lon", help="Observer longitude in degrees."),
+    elevation: float = typer.Option(0.0, "--elevation", help="Elevation in metres."),
+    tz: str = typer.Option(
+        "UTC", "--tz", help="IANA timezone for displayed times, e.g. Europe/Madrid."
+    ),
+) -> None:
+    """Show local solar-eclipse circumstances or compare saved sites."""
+    try:
+        when = parse_eclipse_date(date)
+        zone = ZoneInfo(tz)
+        sites = _eclipse_locations(location or [], place, lat, lon, elevation)
+    except (FeedError, KeyError, ValueError, ZoneInfoNotFoundError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+    if len(sites) == 1:
+        _print_eclipse_detail(compute_eclipse_circumstances(sites[0], when), zone)
+        return
+
+    typer.echo(f"Eclipse of {date} — {len(sites)} candidate sites\n")
+    for entry in rank_sites(sites, when):
+        circumstances = entry.circumstances
+        low_horizon = (
+            " [LOW HORIZON]"
+            if circumstances.is_visible
+            and circumstances.maximum.sun_altitude_deg < 15
+            else ""
+        )
+        typer.echo(
+            f"{entry.rank}. {circumstances.location.name:<28} "
+            f"{circumstances.headline}{low_horizon}   "
+            f"(Sun {circumstances.maximum.sun_altitude_deg:.1f}° alt, "
+            f"az {circumstances.maximum.sun_azimuth_deg:.0f}°)"
+        )
+    typer.echo("\nPlanning-grade geometry only; verify path-edge calls against")
+    typer.echo("an authoritative Besselian-elements source.")
+    typer.echo("Real horizon obstructions are not modeled; inspect the western horizon.")
+
+
+def _eclipse_locations(
+    slugs: list[str],
+    place: str | None,
+    lat: float | None,
+    lon: float | None,
+    elevation: float,
+) -> list[Location]:
+    explicit_coordinates = lat is not None or lon is not None
+    if sum((bool(slugs), place is not None, explicit_coordinates)) > 1:
+        raise ValueError("--location, --place and --lat/--lon are mutually exclusive")
+    if slugs:
+        return [resolve_location_only(slug) for slug in slugs]
+    if place is not None:
+        return [asyncio.run(_places.resolve_place(place))]
+    if explicit_coordinates:
+        if lat is None or lon is None:
+            raise ValueError("--lat and --lon must be given together")
+        return [
+            Location(
+                name=f"({lat:.4f}, {lon:.4f})",
+                latitude=lat,
+                longitude=lon,
+                elevation_m=elevation,
+            )
+        ]
+    return [resolve_location_only(None)]
+
+
+def _print_eclipse_detail(
+    circumstances: EclipseCircumstances, zone: ZoneInfo
+) -> None:
+    def stamp(contact: EclipseContact) -> str:
+        return contact.when.astimezone(zone).strftime("%H:%M:%S")
+
+    location = circumstances.location
+    typer.echo(
+        f"Site:      {location.name} "
+        f"({location.latitude:.4f}°, {location.longitude:.4f}°, "
+        f"{location.elevation_m:.0f} m)"
+    )
+    typer.echo(f"Verdict:   {circumstances.headline}")
+    typer.echo(
+        f"Magnitude: {circumstances.magnitude:.4f}   "
+        f"Obscuration: {circumstances.obscuration * 100:.2f}%"
+    )
+    typer.echo("")
+
+    rows = (
+        ("C1  first contact", circumstances.first_contact),
+        ("C2  totality begins", circumstances.second_contact),
+        ("MAX maximum", circumstances.maximum),
+        ("C3  totality ends", circumstances.third_contact),
+        ("C4  last contact", circumstances.fourth_contact),
+    )
+    typer.echo(f"{'':21} {zone!s:<16} {'Sun alt':>8}  {'Sun az':>7}")
+    for label, contact in rows:
+        if contact is not None:
+            typer.echo(
+                f"{label:<21} {stamp(contact):<16} "
+                f"{contact.sun_altitude_deg:>7.2f}°  "
+                f"{contact.sun_azimuth_deg:>6.1f}°"
+            )
+
+    if not circumstances.is_visible:
+        typer.echo("\nWarning: the geometric eclipse maximum is below the horizon here.")
+    elif circumstances.maximum.sun_altitude_deg < 15:
+        typer.echo(
+            f"\nWarning: the Sun is only "
+            f"{circumstances.maximum.sun_altitude_deg:.1f}° up at maximum, "
+            f"bearing {circumstances.maximum.sun_azimuth_deg:.0f}°."
+        )
+        typer.echo("         Manually verify an unobstructed horizon in that direction.")
+    if (
+        circumstances.is_visible
+        and circumstances.central_duration_s is not None
+        and circumstances.central_duration_s < 60
+    ):
+        typer.echo("Warning: under a minute of central phase is close to a path edge;")
+        typer.echo("         verify against an authoritative Besselian-elements source.")
 
 
 if __name__ == "__main__":

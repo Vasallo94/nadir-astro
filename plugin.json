@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nadir-astro",
+  "version": "0.1.0",
+  "description": "Plan astronomy sessions and solar-eclipse observations with Nadir tools and reusable workflows.",
+  "author": {
+    "name": "Enrique Vasallo",
+    "url": "https://github.com/Vasallo94"
+  },
+  "homepage": "https://github.com/Vasallo94/nadir-astro",
+  "repository": "https://github.com/Vasallo94/nadir-astro",
+  "license": "MIT",
+  "keywords": ["astronomy", "astrophotography", "eclipse", "mcp", "agent-skills"]
+}

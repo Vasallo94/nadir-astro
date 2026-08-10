@@ -8,8 +8,8 @@ clasifica targets por noche y sitio, vigila la actividad solar, y mantiene un
 perfil persistente con tus sitios y equipos para que el asistente no te pregunte
 los datos cada vez.
 
-> **Estado**: Sprint 5 cerrado — servidor MCP funcional, 547 tests verdes,
-> `mypy --strict` + `ruff` limpios. Pre-1.0; uso local.
+> **Estado**: servidor MCP funcional con planificación de eclipse y paquete
+> Agent Plugin local; `mypy --strict` + `ruff` limpios. Pre-1.0.
 
 ## Qué hace hoy
 
@@ -40,7 +40,7 @@ los datos cada vez.
 Necesitas Python 3.12+ y [`uv`](https://github.com/astral-sh/uv).
 
 ```bash
-git clone https://github.com/enriquevasallo/nadir-astro.git
+git clone https://github.com/Vasallo94/nadir-astro.git
 cd nadir-astro
 uv sync --extra dev
 ```
@@ -51,6 +51,35 @@ Verifica que arranca:
 uv run nadir --help
 uv run nadir-mcp                 # arranca el servidor MCP en stdio
 ```
+
+## Agent Plugin local
+
+El repositorio es también un paquete [Agent Plugins 1.0](https://agent-plugins.org/):
+combina el servidor MCP con tres workflows portables.
+
+- `plan-observing-session`: planificación visual o imaging, adquisición y framing.
+- `plan-solar-eclipse`: comparación de sitios, horizonte, framing y checklist.
+- `manage-observing-profile`: onboarding y mantenimiento seguro del perfil.
+
+Incluye dos manifestaciones del mismo paquete:
+
+- `plugin.json` + `mcp.json`: estándar Agent Plugins 1.0 portable.
+- `.codex-plugin/plugin.json` + `.mcp.json`: integración local de OpenAI/ChatGPT/Codex.
+
+El marketplace local está en `.agents/plugins/marketplace.json`. Abre este
+repositorio en ChatGPT Desktop Work mode, reinicia la aplicación y, en Plugins
+Directory, selecciona **Nadir Local** e instala **Nadir Astronomy**. Las versiones
+recientes de Codex también pueden registrar marketplaces por CLI; el binario
+instalado debe exponer `codex plugin marketplace` antes de usar ese flujo.
+
+El servidor incluido usa `uv` y guarda el perfil en el directorio de
+configuración local de Nadir. Las herramientas de geocoding, elevación, meteo y
+actividad solar consultan Nominatim, Open-Meteo o NOAA únicamente cuando se
+invocan.
+
+Esta primera versión es local y usa MCP por stdio. Publicarlo en el directorio
+universal requerirá un endpoint Streamable HTTP con autenticación y persistencia
+por usuario; no se incluye todavía.
 
 ## Integración con Claude Desktop
 
@@ -142,7 +171,7 @@ Si te gusta el combo, te ofrecerá guardarlo como setup nuevo.
 ## Calidad y tests
 
 ```bash
-uv run pytest              # 577 passed, 1 skipped
+uv run pytest              # 583 passed, 1 skipped
 uv run ruff check .        # clean
 uv run mypy src tests      # mypy --strict clean
 ```
@@ -233,8 +262,8 @@ night and site, watches solar activity, and keeps a persistent profile of
 your sites and gear so the assistant doesn't have to ask for the data every
 time.
 
-> **Status**: Sprint 5 closed — functional MCP server, 547 tests green,
-> `mypy --strict` + `ruff` clean. Pre-1.0; local use.
+> **Status**: functional MCP server with eclipse planning and a local Agent
+> Plugin package; `mypy --strict` + `ruff` clean. Pre-1.0.
 
 See the sections above for installation, Claude Desktop integration, and
 usage examples — commands and MCP behavior are identical.

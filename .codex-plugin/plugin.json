@@ -1,0 +1,30 @@
+{
+  "name": "nadir-astro",
+  "version": "0.1.0",
+  "description": "Astronomy session and solar-eclipse planning with Nadir MCP tools and portable skills.",
+  "author": {
+    "name": "Enrique Vasallo",
+    "url": "https://github.com/Vasallo94"
+  },
+  "homepage": "https://github.com/Vasallo94/nadir-astro",
+  "repository": "https://github.com/Vasallo94/nadir-astro",
+  "license": "MIT",
+  "keywords": ["astronomy", "astrophotography", "eclipse", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Nadir Astronomy",
+    "shortDescription": "Plan observing sessions and solar eclipses",
+    "longDescription": "Use Nadir's local astronomy MCP server and guided workflows to plan observing sessions, compare eclipse sites, frame targets, and manage observing gear.",
+    "developerName": "Enrique Vasallo",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/Vasallo94/nadir-astro",
+    "defaultPrompt": [
+      "Plan an imaging session for tonight with my default site and setup.",
+      "Compare my saved sites for the 12 August 2026 solar eclipse.",
+      "Help me register my observing site and imaging setup."
+    ],
+    "brandColor": "#18243A"
+  }
+}

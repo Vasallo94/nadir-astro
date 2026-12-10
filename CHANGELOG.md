@@ -14,6 +14,9 @@ work block, then tighten process and release tags as the project matures.
 - `nadir eclipse` CLI command and `nadir_eclipse_circumstances` MCP tool for
   single-site details and multi-site ranking.
 - Published-reference validation for the 2026-08-12 eclipse over Ponferrada.
+- Agent Plugins 1.0 packaging for the local Nadir MCP server, with portable and
+  OpenAI-compatible manifests plus focused skills for session planning, eclipse
+  planning, and observing-profile management.
 
 ### Safety
 

@@ -1,0 +1,20 @@
+{
+  "name": "nadir-local",
+  "interface": {
+    "displayName": "Nadir Local"
+  },
+  "plugins": [
+    {
+      "name": "nadir-astro",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -76,6 +76,12 @@ OpenAI solo admite servidores MCP locales de
 [socios aprobados](https://developers.openai.com/plugins/deploy/desktop-only)
 en su directorio público. En Codex la vía es añadir este repositorio.
 
+El directorio de Claude solo admite servidores locales de organizaciones con
+[estado Verified](https://claude.com/docs/directory/publish.md#prepare-for-review),
+que exige un dominio propio y ser una empresa real. El 26 de diciembre de 2026
+rechazó Nadir por ese motivo en su validación. La vía para Claude Code es este
+repositorio: `/plugin install nadir-astro --marketplace Vasallo94/nadir-astro`.
+
 ## Extensión autónoma
 
 Esta variante empaqueta el servidor de consola con el intérprete, el catálogo,

@@ -92,8 +92,9 @@ For a night overview, provide timestamps with UTC offsets and a location
 such as `{"name":"Example","latitude":-34,"longitude":18,"elevation_m":20}`.
 Latitude and longitude are decimal degrees, positive north and east.
 
-The planner returns UTC timestamps. Convert each instant to the observer's time
-zone separately across clock changes. For a visual session without a profile,
+The planner answers in the UTC offset you give in `start`. If the clocks change
+that night, later times keep the first offset. Version 0.0.1 always answers in
+UTC. For a visual session without a profile,
 pass `preferences={"mode":"visual"}`, `telescope={"focal_mm":1000,"aperture_mm":200}`
 and `eyepiece={"focal_mm":20,"afov_deg":50}` to `nadir_build_session_plan`
 along with the site and time window. At 50× the estimated true field is 1°.
@@ -121,7 +122,7 @@ observable minutes may span several intervals.
 
 Only `latitude` and `longitude` are required for an inline `location`.
 The sampled peak also appears in `culmination_at_input_offset` when both
-endpoints share a UTC offset. Otherwise use `culmination_time` in UTC.
+endpoints share a UTC offset. Otherwise use `culmination_time`.
 For a single deep-sky object, send the telescope with a camera or eyepiece.
 Check `field_of_view` for dimensions in degrees and visual `magnification`.
 A null `fits_entire_target` indicates missing data or a possible dependence on
@@ -173,7 +174,7 @@ Eclipse results are estimates for planning.
 Check `weather_summary.clear_windows` and look for at least 240 minutes in
 `longest_clear_minutes`. The total `clear_dark_minutes` can include separate
 stretches. `cloudiest_window` identifies the first peak in forecast cloud cover.
-Each hourly value applies to the hour beginning at its UTC timestamp.
+Each hourly value applies to the hour beginning at its timestamp.
 Only astronomical darkness with forecast cloud cover below 30% counts.
 Missing hours break the stretch and leave weather and overall ratings
 `unknown` when dark time lacks coverage. No darkness means a `poor` deep-sky
@@ -188,7 +189,7 @@ different temperature. Plans flag affected slots even under clear skies.
 If coverage is incomplete and no known hour triggers the warning, `dew_risk`
 is null.
 
-Use `include_hourly=true` on `nadir_get_night_overview` for clipped UTC rows
+Use `include_hourly=true` on `nadir_get_night_overview` for clipped rows
 in `weather_summary.hourly`. Surface wind and 250 hPa wind are in km/h.
 Check `wind_250hpa_coverage` before quoting the peak. Seeing in arcseconds
 requires an independent estimate.

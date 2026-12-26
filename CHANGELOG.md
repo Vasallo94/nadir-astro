@@ -7,9 +7,14 @@ work block, then tighten process and release tags as the project matures.
 
 ## Unreleased
 
+- Night planning and observability now answer in the UTC offset of `start` instead
+  of UTC, so local plans no longer need converting by hand (issue 11).
+- Added contributing and security guides, issue and PR templates, and Dependabot.
+- Removed finished sprint plans, the archived usage log and unused NOAA fixtures.
 - Eclipse site comparisons now put longer totality first once the Sun is at least
   20° high. Before, a slightly higher Sun could beat minutes of totality.
-- Rewrote the README around what Nadir answers and moved the details to
+- Rewrote the README around what Nadir answers, split it into English
+  (`README.md`) and Spanish (`README.es.md`), and moved the details to
   `docs/guia.md` and `docs/guide.md`.
 - Removed the unused `agent` extra and its vulnerable dependencies; no Nadir code used it.
 - Added a plugin icon, an Antigravity manifest and an MCP Registry entry.

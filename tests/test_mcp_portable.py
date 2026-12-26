@@ -1,6 +1,7 @@
 """Protocol checks without a listener, network calls or installed desktop clients."""
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -102,3 +103,22 @@ def test_http_entrypoint_is_always_portable(monkeypatch: pytest.MonkeyPatch) -> 
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 2
+
+
+async def test_plan_times_use_the_caller_offset(mini_opennc: None) -> None:
+    async def ask(start: str, end: str) -> str:
+        async with Client(portable) as client:
+            result = await client.call_tool("nadir_build_session_plan", {
+                "start": start, "end": end,
+                "location": {"latitude": 40.34, "longitude": -1.11},
+                "telescope": {"focal_mm": 480, "aperture_mm": 80},
+                "eyepiece": {"focal_mm": 25, "afov_deg": 50},
+                "preferences": {"mode": "visual"},
+            })
+        return json.dumps(result.structured_content)
+
+    local = await ask("2026-12-27T19:00:00+01:00", "2026-12-28T01:00:00+01:00")
+    assert "2026-12-27T19:00:00+01:00" in local
+    assert "First dark interval starts at 2026-12-27T19:" in local
+    assert not re.search(r"T[\d:.]+(Z|\+00:00)", local)
+    assert "2026-12-27T18:00:00Z" in await ask("2026-12-27T18:00:00Z", "2026-12-28T00:00:00Z")

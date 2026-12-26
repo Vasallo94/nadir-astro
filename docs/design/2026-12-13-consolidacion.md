@@ -91,7 +91,7 @@ latitudes de ±35°, dos campos de ocular y dos ventanas de igual tiempo total.
 
 ## Preparación del viaje de diciembre
 
-El [registro del viaje](../feedback/USAGE_LOG.md#2026-12-10) recoge una media
+El registro del viaje recoge una media
 del 40 % de nubes, un máximo del 85 % y una valoración favorable. Faltaba
 saber cuándo montar el equipo. La [regresión local](../../tests/test_planner_weather.py)
 reproduce la media y el máximo con seis valores sintéticos de nubosidad
@@ -140,7 +140,7 @@ ventanas y avisos, sin reconstruir el tiempo real de aquellas noches.
 
 ### Encuadre y darks · 14 de diciembre
 
-El caso de California del [registro del viaje](../feedback/USAGE_LOG.md#2026-11-30)
+El caso de California del registro del viaje
 muestra el límite de comparar únicamente la diagonal. Para dos diámetros
 proyectados de una elipse, la suma de sus cuadrados permanece constante.
 En minutos de arco, 160² + 40² = 27 200, mientras que 134,4² + 90² =

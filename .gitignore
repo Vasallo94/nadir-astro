@@ -53,3 +53,6 @@ data/tmp/
 
 # AFP local spool (drafts pending human review/promotion)
 .afp/
+
+# Archived personal observing notes, kept local only
+docs/feedback/

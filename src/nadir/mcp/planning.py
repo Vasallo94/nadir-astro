@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -55,6 +57,25 @@ from nadir.planner.service import (
     get_ranked_targets as _planner_get_ranked_targets,
 )
 
+_UTC_STAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)")
+
+
+def in_offset_of(start: datetime, payload: dict[str, Any]) -> dict[str, Any]:
+    """Rewrite every UTC timestamp, prose included, in the offset the caller used.
+
+    The planner works in UTC. People read these times, and a trailing Z was
+    repeatedly mistaken for local time.
+    """
+    if not start.utcoffset():
+        return payload
+    text = _UTC_STAMP.sub(
+        lambda m: datetime.fromisoformat(m[0]).astimezone(start.tzinfo).isoformat(),
+        json.dumps(payload),
+    )
+    result: dict[str, Any] = json.loads(text)
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Night-planning tools
 # ---------------------------------------------------------------------------
@@ -75,12 +96,13 @@ async def night_overview(
 
     The ratings assume darkness, so ignore them for daytime solar observing.
     Provide a site object, saved slug, or omit to use default_location.
-    Include UTC offsets in both timestamps. Forecasts send coordinates to Open-Meteo.
-    Check weather_summary.clear_windows for dark UTC intervals with hourly
+    Include local UTC offsets in both timestamps. Returned times use the offset
+    of start. Forecasts send coordinates to Open-Meteo.
+    Check weather_summary.clear_windows for dark intervals with hourly
     cloud cover below 30%. Compare longest_clear_minutes with the required
     continuous session length. cloudiest_window gives the first cloud peak.
     Missing or incomplete dark forecasts leave both ratings "unknown".
-    Use include_hourly=true for weather_summary.hourly in UTC. Check
+    Use include_hourly=true for weather_summary.hourly. Check
     dew_risk_windows for air temperature within 2 C of the dew point.
     Wind at 250 hPa is context only. Never convert it into seeing in arcseconds.
     """
@@ -88,7 +110,7 @@ async def night_overview(
     loc = resolve_location_only(location)
     window = TimeWindow(start=start, end=end)
     overview = await _planner_get_night_overview(loc, window, include_hourly=include_hourly)
-    return overview.model_dump(mode="json")
+    return in_offset_of(start, overview.model_dump(mode="json"))
 
 
 @mcp.tool(
@@ -117,6 +139,7 @@ async def rank_targets(
     them. preferences.session_style="showpiece" keeps to well-known objects.
     Use preferences.mode="visual" for an eyepiece (focal_mm and afov_deg)
     or "imaging" for a camera. Visual field is estimated as AFOV / magnification.
+    Returned times use the UTC offset of start, so pass local time.
     No astronomical darkness means no deep-sky candidates.
     Target windows exclude obstructions from the location's horizon_profile
     ([azimuth, altitude] pairs in degrees) or uniform horizon_obstruction_deg.
@@ -134,7 +157,7 @@ async def rank_targets(
     )
     window = TimeWindow(start=start, end=end)
     full: RankedTargetsResponse = await _planner_get_ranked_targets(loc, window, eq, prefs)
-    return ranking_page(full, prefs, offset)
+    return in_offset_of(start, ranking_page(full, prefs, offset))
 
 
 def ranking_page(
@@ -185,7 +208,8 @@ async def build_session_plan(
     Target slots respect the site's directional or uniform horizon.
     Slots follow sky geometry. Check slot warnings and weather_summary.clear_windows
     for forecast cloud or missing hourly data before recommending a start time.
-    Times use UTC. Weather requests send site coordinates to Open-Meteo.
+    Returned times use the UTC offset of start, so pass local time.
+    Weather requests send site coordinates to Open-Meteo.
     """
     prefs = SessionPreferences.model_validate(preferences or {})
     from nadir.profile.resolve import resolve_observation_context
@@ -202,7 +226,7 @@ async def build_session_plan(
         preferences=prefs,
     )
     plan = await _planner_build_session_plan(request)
-    return plan.model_dump(mode="json")
+    return in_offset_of(start, plan.model_dump(mode="json"))
 
 
 class ObservabilityReport(TargetObservabilityResponse):
@@ -239,9 +263,10 @@ async def target_observability(
     Time is counted above min_altitude_deg (default 30). If the peak is lower,
     zero minutes and a poor rating reflect that threshold. Say so and retry with
     a lower one, for example for the winter Sun.
+    Returned times use the UTC offset of start, so pass local time.
     Report both date and time from culmination_at_input_offset when available.
     This is the highest sample inside the window, including its endpoints.
-    A peak at either boundary need not be a transit. UTC above_threshold_windows
+    A peak at either boundary need not be a transit. above_threshold_windows
     include daylight and exclude local obstructions. Supply horizon_profile
     as [azimuth, altitude] pairs in degrees (north 0, east 90) or a uniform
     horizon_obstruction_deg in location. If peak_blocked_by_horizon is true,
@@ -302,10 +327,10 @@ async def target_observability(
         start.tzinfo is end.tzinfo or start.utcoffset() == end.utcoffset()
     ):
         local_peak = resp.culmination_time.astimezone(start.tzinfo)
-    return ObservabilityReport(
+    return in_offset_of(start, ObservabilityReport(
         **resp.model_dump(), culmination_at_input_offset=local_peak,
         equipment_warning=equipment_warning,
-    ).model_dump(mode="json")
+    ).model_dump(mode="json"))
 
 
 @mcp.tool(

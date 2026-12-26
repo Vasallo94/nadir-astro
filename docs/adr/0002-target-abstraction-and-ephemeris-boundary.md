@@ -145,7 +145,7 @@ def _compute_solar_position(
 
 ## Action items
 
-- [x] Spec detallada en `docs/superpowers/specs/2026-04-25-sprint-2-framing-design.md`.
+- [x] Spec detallada del Sprint 2 (retirada del árbol, enlazada abajo).
 - [x] `core/ephemeris/{schemas,positions}.py` con `TargetPosition` y dispatcher.
 - [x] `core/framing/{schemas,compose,svg}.py` con `FrameDescription`, `compose_frame`, `render_svg` (dispatcher por target.type).
 - [x] `core/targets/catalog.py` con `resolve_target` v0 (solo solar).
@@ -162,7 +162,7 @@ def _compute_solar_position(
 
 - [Vision doc 2026-04-24](../design/2026-04-24-nadir-vision.md)
 - [ADR-0001 — Contrato de la capa feeds y modelo de datos solar](./0001-feeds-layer-contract.md)
-- [Spec Sprint 2 — Framing y ephemeris](../superpowers/specs/2026-04-25-sprint-2-framing-design.md)
+- [Spec Sprint 2 — Framing y ephemeris](https://github.com/Vasallo94/nadir-astro/blob/v0.0.1/docs/superpowers/specs/2026-04-25-sprint-2-framing-design.md)
 - [AGENTS.md](../../AGENTS.md) — sección "Architecture principles"
 - Astropy IERS configuration: https://docs.astropy.org/en/stable/utils/iers.html
 - Astropy solar system ephemerides: https://docs.astropy.org/en/stable/coordinates/solarsystem.html

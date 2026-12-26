@@ -136,7 +136,7 @@ La fórmula completa requiere tablas de atenuación atmosférica dependientes de
 - [ADR-0001 — Contrato de la capa feeds](./0001-feeds-layer-contract.md)
 - [ADR-0002 — Abstracción `Target` y frontera de astropy](./0002-target-abstraction-and-ephemeris-boundary.md)
 - [ADR-0003 — Nadir como servidor MCP de capacidades](./0003-nadir-mcp-capability-server.md)
-- [Sprint 3 design spec](../superpowers/specs/2026-05-02-sprint-3-dso-design.md) — secciones D1, D5, Sección 1 (capa de datos), Sección 3 (scoring derivado)
+- [Sprint 3 design spec](https://github.com/Vasallo94/nadir-astro/blob/v0.0.1/docs/superpowers/specs/2026-05-02-sprint-3-dso-design.md) — secciones D1, D5, Sección 1 (capa de datos), Sección 3 (scoring derivado)
 - [OpenNGC upstream](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0, Mattia Verga)
 - Krisciunas, K., & Schaefer, B. E. (1991). *A model of the brightness of moonlight.* PASP, 103, 1033.
 - Kasten, F., & Young, A. T. (1989). *Revised optical air mass tables and approximation formula.* Applied Optics, 28(22), 4735–4738.

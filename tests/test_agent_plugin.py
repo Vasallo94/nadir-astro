@@ -22,7 +22,8 @@ def _json(path: Path) -> Any:
 def test_versions_match_the_package() -> None:
     project = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert _json(PLUGIN / "plugin.json")["version"] == __version__
-    assert _json(PLUGIN / ".claude-plugin" / "plugin.json")["version"] == __version__
+    for client in (".claude-plugin", ".antigravity-plugin"):
+        assert _json(PLUGIN / client / "plugin.json")["version"] == __version__
     assert project["version"] == __version__
     assert project["dependencies"] == [f"nadir-astro=={__version__}"]
 
@@ -37,6 +38,12 @@ def test_plugin_lock_pins_the_tested_versions() -> None:
     assert plugin.items() - {("nadir-astro-plugin", __version__)} <= versions(
         ROOT / "uv.lock"
     ).items()
+
+
+def test_registry_entry_matches_the_release() -> None:
+    entry = _json(ROOT / "server.json")
+    assert entry["version"] == entry["packages"][0]["version"] == __version__
+    assert f"mcp-name: {entry['name']} -->" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_every_client_starts_the_same_server() -> None:

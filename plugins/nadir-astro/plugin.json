@@ -3,11 +3,20 @@
   "name": "nadir-astro",
   "version": "0.0.1",
   "description": "Plan solar and night-sky observing for your place and equipment: what to look at, when, and whether it fits.",
-  "author": { "name": "Enrique Vasallo", "url": "https://github.com/Vasallo94" },
+  "author": {
+    "name": "Enrique Vasallo",
+    "url": "https://github.com/Vasallo94"
+  },
   "homepage": "https://github.com/Vasallo94/nadir-astro",
   "repository": "https://github.com/Vasallo94/nadir-astro",
   "license": "MIT",
-  "keywords": ["astronomy", "astrophotography", "solar", "eclipse", "observing"],
+  "keywords": [
+    "astronomy",
+    "astrophotography",
+    "solar",
+    "eclipse",
+    "observing"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -16,14 +25,19 @@
         "longDescription": "Find out what to observe, when, and whether it fits your eyepiece or camera. Nadir runs on your computer and can remember your sites and equipment.",
         "developerName": "Enrique Vasallo",
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
         "websiteURL": "https://github.com/Vasallo94/nadir-astro",
         "defaultPrompt": [
           "What can I observe tonight from my town with binoculars?",
           "Compare two places for the 2 August 2027 solar eclipse.",
           "Remember my telescope and eyepieces."
         ],
-        "brandColor": "#18243A"
+        "brandColor": "#18243A",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
       }
     }
   }

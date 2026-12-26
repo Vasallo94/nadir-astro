@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
-    # Manual runs need this file on main. Drop this trigger after merging.
-    branches: ["consolidation-0.1"]
 
 permissions:
   contents: read

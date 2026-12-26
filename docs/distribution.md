@@ -47,7 +47,7 @@ cliente para estas operaciones. El catálogo OpenNGC conserva su licencia CC BY-
 |---|---|
 | `plugin.json`, `mcp.json` | Estándar Agent Plugins: Codex, VS Code y otros |
 | `.claude-plugin/plugin.json`, `.mcp.json` | Claude |
-| `mcp_config.json` | Antigravity mientras no active el estándar |
+| `.antigravity-plugin/plugin.json`, `mcp_config.json` | Antigravity |
 | `skills/` | Todos |
 
 Los índices para instalar desde GitHub son `.claude-plugin/marketplace.json`
@@ -57,7 +57,7 @@ El plugin arranca Nadir 0.0.1 desde PyPI con `uv run --frozen` y su propio
 `uv.lock`. Los índices se leen de `main`, así que para instalarlo desde GitHub
 hay que integrar antes la rama. Para sacar otra versión:
 
-1. Sube la misma versión en el paquete y en los tres manifiestos del plugin.
+1. Sube la misma versión en el paquete, el plugin y `server.json`.
 2. Sube la etiqueta `vX.Y.Z`. [publish.yml](../.github/workflows/publish.yml)
    prueba, compila y publica en PyPI sin guardar ningún token. Después copia
    el `uv.lock` de la raíz en la carpeta del plugin y ejecuta allí
@@ -66,10 +66,11 @@ hay que integrar antes la rama. Para sacar otra versión:
 4. Valida con `claude plugin validate plugins/nadir-astro --profile directory`
    y `agy plugin validate plugins/nadir-astro`.
 5. Instala el plugin en cada cliente con un perfil vacío y pide «Resuelve M 31».
+6. Lanza a mano [mcp-registry.yml](../.github/workflows/mcp-registry.yml) para
+   actualizar la ficha del registro MCP.
 
 El 26 de diciembre de 2026 se probó en macOS con el paquete de PyPI:
 `mcp.json` y `.mcp.json` expusieron 32 herramientas y resolvieron M 31 en 9–10 s.
-Falta un icono PNG cuadrado de al menos 512 px para la ficha de Claude.
 
 OpenAI solo admite servidores MCP locales de
 [socios aprobados](https://developers.openai.com/plugins/deploy/desktop-only)

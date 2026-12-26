@@ -7,6 +7,7 @@ work block, then tighten process and release tags as the project matures.
 
 ## Unreleased
 
+- Removed the unused `agent` extra and its vulnerable dependencies; no Nadir code used it.
 - Added a plugin icon, an Antigravity manifest and an MCP Registry entry.
 
 ## 0.0.1 · 2026-12-26

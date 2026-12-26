@@ -26,7 +26,6 @@ classifiers = [
 
 dependencies = [
     "astropy>=7.0",
-    "astroplan>=0.10",
     "pydantic>=2.12",
     "httpx>=0.28",
     "typer>=0.15",
@@ -82,7 +81,7 @@ python_version = "3.12"
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["astropy.*", "astroplan.*"]
+module = ["astropy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

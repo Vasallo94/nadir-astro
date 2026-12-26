@@ -9,6 +9,10 @@ work block, then tighten process and release tags as the project matures.
 
 ### Added
 
+- Added one shared plugin folder for Claude, Codex, Antigravity and Agent
+  Plugins clients, with three skills and GitHub marketplace files. It cannot
+  be installed until Nadir is on PyPI and the plugin lockfile is generated.
+
 - Prepared manual and version-tagged PyInstaller builds for Windows x64,
   Linux x86-64 and Intel Macs. Each job checks the extracted executable
   architecture and verifies the bundle, SHA-256 file and report.
@@ -35,6 +39,9 @@ work block, then tighten process and release tags as the project matures.
   library has an independent per-setup target. Unknown total time stays null.
 
 ### Changed
+
+- Replaced `astroplan` with a local Moon illumination function. Every
+  dependency now installs from a wheel.
 
 - MCP clients now receive an introduction on connection: what Nadir does, solar
   filter safety, where to start and that it can remember sites and equipment. Tool summaries

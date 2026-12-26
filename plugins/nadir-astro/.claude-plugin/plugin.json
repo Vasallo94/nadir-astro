@@ -1,0 +1,11 @@
+{
+  "name": "nadir-astro",
+  "displayName": "Nadir Astronomy",
+  "version": "0.0.1",
+  "description": "Plan solar and night-sky observing for your place and equipment: what to look at, when, and whether it fits.",
+  "author": { "name": "Enrique Vasallo", "url": "https://github.com/Vasallo94" },
+  "homepage": "https://github.com/Vasallo94/nadir-astro",
+  "repository": "https://github.com/Vasallo94/nadir-astro",
+  "license": "MIT",
+  "keywords": ["astronomy", "astrophotography", "solar", "eclipse", "observing"]
+}

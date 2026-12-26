@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import batched, pairwise
 from typing import Any, Literal
 
-from astroplan import moon_illumination
+import numpy as np
 from astropy import units as u
 from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_body, get_sun
 from astropy.time import Time
@@ -36,6 +36,19 @@ _DEFAULT_STEP_MINUTES = 10
 iers.conf.auto_download = False
 iers.conf.iers_degraded_accuracy = "ignore"
 iers.conf.auto_max_age = None  # tolerate stale predictive IERS-A when offline
+
+
+def _moon_illumination(when: datetime) -> float:
+    """Illuminated fraction of the Moon's disk, 0 to 1, seen from Earth's centre."""
+    time = Time(when)
+    sun = get_sun(time)
+    moon = get_body("moon", time)
+    elongation = sun.separation(moon)
+    phase_angle = np.arctan2(
+        sun.distance * np.sin(elongation),
+        moon.distance - sun.distance * np.cos(elongation),
+    )
+    return float((1 + np.cos(phase_angle)) / 2)
 
 
 @dataclass(frozen=True)
@@ -129,7 +142,7 @@ def compute_night_overview(
     dark_end = grid.dark_spans[dark_indices[-1]][1] if dark_indices else None
     dark_minutes = _sample_minutes(grid, dark_indices)
     midpoint = window.start + (window.end - window.start) / 2
-    moon_fraction = float(moon_illumination(Time(midpoint)))
+    moon_fraction = _moon_illumination(midpoint)
     moon_peak_altitude = max(grid.moon_altitudes_deg)
     weather_summary = summarize_weather(
         forecast, list(grid.dark_spans.values()), include_hourly=include_hourly

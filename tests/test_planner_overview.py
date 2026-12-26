@@ -4,9 +4,15 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
 from nadir.core.schemas import Location
 from nadir.core.weather.schemas import ForecastWindow, WeatherPoint
-from nadir.planner.overview import build_observation_grid, compute_night_overview
+from nadir.planner.overview import (
+    _moon_illumination,
+    build_observation_grid,
+    compute_night_overview,
+)
 from nadir.planner.schemas import TimeWindow
 
 
@@ -19,6 +25,19 @@ def _summer_window() -> TimeWindow:
         start=datetime(2026, 8, 12, 20, 0, tzinfo=UTC),
         end=datetime(2026, 8, 13, 4, 0, tzinfo=UTC),
     )
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    # Reference values from astroplan 0.10.1.
+    [
+        (datetime(2026, 12, 24, tzinfo=UTC), 0.9987625),
+        (datetime(2027, 1, 1, tzinfo=UTC), 0.3782069),
+        (datetime(2027, 1, 7, tzinfo=UTC), 0.0074108),
+    ],
+)
+def test_moon_illumination_matches_reference(day: datetime, expected: float) -> None:
+    assert _moon_illumination(day) == pytest.approx(expected, abs=1e-6)
 
 
 class TestNightOverview:

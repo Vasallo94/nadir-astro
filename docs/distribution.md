@@ -38,6 +38,40 @@ proceden de NOAA. El servidor local permite guardar y eliminar ajustes de usuari
 y consultar cabeceras FITS de carpetas explícitas. Revisar el consentimiento del
 cliente para estas operaciones. El catálogo OpenNGC conserva su licencia CC BY-SA 4.0.
 
+## Plugin común
+
+`plugins/nadir-astro/` sirve a Claude, Codex, Antigravity y clientes con
+[Agent Plugins](https://agent-plugins.org/). Todos arrancan el mismo servidor:
+
+| Archivo | Quién lo lee |
+|---|---|
+| `plugin.json`, `mcp.json` | Estándar Agent Plugins: Codex, VS Code y otros |
+| `.claude-plugin/plugin.json`, `.mcp.json` | Claude |
+| `mcp_config.json` | Antigravity mientras no active el estándar |
+| `skills/` | Todos |
+
+Los índices para instalar desde GitHub son `.claude-plugin/marketplace.json`
+(Claude) y `.agents/plugins/marketplace.json` (Codex).
+
+**Todavía no se puede instalar.** El arranque usa `uv run --frozen` y necesita
+un `uv.lock` que apunte a Nadir en PyPI, donde aún no está publicado. Al publicar:
+
+1. Sube la misma versión en el paquete y en los tres manifiestos del plugin.
+2. Publica en PyPI y ejecuta `uv lock --no-config` dentro de la carpeta del plugin.
+3. Comprueba que todas las dependencias del lock tienen wheel. Claude no admite otras.
+4. Valida con `claude plugin validate plugins/nadir-astro --profile directory`
+   y `agy plugin validate plugins/nadir-astro`.
+5. Instala el plugin en cada cliente con un perfil vacío y pide «Resuelve M 31».
+
+El 26 de diciembre de 2026 se probó en macOS una copia con un wheel local: las
+dos configuraciones probadas (`mcp.json` y `.mcp.json`) expusieron 32
+herramientas y resolvieron M 31 en 9–10 s. No se ha instalado en ningún cliente.
+Falta un icono PNG cuadrado de al menos 512 px para la ficha de Claude.
+
+OpenAI solo admite servidores MCP locales de
+[socios aprobados](https://developers.openai.com/plugins/deploy/desktop-only)
+en su directorio público. En Codex la vía es añadir este repositorio.
+
 ## Extensión autónoma
 
 Esta variante empaqueta el servidor de consola con el intérprete, el catálogo,

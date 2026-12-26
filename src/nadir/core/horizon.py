@@ -18,7 +18,11 @@ def _ordered(points: tuple[Point, ...]) -> tuple[Point, ...]:
 
 HorizonProfile = Annotated[
     tuple[Point, ...],
-    Field(min_length=2, description="Pairs [azimuth east of north, altitude] in degrees."),
+    # One vertex per degree. The cap bounds ranking cost for remote callers.
+    Field(
+        min_length=2, max_length=360,
+        description="Pairs [azimuth east of north, altitude] in degrees.",
+    ),
     AfterValidator(_ordered),
 ]
 

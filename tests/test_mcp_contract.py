@@ -6,7 +6,9 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
+from pydantic import ValidationError
 
+from nadir.core.schemas import Location
 from nadir.mcp.portable import portable
 from nadir.mcp.server import mcp
 
@@ -242,3 +244,22 @@ async def test_missing_camera_error_does_not_suggest_a_rejected_eyepiece(
     message = str(result.content)
     assert "telescope and camera" in message
     assert "telescope and eyepiece" not in message
+
+
+@pytest.mark.parametrize("path", [
+    r"\\host\share", "//host/share", r"\\?\UNC\host\share", r"/\host\x",
+])
+async def test_calibration_rejects_network_shares(path: str) -> None:
+    async with Client(mcp) as client:
+        result = await client.call_tool("nadir_calibration_gaps", {
+            "lights_dir": path, "darks_dir": "/tmp", "darks_per_set": 1,
+        }, raise_on_error=False)
+    assert result.is_error
+    assert "Network share paths" in str(result.content)
+
+
+def test_horizon_profile_size_is_bounded() -> None:
+    points = tuple((i / 2, 10.0) for i in range(361))
+    with pytest.raises(ValidationError):
+        Location(name="Test", latitude=0, longitude=0, horizon_profile=points)
+    Location(name="Test", latitude=0, longitude=0, horizon_profile=points[:360])

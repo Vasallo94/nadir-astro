@@ -381,6 +381,9 @@ def calibration_gaps(
     No camera control, file changes or network calls.
     """
     def absolute(value: str) -> Path:
+        # On Windows, opening a network share can send the user's credentials to it.
+        if len(value) > 1 and value[0] in "/\\" and value[1] in "/\\":
+            raise ValueError("Network share paths are not accepted. Use a local folder.")
         path = Path(value)
         if not path.is_absolute():
             raise ValueError("Provide absolute paths on the machine running Nadir.")

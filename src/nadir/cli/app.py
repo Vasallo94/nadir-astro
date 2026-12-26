@@ -6,8 +6,11 @@ Exposed as ``nadir`` via the console script in ``pyproject.toml``.
 from __future__ import annotations
 
 import asyncio
+import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import typer
@@ -22,8 +25,10 @@ from nadir.core.schemas import DeepSkyTarget, Equipment, Location, TargetGroup
 from nadir.core.targets.catalog import TargetNotFoundError, resolve_target, target_from_opennc
 from nadir.data.aliases import lookup_alias
 from nadir.feeds import places as _places
+from nadir.feeds.calibration import calibration_gaps
 from nadir.feeds.errors import FeedError
 from nadir.feeds.noaa_swpc import fetch_solar_status
+from nadir.planner.calibration import BiasSet, DarkSet, FlatSet
 from nadir.planner.observability import compute_target_observability
 from nadir.planner.schemas import TimeWindow
 from nadir.profile.resolve import resolve_location_only
@@ -34,6 +39,114 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+
+
+@app.command("mcp-config")
+def mcp_config(
+    layout: Annotated[
+        Literal["mcpServers", "servers", "entry"], typer.Option("--layout")
+    ] = "mcpServers",
+    portable: bool = typer.Option(False, "--portable", help="Only profile-free tools."),
+    remote: Annotated[str | None, typer.Option("--remote", help="Public HTTPS origin.")] = None,
+) -> None:
+    """Print a stdio or HTTPS configuration. Never edit client files or include tokens."""
+    entry: dict[str, object]
+    if remote is not None:
+        from nadir.mcp.remote import remote_endpoint
+
+        try:
+            entry = {"type": "http", "url": remote_endpoint(remote)}
+        except ValueError as exc:
+            raise typer.BadParameter("Use an HTTPS origin or /mcp URL without secrets.") from exc
+    else:
+        args = ["-I", "-m", "nadir.mcp.server"]
+        if portable:
+            args.append("--portable")
+        entry = {"command": sys.executable, "args": args}
+        if layout == "servers":
+            entry["type"] = "stdio"
+    typer.echo(json.dumps(entry if layout == "entry" else {layout: {"nadir": entry}}, indent=2))
+
+
+@app.command("calibration-gaps")
+def calibration_report(
+    lights_dir: Annotated[Path, typer.Option("--lights-dir", help="Local raw light directory.")],
+    darks_dir: Annotated[Path | None, typer.Option("--darks-dir")] = None,
+    darks_per_set: int | None = typer.Option(None, "--darks-per-set", min=1),
+    flats_dir: Annotated[Path | None, typer.Option("--flats-dir")] = None,
+    flats_per_set: int | None = typer.Option(None, "--flats-per-set", min=1),
+    bias_dir: Annotated[Path | None, typer.Option("--bias-dir")] = None,
+    bias_per_set: int | None = typer.Option(None, "--bias-per-set", min=1),
+    as_json: bool = typer.Option(False, "--json"),
+) -> None:
+    """Pair each raw FITS directory with its desired count per setup. Includes subfolders."""
+    try:
+        plan = calibration_gaps(
+            lights_dir, darks_dir, darks_per_set, flats_dir, flats_per_set, bias_dir, bias_per_set,
+        )
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if as_json:
+        typer.echo(plan.model_dump_json(indent=2))
+        return
+    if plan.needs_review:
+        typer.echo("Review required. Coverage may be incomplete.")
+    if not (plan.sets or plan.flat_sets or plan.bias_sets):
+        typer.echo("No usable light headers. Coverage is unknown.")
+    def show(item: DarkSet | FlatSet | BiasSet, kind: str, available: int) -> None:
+        s = item.setup
+        temp = f"{s.set_temp_c:g} C" if s.set_temp_c is not None else "unknown temperature"
+        origin = f"{s.origin_x},{s.origin_y}" if None not in (s.origin_x, s.origin_y) else "unknown"
+        details = ""
+        if isinstance(item, DarkSet):
+            details = f"{item.setup.exposure_s:g} s | "
+        elif isinstance(item, FlatSet):
+            flat = item.setup
+            details = f"filter {flat.filter_name} | {flat.telescope or 'unknown optics'} | "
+            if flat.focal_mm is not None:
+                details += f"{flat.focal_mm:g} mm | "
+            if flat.rotation_deg is not None:
+                details += f"rotation {flat.rotation_deg:g} deg | "
+        typer.echo(
+            f"{s.camera} | {details}gain {s.gain:g} offset {s.offset:g} | {temp} | "
+            f"bin {s.bin_x}x{s.bin_y} | {s.width_px}x{s.height_px} "
+            f"origin {origin} mode {s.read_mode or 'unknown'} | "
+            f"{item.light_count} lights, {available} {kind}, capture {item.missing}"
+        )
+
+    for dark in plan.sets:
+        show(dark, "darks", dark.dark_count)
+    for flat in plan.flat_sets:
+        show(flat, "flats", flat.flat_count)
+    for bias in plan.bias_sets:
+        show(bias, "bias", bias.bias_count)
+    if plan.lights_with_invalid_optics:
+        typer.echo(f"Invalid optics, excluded from flats: {plan.lights_with_invalid_optics}")
+    if plan.lights_without_filter:
+        typer.echo(f"Lights excluded from flats (missing FILTER): {plan.lights_without_filter}")
+    if plan.lights_without_set_temp:
+        typer.echo(f"Lights excluded from darks (missing SET-TEMP): {plan.lights_without_set_temp}")
+    for kind, counts in (
+        ("lights", plan.skipped_lights), ("darks", plan.skipped_darks),
+        ("flats", plan.skipped_flats), ("bias", plan.skipped_bias),
+    ):
+        for reason, count in counts.items():
+            typer.echo(f"Skipped {count} {kind}: {reason}")
+    for name, target, unmatched in (
+        ("darks", darks_per_set, plan.unmatched_darks),
+        ("flats", flats_per_set, plan.unmatched_flats),
+        ("bias", bias_per_set, plan.unmatched_bias),
+    ):
+        if target is not None:
+            typer.echo(f"Unmatched {name}: {unmatched}")
+    unit = "darks" if flats_per_set is None and bias_per_set is None else "frames"
+    duration = "total time unknown"
+    if plan.capture_seconds is not None:
+        duration = f"{plan.capture_seconds / 60:.2f} min"
+    elif plan.sets:
+        duration += f" (known darks only: {plan.dark_capture_seconds / 60:.2f} min)"
+    typer.echo(f"Missing: {plan.missing_frames} {unit}, {duration}")
+    typer.echo(plan.note)
 
 
 @app.command()
@@ -53,6 +166,9 @@ def sampling(
     typer.echo(f"Image scale:      {result.scale_arcsec_per_px:.3f} arcsec/px")
     typer.echo(f"Nyquist seeing:   {result.nyquist_seeing_arcsec:.3f} arcsec")
     typer.echo(f"Expected seeing:  {seeing:.3f} arcsec")
+    lower, upper = result.well_sampled_seeing_range_arcsec
+    typer.echo(f"Seeing FWHM:      {seeing / scale:.2f} px")
+    typer.echo(f"Well-sampled:     {lower:.3f} to {upper:.3f} arcsec (heuristic)")
     typer.echo(f"Verdict:          {result.verdict}")
 
 
@@ -329,7 +445,15 @@ def frame(
     )
     typer.echo(f"Scale:     {frame_desc.image_scale_arcsec_per_px:.3f} arcsec/px")
     typer.echo(f"Sampling:  {frame_desc.sampling.verdict}")
-    typer.echo(f"Fits:      {'yes' if frame_desc.target_fits_in_frame else 'no'}")
+    fit = {True: "yes", False: "no", None: "unknown (missing angular size)"}
+    typer.echo(f"Fits:      {fit[frame_desc.target_fits_in_frame]} (90% short-side test)")
+    rotation = frame_desc.rotation_fit
+    if rotation is not None:
+        typer.echo(f"Catalog ellipse at best rotation, no margin: {fit[rotation.fits]}")
+        if rotation.angle_to_width_deg is not None:
+            typer.echo(f"Major axis to sensor width: {rotation.angle_to_width_deg:.2f} deg")
+            pa = rotation.sensor_width_pa_deg
+            typer.echo("Sensor width PA: " + ("unknown" if pa is None else f"{pa:.2f} deg E of N"))
 
     if out is not None:
         out.write_text(svg, encoding="utf-8")

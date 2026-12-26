@@ -1,0 +1,14 @@
+{
+  "name": "nadir",
+  "owner": {
+    "name": "Enrique Vasallo"
+  },
+  "description": "Nadir astronomy plugin.",
+  "plugins": [
+    {
+      "name": "nadir-astro",
+      "source": "./plugins/nadir-astro",
+      "description": "Plan solar and night-sky observing for your place and equipment."
+    }
+  ]
+}

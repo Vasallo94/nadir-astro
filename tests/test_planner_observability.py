@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from nadir.core.schemas import DeepSkyTarget, Location, SolarTarget, TargetGroup
+import pytest
+
+from nadir.core.schemas import DeepSkyTarget, Equipment, Location, SolarTarget, TargetGroup
 from nadir.core.targets.catalog import resolve_target
 from nadir.planner.observability import compute_target_observability
 from nadir.planner.schemas import TimeWindow
@@ -181,3 +183,32 @@ class TestSolarTarget:
         assert resp.moon_separation_at_culmination_deg is None
         assert resp.culmination_time is not None
         assert resp.max_altitude_deg > 0.0
+
+
+@pytest.mark.parametrize("threshold", [float("nan"), float("inf"), -91, 91])
+def test_invalid_altitude_threshold(threshold: float) -> None:
+    with pytest.raises(ValueError, match="min_altitude_deg"):
+        compute_target_observability(SolarTarget(), MAHON, M31_WIN, None, threshold)
+
+
+def test_apparent_lunar_separation(mini_opennc: None) -> None:
+    # Independent reference from M31 transformed into the Moon's topocentric GCRS frame.
+    window = TimeWindow(
+        start=datetime(2026, 11, 30, 0, 0, tzinfo=UTC),
+        end=datetime(2026, 11, 30, 0, 3, tzinfo=UTC),
+    )
+    response = compute_target_observability(resolve_target("M 31"), MAHON, window, None, 0)
+    assert response.moon_separation_at_culmination_deg == pytest.approx(110.2643, abs=0.01)
+    assert response.minutes_above_min_altitude == 3
+
+
+def test_major_axis_alone_cannot_decide_fit(newton_200_f5_asi533: Equipment) -> None:
+    target = resolve_target("M 42")
+    assert isinstance(target, DeepSkyTarget)
+    for height, expected in [(14, False), (20, None), (30, True)]:
+        camera = newton_200_f5_asi533.model_copy(update={
+            "sensor_width_mm": 32, "sensor_height_mm": height,
+        })
+        result = compute_target_observability(target, MAHON, M31_WIN, camera, 30)
+        assert result.field_of_view is not None
+        assert result.field_of_view.fits_entire_target is expected

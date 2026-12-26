@@ -15,11 +15,8 @@ import httpx
 
 from nadir.core.schemas import Location
 from nadir.feeds.cache import ttl_cached
-from nadir.feeds.errors import (
-    FeedParseError,
-    FeedRateLimitedError,
-    FeedUnavailableError,
-)
+from nadir.feeds.errors import FeedParseError, PlaceNotFoundError
+from nadir.feeds.http import finite_number, get_json
 
 try:
     _PKG_VERSION = version("nadir-astro")
@@ -55,54 +52,39 @@ async def geocode(
     owned = client is None
     c = client or httpx.AsyncClient(timeout=_TIMEOUT_SECONDS)
     try:
-        try:
-            response = await c.get(
-                _BASE_URL,
-                params={"q": query, "format": "json", "limit": 1},
-                headers={"User-Agent": _USER_AGENT},
-            )
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Nominatim unreachable: {exc}"
-            ) from exc
-
-        if response.status_code == 429:
-            raise FeedRateLimitedError(f"Nominatim rate-limited for query={query!r}")
-        try:
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Nominatim returned {response.status_code}"
-            ) from exc
-
-        payload = response.json()
+        payload = await get_json(
+            c, "Nominatim", _BASE_URL,
+            params=httpx.QueryParams(q=query, format="json", limit=1),
+            headers={"User-Agent": _USER_AGENT},
+        )
     finally:
         if owned:
             await c.aclose()
 
-    return _parse(query, payload)
+    return _parse(payload)
 
 
-def _parse(query: str, payload: Any) -> Location:
+def _parse(payload: Any) -> Location:
     if not isinstance(payload, list):
         raise FeedParseError(
             f"Nominatim payload must be a JSON array, got {type(payload).__name__}"
         )
     if not payload:
-        raise FeedParseError(f"Nominatim returned no result for query={query!r}")
+        raise PlaceNotFoundError("Nominatim returned no result")
     first = payload[0]
     if not isinstance(first, dict):
         raise FeedParseError(
             f"Nominatim entry must be a dict, got {type(first).__name__}"
         )
+    name = first.get("display_name")
+    if not isinstance(name, str) or not name.strip():
+        raise FeedParseError("Nominatim returned an invalid place name")
     try:
         return Location(
-            name=str(first["display_name"]),
-            latitude=float(first["lat"]),
-            longitude=float(first["lon"]),
+            name=name.strip(),
+            latitude=finite_number(first["lat"]),
+            longitude=finite_number(first["lon"]),
             elevation_m=0.0,
         )
-    except (KeyError, ValueError, TypeError) as exc:
-        raise FeedParseError(
-            f"Nominatim payload missing or malformed: {exc}"
-        ) from exc
+    except (KeyError, ValueError, TypeError):
+        raise FeedParseError("Nominatim returned invalid place data") from None

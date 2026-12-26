@@ -91,6 +91,8 @@ def resolve_filter_specs(filters: list[str]) -> tuple[ResolvedFilter, ...]:
     Saved profile filters win over builtin aliases. Unknown values remain
     usable as ``other`` filters so planning can stay deterministic.
     """
+    if not filters:
+        return ()
     saved_filters = store.load_filters()
     return tuple(_resolve_filter_spec(value, saved_filters) for value in filters)
 

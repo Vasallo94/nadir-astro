@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 import tomllib
+import unicodedata
 from functools import lru_cache
 from importlib.resources import files
 
@@ -43,6 +44,7 @@ class AliasEntry(BaseModel):
     display_name: str
     """Human-readable name (e.g. ``"Leo Triplet"``)."""
 
+    synonyms: tuple[str, ...] = ()
     members: tuple[str, ...] = Field(min_length=1)
     """Canonical OpenNGC IDs (e.g. ``("NGC 3623", "NGC 3627", "NGC 3628")``)."""
 
@@ -69,7 +71,8 @@ def _normalise_query(query: str) -> str:
     3. Strip leading/trailing whitespace.
     4. Collapse runs of whitespace to a single space.
     """
-    q = query.lower().replace("_", " ")
+    decomposed = unicodedata.normalize("NFD", query.casefold())
+    q = "".join(c for c in decomposed if not unicodedata.combining(c)).replace("_", " ")
     q = re.sub(r"\s+", " ", q).strip()
     return q
 
@@ -104,6 +107,7 @@ def load_aliases() -> dict[str, AliasEntry]:
         entry = AliasEntry(
             key=key,
             display_name=str(value["display_name"]),
+            synonyms=tuple(value.get("synonyms", ())),
             members=tuple(str(m) for m in value["members"]),
         )
         result[key] = entry
@@ -123,10 +127,9 @@ def _build_lookup_index() -> dict[str, AliasEntry]:
     """
     index: dict[str, AliasEntry] = {}
     for key, entry in load_aliases().items():
-        # Index by normalised section key
-        index[_normalise_query(key)] = entry
-        # Index by normalised display_name
-        index[_normalise_query(entry.display_name)] = entry
+        for name in (key, entry.display_name, *entry.synonyms):
+            if index.setdefault(_normalise_query(name), entry) != entry:
+                raise ValueError(f"Ambiguous catalog alias: {name!r}")
     return index
 
 

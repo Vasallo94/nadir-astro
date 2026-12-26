@@ -77,9 +77,9 @@ class TestComposeFrame:
         assert frame.sampling.verdict in {"undersampled", "well-sampled", "oversampled"}
 
     def test_seeing_default_is_2_arcsec(self) -> None:
-        # With seeing=2 and scale=2.32 (native), nyquist=4.64; seeing < 0.7*4.64 -> oversampled
+        # With seeing=2 and scale=2.32 (native), nyquist=4.64; seeing < 0.7*4.64 -> undersampled
         frame = compose_frame(_sun_position(), _heliostar_native())
-        assert frame.sampling.verdict == "oversampled"
+        assert frame.sampling.verdict == "undersampled"
 
     def test_target_position_preserved(self) -> None:
         pos = _sun_position()

@@ -31,11 +31,8 @@ from nadir.core.solar.schemas import (
     XrayFlux,
 )
 from nadir.feeds.cache import ttl_cached
-from nadir.feeds.errors import (
-    FeedParseError,
-    FeedRateLimitedError,
-    FeedUnavailableError,
-)
+from nadir.feeds.errors import FeedParseError
+from nadir.feeds.http import get_json
 
 _BASE_URL = "https://services.swpc.noaa.gov"
 _TIMEOUT_SECONDS = 10.0
@@ -82,16 +79,11 @@ async def fetch_solar_status(
     owned = client is None
     c = client or httpx.AsyncClient(timeout=_TIMEOUT_SECONDS)
     try:
-        try:
-            regions_raw, xrays_raw, kp_raw = await asyncio.gather(
-                _get_json(c, _PATH_SOLAR_REGIONS),
-                _get_json(c, _PATH_XRAYS),
-                _get_json(c, _PATH_KP),
-            )
-        except FeedRateLimitedError:
-            raise
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(f"NOAA SWPC unreachable: {exc}") from exc
+        regions_raw, xrays_raw, kp_raw = await asyncio.gather(
+            get_json(c, "NOAA SWPC", _BASE_URL + _PATH_SOLAR_REGIONS),
+            get_json(c, "NOAA SWPC", _BASE_URL + _PATH_XRAYS),
+            get_json(c, "NOAA SWPC", _BASE_URL + _PATH_KP),
+        )
     finally:
         if owned:
             await c.aclose()
@@ -111,15 +103,6 @@ async def fetch_solar_status(
         latest_kp=latest_kp,
         warnings=warnings,
     )
-
-
-async def _get_json(client: httpx.AsyncClient, path: str) -> Any:
-    url = f"{_BASE_URL}{path}"
-    response = await client.get(url)
-    if response.status_code == 429:
-        raise FeedRateLimitedError(f"NOAA SWPC rate-limited at {url}")
-    response.raise_for_status()
-    return response.json()
 
 
 def _parse_active_regions(payload: Any) -> tuple[list[ActiveRegion], list[str]]:

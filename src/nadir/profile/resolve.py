@@ -19,7 +19,10 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from nadir.core.schemas import Equipment, Location
+from pydantic import ValidationError
+
+from nadir.core.imaging import equivalent_field_stop_mm
+from nadir.core.schemas import Equipment, InlineLocation, Location
 from nadir.profile import store
 from nadir.profile.schemas import (
     CameraEntry,
@@ -32,6 +35,10 @@ from nadir.profile.schemas import (
 
 class NoDefaultSetupError(ValueError):
     """Tool needs equipment, nothing passed, no default configured for mode."""
+
+
+class MissingDetectorError(NoDefaultSetupError):
+    """A telescope alone cannot determine a field of view."""
 
 
 class ConflictingArgumentsError(ValueError):
@@ -76,9 +83,12 @@ def resolve_observation_context(
         BrokenReferenceError: the resolved setup references missing entries.
     """
     profile = store.load_profile()
+    setup_obj = _resolve_setup_arg(setup, required_mode, profile)
+    if location is None and setup_obj is not None:
+        location = setup_obj.default_location
     resolved_location = _resolve_location(location, profile)
     resolved_equipment = _resolve_equipment(
-        setup=setup,
+        setup_obj=setup_obj,
         telescope=telescope,
         camera=camera,
         eyepiece=eyepiece,
@@ -86,15 +96,7 @@ def resolve_observation_context(
         reducer=reducer,
         filters=filters,
         required_mode=required_mode,
-        profile=profile,
     )
-    # Allow the setup's own default_location to override the global default
-    # when caller didn't pass anything explicit.
-    if location is None and resolved_location is None:
-        setup_obj = _peek_setup(setup, required_mode, profile)
-        if setup_obj is not None and setup_obj.default_location is not None:
-            resolved_location = _location_from_slug(setup_obj.default_location)
-
     if resolved_location is None:
         raise store.ProfileEntryNotFound(
             "No location resolved. Pass location=<slug> or location=<dict>, "
@@ -114,12 +116,24 @@ def _resolve_location(
     profile: object,
 ) -> Location | None:
     if isinstance(arg, dict):
-        if "latitude" not in arg or "longitude" not in arg:
+        try:
+            return InlineLocation.model_validate(arg)
+        except ValidationError as exc:
+            fields = ", ".join(str(error["loc"][0]) for error in exc.errors())
+            if "horizon_profile" in fields:
+                raise ValueError(
+                    "INVALID_LOCATION: Supply horizon_profile as at least two "
+                    "[azimuth, altitude] pairs. Use unique azimuths from 0 to <360 "
+                    "(north is 0) and altitudes from 0 to 90 degrees."
+                ) from None
+            if "horizon_obstruction_deg" in fields:
+                raise ValueError(
+                    "INVALID_LOCATION: horizon_obstruction_deg must be between 0 and 90."
+                ) from None
             raise ValueError(
-                "Location dict requires at least 'latitude' and 'longitude'. "
-                "To reference a saved location, pass its slug as a string."
-            )
-        return Location.model_validate(arg)
+                f"INVALID_LOCATION: Check {fields}. Supply latitude (-90 to 90), "
+                "longitude (-180 to 180), or a saved location slug."
+            ) from None
     if isinstance(arg, str):
         return _location_from_slug(arg)
     # arg is None — check ProfileMeta.default_location
@@ -133,10 +147,8 @@ def _location_from_slug(slug: str) -> Location:
     locations = store.load_locations()
     if slug not in locations:
         raise store.ProfileEntryNotFound(
-            f"Location '{slug}' is not in your profile. "
-            f"Register it via nadir_save_location, or call "
-            f"nadir_register_missing(kind='location', hint='{slug}') for an "
-            f"auto-filled draft."
+            "LOCATION_NOT_SAVED: Pass a saved slug or name, latitude and longitude. "
+            "For public place names only, use nadir_register_missing(kind='location', hint=...)."
         )
     return _location_entry_to_core(locations[slug])
 
@@ -148,6 +160,8 @@ def _location_entry_to_core(entry: LocationEntry) -> Location:
         longitude=entry.longitude,
         elevation_m=entry.elevation_m,
         bortle=entry.bortle,
+        horizon_obstruction_deg=entry.horizon_obstruction_deg,
+        horizon_profile=entry.horizon_profile,
     )
 
 
@@ -158,7 +172,7 @@ def _location_entry_to_core(entry: LocationEntry) -> Location:
 
 def _resolve_equipment(
     *,
-    setup: str | None,
+    setup_obj: SetupEntry | None,
     telescope: dict[str, Any] | str | None,
     camera: dict[str, Any] | str | None,
     eyepiece: dict[str, Any] | str | None,
@@ -166,11 +180,7 @@ def _resolve_equipment(
     reducer: float | None,
     filters: list[str] | None,
     required_mode: Literal["visual", "imaging"] | None,
-    profile: object,
 ) -> Equipment:
-    # 1. Decide source: explicit setup, explicit components, or default.
-    setup_obj = _resolve_setup_arg(setup, required_mode, profile)
-
     # If neither setup nor any component is provided, error.
     no_components = telescope is None and camera is None and eyepiece is None
     if setup_obj is None and no_components:
@@ -185,6 +195,17 @@ def _resolve_equipment(
         broken = store.validate_setup_references(setup_obj)
         if broken:
             raise store.BrokenReferenceError(setup_obj.slug, broken)
+
+    if camera is not None and eyepiece is not None:
+        raise ConflictingArgumentsError("Pass either a camera or an eyepiece, not both.")
+    if required_mode == "visual" and camera is not None:
+        raise ConflictingArgumentsError("Pass an eyepiece for visual mode, or select imaging.")
+    if required_mode == "imaging" and eyepiece is not None:
+        raise ConflictingArgumentsError("Pass a camera for imaging mode, or select visual.")
+    if setup_obj and required_mode and setup_obj.mode != required_mode:
+        raise ConflictingArgumentsError(
+            f"Setup '{setup_obj.slug}' is {setup_obj.mode}. Select a {required_mode} setup."
+        )
 
     # Detect conflicts between a saved setup's mode and the inline override.
     if setup_obj is not None:
@@ -206,8 +227,6 @@ def _resolve_equipment(
         final.update(_telescope_overrides(telescope))
     if camera is not None:
         final.update(_camera_overrides(camera))
-    if eyepiece is not None:
-        final.update(_eyepiece_overrides(eyepiece, focal_length_mm=final.get("focal_length_mm")))
     if barlow is not None:
         final["barlow"] = barlow
     if reducer is not None:
@@ -223,6 +242,19 @@ def _resolve_equipment(
             "or setup=<slug>."
         )
 
+    if eyepiece is None and setup_obj is not None and setup_obj.mode == "visual":
+        eyepiece = setup_obj.eyepiece
+    if eyepiece is not None:
+        effective_focal = float(final["focal_length_mm"]) * final.get("barlow", 1.0)
+        final.update(_eyepiece_overrides(eyepiece, effective_focal))
+    if "camera" not in final:
+        eyepiece_hint = "telescope and eyepiece (focal_mm, afov_deg)"
+        camera_hint = "telescope and camera (pixel_um, sensor_width_mm, sensor_height_mm)"
+        hint = {
+            "visual": eyepiece_hint, "imaging": camera_hint,
+            None: f"{eyepiece_hint} or {camera_hint}",
+        }[required_mode]
+        raise MissingDetectorError(f"Include {hint} in the same call.")
     return Equipment.model_validate(final)
 
 
@@ -253,48 +285,21 @@ def _resolve_setup_arg(
     return None
 
 
-def _peek_setup(
-    setup_slug: str | None,
-    required_mode: Literal["visual", "imaging"] | None,
-    profile: object,
-) -> SetupEntry | None:
-    """Like _resolve_setup_arg but never raises — used for location lookup."""
-    try:
-        return _resolve_setup_arg(setup_slug, required_mode, profile)
-    except store.ProfileEntryNotFound:
-        return None
-
-
 def _setup_to_equipment_dict(setup: SetupEntry) -> dict[str, Any]:
     """Expand a SetupEntry into an Equipment-ready dict."""
     telescopes = store.load_telescopes()
     cameras = store.load_cameras()
-    eyepieces = store.load_eyepieces()
     out: dict[str, Any] = {}
     t: TelescopeEntry = telescopes[setup.telescope]
     out["telescope"] = t.name
     out["focal_length_mm"] = t.focal_mm
     out["aperture_mm"] = t.aperture_mm
-    if setup.camera is not None:
+    if setup.mode == "imaging" and setup.camera is not None:
         c: CameraEntry = cameras[setup.camera]
         out["camera"] = c.name
         out["pixel_um"] = c.pixel_um
         out["sensor_width_mm"] = c.sensor_width_mm
         out["sensor_height_mm"] = c.sensor_height_mm
-    elif setup.eyepiece is not None:
-        e: EyepieceEntry = eyepieces[setup.eyepiece]
-        # Visual: derive a "sensor" pretend-area from eyepiece AFOV for
-        # framing math.  pixel_um is a placeholder (sampling_check is irrelevant
-        # in visual).  Downstream tools that need pixel_um for imaging will
-        # not be called with a visual setup.
-        out["camera"] = e.name
-        out["pixel_um"] = 1.0
-        # AFOV (deg) * focal_mm / 57.2958 -> "sensor diagonal" in mm.
-        # Split equally to width/height for a square virtual sensor.
-        diagonal = e.afov_deg * t.focal_mm / 57.2958
-        side = diagonal / (2 ** 0.5)
-        out["sensor_width_mm"] = side
-        out["sensor_height_mm"] = side
     out["barlow"] = setup.barlow
     if setup.reducer is not None:
         out["barlow"] = out["barlow"] * setup.reducer
@@ -315,7 +320,8 @@ def _telescope_overrides(arg: dict[str, Any] | str) -> dict[str, Any]:
             "focal_length_mm": t.focal_mm,
             "aperture_mm": t.aperture_mm,
         }
-    # Inline dict
+    if "aperture_mm" not in arg or not ("focal_mm" in arg or "focal_length_mm" in arg):
+        raise ValueError("INVALID_TELESCOPE: Supply aperture_mm and focal_mm or focal_length_mm.")
     return {
         "telescope": arg.get("name", "ad-hoc telescope"),
         "focal_length_mm": arg["focal_mm"] if "focal_mm" in arg else arg["focal_length_mm"],
@@ -337,6 +343,8 @@ def _camera_overrides(arg: dict[str, Any] | str) -> dict[str, Any]:
             "sensor_width_mm": c.sensor_width_mm,
             "sensor_height_mm": c.sensor_height_mm,
         }
+    if not {"pixel_um", "sensor_width_mm", "sensor_height_mm"} <= arg.keys():
+        raise ValueError("INVALID_CAMERA: Supply pixel_um, sensor_width_mm and sensor_height_mm.")
     return {
         "camera": arg.get("name", "ad-hoc camera"),
         "pixel_um": arg["pixel_um"],
@@ -346,35 +354,27 @@ def _camera_overrides(arg: dict[str, Any] | str) -> dict[str, Any]:
 
 
 def _eyepiece_overrides(
-    arg: dict[str, Any] | str,
-    focal_length_mm: float | None,
+    arg: dict[str, Any] | str, effective_focal_mm: float
 ) -> dict[str, Any]:
-    """Convert an eyepiece to virtual-sensor Equipment fields.
-
-    When overriding a setup's eyepiece inline (rare), we need the telescope's
-    focal length to derive sensor dimensions from AFOV.  If ``focal_length_mm``
-    is not yet known (e.g. no telescope in the chain), we store placeholder
-    values — downstream will fail loudly if pixel-level accuracy is needed.
-    """
+    """Use the circular field diameter on both axes for the planner's fit check."""
     if isinstance(arg, str):
         eyepieces = store.load_eyepieces()
         if arg not in eyepieces:
-            raise store.ProfileEntryNotFound(
-                f"Eyepiece '{arg}' is not in your profile."
-            )
-        e: EyepieceEntry = eyepieces[arg]
-        afov_deg = e.afov_deg
-        name = e.name
+            raise store.ProfileEntryNotFound(f"Eyepiece '{arg}' is not in your profile.")
+        entry: EyepieceEntry = eyepieces[arg]
+        name, focal_mm, afov_deg = entry.name, entry.focal_mm, entry.afov_deg
     else:
-        afov_deg = float(arg["afov_deg"])
+        if "focal_mm" not in arg or "afov_deg" not in arg:
+            raise ValueError("An inline eyepiece requires focal_mm and afov_deg.")
         name = arg.get("name", "ad-hoc eyepiece")
-
-    focal = focal_length_mm if focal_length_mm is not None else 0.0
-    diagonal = afov_deg * focal / 57.2958
-    side = diagonal / (2 ** 0.5) if diagonal > 0 else 1.0
+        focal_mm, afov_deg = float(arg["focal_mm"]), float(arg["afov_deg"])
+        if not 0 < afov_deg <= 120:
+            raise ValueError("afov_deg must be greater than 0 and at most 120.")
+    diameter = equivalent_field_stop_mm(effective_focal_mm, focal_mm, afov_deg)
     return {
         "camera": name,
-        "pixel_um": 1.0,
-        "sensor_width_mm": side,
-        "sensor_height_mm": side,
+        "eyepiece_focal_mm": focal_mm,
+        "pixel_um": 1.0,  # Unused by visual planning.
+        "sensor_width_mm": diameter,
+        "sensor_height_mm": diameter,
     }

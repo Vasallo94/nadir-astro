@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+import nadir.mcp.planning as planning
 import nadir.mcp.server as server
 from nadir.core.eclipse_schemas import EclipseCircumstances, EclipseContact, SiteRanking
 from nadir.core.schemas import Location
@@ -49,7 +50,7 @@ async def test_eclipse_tool_resolves_and_ranks_multiple_sites(
 
     monkeypatch.setattr("nadir.profile.resolve.resolve_location_only", resolve)
     monkeypatch.setattr(
-        server,
+        planning,
         "rank_sites",
         lambda locations, when: [_ranking("north", 1), _ranking("south", 2)],
     )
@@ -73,7 +74,7 @@ async def test_eclipse_tool_uses_default_location(
         return Location(name="default", latitude=42.0, longitude=-6.0, elevation_m=0)
 
     monkeypatch.setattr("nadir.profile.resolve.resolve_location_only", resolve)
-    monkeypatch.setattr(server, "rank_sites", lambda locations, when: [_ranking("default", 1)])
+    monkeypatch.setattr(planning, "rank_sites", lambda locations, when: [_ranking("default", 1)])
 
     result = await server.eclipse_circumstances(date="2026-08-12")
 

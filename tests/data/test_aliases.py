@@ -137,19 +137,17 @@ def test_lookup_andromeda_variants(_clear_alias_cache: None, query: str) -> None
 
 
 def test_lookup_returns_none_when_unknown(_clear_alias_cache: None) -> None:
-    assert lookup_alias("horsehead nebula") is None
+    assert lookup_alias("unknown nebula") is None
     assert lookup_alias("") is None
     assert lookup_alias("xyz_unknown") is None
 
 
 # ---------------------------------------------------------------------------
-# All member IDs resolve in load_opennc (mini fixture scope)
+# All member IDs resolve in the shipped catalog
 # ---------------------------------------------------------------------------
 
 
-def test_all_member_ids_resolve_in_opennc(
-    mini_opennc: None, _clear_alias_cache: None
-) -> None:
+def test_all_member_ids_resolve_in_opennc(_clear_alias_cache: None) -> None:
     """Every member ID referenced in aliases.toml must exist in the OpenNGC catalog."""
     aliases = load_aliases()
     catalog = load_opennc()
@@ -171,15 +169,19 @@ def test_all_member_ids_resolve_in_opennc(
 
 
 def test_load_aliases_returns_all_entries(_clear_alias_cache: None) -> None:
-    """The TOML file must contain exactly 9 entries (6 singular + 3 group)."""
+    """Every indexed synonym resolves back to the same entry."""
     aliases = load_aliases()
-    assert len(aliases) == 9
+    for entry in aliases.values():
+        for synonym in entry.synonyms:
+            assert lookup_alias(synonym) == entry
 
 
 def test_load_aliases_keyed_by_section_name(_clear_alias_cache: None) -> None:
     """Keys in the returned dict match the TOML section names."""
     aliases = load_aliases()
     expected_keys = {
+        "horsehead", "rosette_cluster", "rosette", "california", "flame",
+        "christmas_tree", "pleiades", "orion_nebula",
         "andromeda",
         "pinwheel",
         "sombrero",
@@ -189,5 +191,36 @@ def test_load_aliases_keyed_by_section_name(_clear_alias_cache: None) -> None:
         "leo_triplet",
         "markarian_chain",
         "m81_group",
+        "carina", "tarantula", "large_magellanic_cloud", "small_magellanic_cloud",
+        "omega_centauri", "47_tucanae", "centaurus_a", "jewel_box", "southern_pleiades",
+        "wishing_well", "southern_ring", "sculptor_galaxy", "pencil_nebula",
+        "running_chicken",
     }
     assert set(aliases.keys()) == expected_keys
+
+
+@pytest.mark.parametrize(
+    ("name", "canonical_id"),
+    [
+        ("Carina Nebula", "NGC 3372"),
+        ("Nebulosa de la Tarántula", "NGC 2070"),
+        ("LMC", "ESO 056-115"),
+        ("Pequeña Nube de Magallanes", "NGC 292"),
+        ("Omega Centauri", "NGC 5139"),
+        ("47 Tuc", "NGC 104"),
+        ("Pléyades del Sur", "IC 2602"),
+        ("Pléyades", "M 45"),
+    ],
+)
+def test_popular_names_resolve(name: str, canonical_id: str) -> None:
+    entry = lookup_alias(name)
+    assert entry is not None
+    assert entry.members == (canonical_id,)
+
+
+def test_large_magellanic_cloud_position() -> None:
+    cloud = load_opennc()["ESO 056-115"]
+    # OpenNGC addendum: 05h23m34.5s, -69d45m22s.
+    assert cloud.ra_deg == pytest.approx(80.89375)
+    assert cloud.dec_deg == pytest.approx(-69.75611)
+    assert cloud.angular_size_major_arcmin == 646.0

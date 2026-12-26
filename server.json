@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Vasallo94/nadir-astro",
+  "title": "Nadir Astronomy",
+  "description": "Plan solar and night-sky observing for your place and equipment. Runs locally.",
+  "version": "0.0.1",
+  "repository": {
+    "url": "https://github.com/Vasallo94/nadir-astro",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "nadir-astro",
+      "version": "0.0.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

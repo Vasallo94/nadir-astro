@@ -77,7 +77,7 @@ class TestTargetObservabilityMcp:
         assert result["culmination_time"] is not None
         assert result["minutes_above_min_altitude"] > 0
 
-    async def test_m31_altitude_curve_is_non_empty(self, mini_opennc: None) -> None:
+    async def test_m31_compact_matches_detailed_summary(self, mini_opennc: None) -> None:
         """The altitude curve must contain at least 100 samples for an 11h window."""
         result = await target_observability(
             target="M 31",
@@ -85,7 +85,15 @@ class TestTargetObservabilityMcp:
             start=M31_START,
             end=M31_END,
         )
-        curve = result["altitude_curve"]
+        assert result["altitude_curve"] == []
+        assert result["above_threshold_windows"]
+        full = await target_observability(
+            target="M 31", location=MAHON_DICT, start=M31_START, end=M31_END,
+            include_curve=True,
+        )
+        curve = full.pop("altitude_curve")
+        result.pop("altitude_curve")
+        assert full == result
         assert len(curve) >= 100
         # Each sample has when, altitude_deg, azimuth_deg
         sample = curve[0]

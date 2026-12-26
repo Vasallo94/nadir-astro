@@ -154,3 +154,12 @@ class TestFrameWithDSO:
         # Solar output should NOT have DSO-specific lines
         assert "Canonical ID:" not in out
         assert "Subtype:" not in out
+
+
+def test_unknown_diameter_is_not_a_negative_fit(mock_resolve_place: None) -> None:
+    result = runner.invoke(app, [
+        "frame", "--target", "NGC2244", "--place", "Mahón",
+        "--when", "2026-10-15T22:00:00", *_COMMON_EQUIPMENT_ARGS,
+    ])
+    assert result.exit_code == 0, result.output
+    assert "unknown (missing angular size)" in result.stdout

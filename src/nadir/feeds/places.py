@@ -44,14 +44,7 @@ async def resolve_place(
         elevation = await open_meteo.get_elevation(
             loc.latitude, loc.longitude, client=client
         )
-    except FeedError as exc:
-        _logger.warning(
-            "Open-Meteo elevation lookup failed for %s (lat=%.4f, lon=%.4f); "
-            "falling back to elevation_m=0.0: %s",
-            loc.name,
-            loc.latitude,
-            loc.longitude,
-            exc,
-        )
+    except FeedError:
+        _logger.warning("Open-Meteo elevation lookup failed. Using elevation_m=0.0.")
         return loc
     return loc.model_copy(update={"elevation_m": elevation})

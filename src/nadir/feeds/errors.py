@@ -19,5 +19,9 @@ class FeedParseError(FeedError):
     """The upstream returned data we could not parse into the declared schema."""
 
 
+class PlaceNotFoundError(FeedParseError):
+    """A valid geocoding response contained no matches."""
+
+
 class FeedRateLimitedError(FeedError):
     """The upstream signalled rate-limiting (HTTP 429 or documented equivalent)."""

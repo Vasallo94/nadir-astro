@@ -17,6 +17,7 @@ from nadir.core.imaging import (
     check_sampling,
     compute_fov,
     compute_image_scale,
+    equivalent_field_stop_mm,
 )
 
 # --- compute_image_scale -----------------------------------------------------
@@ -107,12 +108,10 @@ class TestComputeFov:
 
 class TestCheckSampling:
     def test_undersampled_heliostar_native(self) -> None:
-        """800mm + 9µm at 2" seeing: scale 2.32 → nyquist 4.64 → 2" < 0.7*4.64 →
-        oversampled. Flip the setup to demonstrate undersampled case."""
-        # native HelioStar at great seeing → oversampled (wasting photons)
+        """The seeing disk spans less than one pixel at native focal length."""
         scale = compute_image_scale(800.0, 9.0)
         result = check_sampling(scale, expected_seeing_arcsec=2.0)
-        assert result.verdict == "oversampled"
+        assert result.verdict == "undersampled"
 
     def test_wellsampled_with_5x_barlow(self) -> None:
         """4000mm + 9µm ≈ 0.46"/px → nyquist 0.93. Seeing ~0.9" falls in band."""
@@ -120,10 +119,17 @@ class TestCheckSampling:
         result = check_sampling(scale, expected_seeing_arcsec=0.9)
         assert result.verdict == "well-sampled"
 
-    def test_undersampled_case(self) -> None:
-        """Scale 3"/px → nyquist 6". Seeing 10" > 1.5*6 = 9 → undersampled."""
+    def test_oversampled_case(self) -> None:
+        """A 10 arcsecond FWHM spans more than three pixels at 3 arcsec/px."""
         result = check_sampling(scale_arcsec_per_px=3.0, expected_seeing_arcsec=10.0)
-        assert result.verdict == "undersampled"
+        assert result.verdict == "oversampled"
+
+    @pytest.mark.parametrize(("focal", "expected"), [
+        (480, "undersampled"), (775, "well-sampled"), (5000, "oversampled"),
+    ])
+    def test_fixed_seeing_with_changing_focal_length(self, focal: int, expected: str) -> None:
+        scale = compute_image_scale(focal, 3.76)
+        assert check_sampling(scale, expected_seeing_arcsec=2).verdict == expected
 
     def test_boundary_well_sampled(self) -> None:
         """At nyquist itself (1.0x), we're well-sampled."""
@@ -135,6 +141,15 @@ class TestCheckSampling:
         assert isinstance(result, SamplingResult)
         assert result.scale_arcsec_per_px == 1.0
         assert result.nyquist_seeing_arcsec == 2.0
+        assert result.well_sampled_seeing_range_arcsec == (1.4, 3.0)
+        for boundary in result.well_sampled_seeing_range_arcsec:
+            assert check_sampling(1.0, boundary).verdict == "well-sampled"
+
+    def test_nonfinite_values_have_no_sampling_verdict(self) -> None:
+        with pytest.raises(ValueError, match="scale_arcsec_per_px"):
+            check_sampling(float("inf"), 2)
+        with pytest.raises(ValueError, match="expected_seeing_arcsec"):
+            check_sampling(1, float("nan"))
 
     def test_raises_on_bad_scale(self) -> None:
         with pytest.raises(ValueError, match="scale_arcsec_per_px"):
@@ -143,3 +158,16 @@ class TestCheckSampling:
     def test_raises_on_bad_seeing(self) -> None:
         with pytest.raises(ValueError, match="expected_seeing_arcsec"):
             check_sampling(1.0, -1.0)
+
+
+def test_equivalent_field_stop_for_one_degree() -> None:
+    # 1000 mm / 20 mm = 50x. A 50-degree apparent field spans one degree.
+    diameter = equivalent_field_stop_mm(1000, 20, 50)
+    assert diameter == pytest.approx(17.45373558)
+    assert compute_fov(1000, diameter, diameter) == pytest.approx((1, 1))
+
+
+@pytest.mark.parametrize("focal", [0.0, -1.0, float("inf"), float("nan")])
+def test_invalid_eyepiece_focal_length(focal: float) -> None:
+    with pytest.raises(ValueError):
+        equivalent_field_stop_mm(1000, focal, 50)

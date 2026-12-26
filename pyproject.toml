@@ -1,9 +1,10 @@
 [project]
 name = "nadir-astro"
 version = "0.0.1"
-description = "Multi-agent astrophotography assistant — plan, watch, operate. Solar-first."
+description = "Solar-first astronomy calculations and observing plans for MCP clients and the CLI."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 authors = [{ name = "Enrique Vasallo" }]
 requires-python = ">=3.12"
 keywords = [
@@ -13,12 +14,11 @@ keywords = [
     "eclipse",
     "mcp",
     "agents",
-    "deepagents",
+    "observing",
 ]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Astronomy",
@@ -26,12 +26,11 @@ classifiers = [
 
 dependencies = [
     "astropy>=7.0",
-    "astroplan>=0.10",
-    "pydantic>=2.10",
+    "pydantic>=2.12",
     "httpx>=0.28",
     "typer>=0.15",
     "python-dotenv>=1.0",
-    "fastmcp>=2.0",
+    "fastmcp>=4.2,<5",
     "platformdirs>=4.0",
     "tomli-w>=1.0",
 ]
@@ -55,23 +54,19 @@ dev = [
 [project.scripts]
 nadir = "nadir.cli.app:app"
 nadir-mcp = "nadir.mcp.server:main"
+nadir-astro = "nadir.mcp.server:main"
 
 [project.urls]
-Homepage = "https://nadir.space"
-Repository = "https://github.com/nadir-astro/nadir"
+Repository = "https://github.com/Vasallo94/nadir-astro"
+Issues = "https://github.com/Vasallo94/nadir-astro/issues"
+Changelog = "https://github.com/Vasallo94/nadir-astro/blob/main/CHANGELOG.md"
 
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.12.4,<0.13"]
+build-backend = "uv_build"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/nadir"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/nadir/data/opennc/opennc.csv" = "nadir/data/opennc/opennc.csv"
-"src/nadir/data/aliases.toml" = "nadir/data/aliases.toml"
-"src/nadir/data/featured.toml" = "nadir/data/featured.toml"
-"src/nadir/data/LICENSE-OPENNGC.txt" = "nadir/data/LICENSE-OPENNGC.txt"
+[tool.uv.build-backend]
+module-name = "nadir"
 
 [tool.ruff]
 line-length = 100
@@ -87,9 +82,9 @@ python_version = "3.12"
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["astropy.*", "astroplan.*"]
+module = ["astropy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "scripts/test_native_build.py"]
 asyncio_mode = "auto"

@@ -1,0 +1,6 @@
+[project]
+name = "nadir-astro-plugin"
+version = "0.0.1"
+description = "Locked runtime for the Nadir plugin."
+requires-python = ">=3.12"
+dependencies = ["nadir-astro==0.0.1"]

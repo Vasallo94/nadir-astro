@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from nadir.core.ephemeris.schemas import GroupPosition, TargetPosition
+from nadir.core.framing.rotation import optimal_rotation
 from nadir.core.framing.schemas import FrameDescription, FrameGroupDescription
 from nadir.core.imaging import check_sampling, compute_fov, compute_image_scale
 from nadir.core.schemas import DeepSkyTarget, Equipment
@@ -23,9 +24,7 @@ def compose_frame(
     Args:
         target_position: Output of ``compute_target_position``.
         equipment: Telescope + camera + Barlow stack.
-        seeing_arcsec: Expected FWHM seeing for the sampling check. Defaults
-            to 2.0 (typical Madrid sky); will become a fed-in value once the
-            seeing forecast feed (Sprint 2.5+) lands.
+        seeing_arcsec: Assumed seeing FWHM for sampling, in arcseconds.
 
     Returns:
         A frozen :class:`FrameDescription`.
@@ -37,16 +36,12 @@ def compose_frame(
     )
     sampling = check_sampling(scale, expected_seeing_arcsec=seeing_arcsec)
 
-    # angular_diameter_arcmin is None for targets without a catalogued size (some
-    # DSOs).  When unknown, we conservatively report the target as not fitting in
-    # frame rather than crashing or fabricating a number.
+    target_fits_in_frame: bool | None = None
     if target_position.angular_diameter_arcmin is not None:
         target_diameter_deg = target_position.angular_diameter_arcmin / 60.0
         target_fits_in_frame = target_diameter_deg < (
             min(fov_w_deg, fov_h_deg) * _TARGET_FIT_MARGIN
         )
-    else:
-        target_fits_in_frame = False
 
     return FrameDescription(
         computed_at=datetime.now(UTC),
@@ -57,6 +52,10 @@ def compose_frame(
         fov_width_deg=fov_w_deg,
         fov_height_deg=fov_h_deg,
         target_fits_in_frame=target_fits_in_frame,
+        rotation_fit=optimal_rotation(
+            fov_w_deg, fov_h_deg, target_position.angular_diameter_arcmin,
+            target_position.angular_size_minor_arcmin, target_position.position_angle_deg,
+        ),
         sampling=sampling,
     )
 

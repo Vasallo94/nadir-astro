@@ -64,17 +64,15 @@ def test_no_duplicate_ids_within_season(_clear_featured_cache: None) -> None:
             seen.add(id_)
 
 
-def test_no_id_appears_in_more_than_one_season(_clear_featured_cache: None) -> None:
-    """No target ID should appear in more than one season."""
-    data = load_featured()
+def test_only_far_southern_ids_repeat_across_seasons(_clear_featured_cache: None) -> None:
+    """Objects south of -40 degrees stay up for months in the south. Others may not repeat."""
     from collections import Counter
 
-    all_ids = [id_ for ids in data.values() for id_ in ids]
-    counts = Counter(all_ids)
-    duplicates = {id_: count for id_, count in counts.items() if count > 1}
-    assert not duplicates, (
-        f"The following IDs appear in multiple seasons: {duplicates}"
-    )
+    counts = Counter(id_ for ids in load_featured().values() for id_ in ids)
+    catalog = load_opennc()
+    repeated = {id_ for id_, count in counts.items() if count > 1}
+    assert "NGC 3372" in repeated
+    assert {id_ for id_ in repeated if catalog[id_].dec_deg > -40} == set()
 
 
 # ---------------------------------------------------------------------------

@@ -29,15 +29,49 @@ jobs:
         run: uv python install 3.12
 
       - name: Install project (dev extras)
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
 
       - name: Lint - ruff
         run: uv run ruff check .
 
       - name: Type-check - mypy --strict
-        run: uv run mypy src tests
+        run: >-
+          uv run mypy src tests scripts/build_local.py scripts/build_native.py
+          scripts/native_entry.py scripts/test_native_build.py
 
       - name: Tests - pytest
         env:
           NADIR_PROFILE_DIR: ${{ runner.temp }}/nadir-profile
         run: uv run pytest -q
+
+  distribution:
+    name: Installed wheel on ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.12.4"
+      - run: uv python install 3.12
+      - name: Build and exercise extracted MCPB with a fresh environment
+        run: uv run --locked --no-dev --python 3.12 python scripts/build_local.py
+      - run: uv build
+      - name: Install only the wheel and runtime dependencies
+        shell: bash
+        run: |
+          uv tool install --python 3.12 dist/*.whl
+          uv tool dir --bin >> "$GITHUB_PATH"
+      - name: Check both MCP modes without opening a socket
+        env:
+          NADIR_PUBLIC_URL: https://nadir.example.org
+          NADIR_OAUTH_ISSUER: https://auth.example.org/tenant
+          NADIR_OAUTH_JWKS_URL: https://auth.example.org/keys
+        run: |
+          nadir mcp-config
+          nadir-astro --check
+          nadir-mcp --check
+          nadir-mcp --transport http --host 0.0.0.0 --check

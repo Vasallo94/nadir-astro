@@ -7,6 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Discriminator, Field
 
+from nadir.core.horizon import HorizonProfile
+
 # ---------------------------------------------------------------------------
 # ObservingMode — defined here so that nadir.core.scoring can use it without
 # importing from nadir.planner (which would create a circular dependency).
@@ -108,6 +110,14 @@ class Location(BaseModel):
     longitude: float = Field(ge=-180, le=180)
     elevation_m: float = 0.0
     bortle: int | None = Field(default=None, ge=1, le=9)
+    horizon_obstruction_deg: float | None = Field(default=None, ge=0, le=90)
+    horizon_profile: HorizonProfile | None = None
+
+
+class InlineLocation(Location):
+    """Coordinates used without creating a stored site."""
+
+    name: str = "Observing site"
 
 
 class Equipment(BaseModel):
@@ -121,6 +131,7 @@ class Equipment(BaseModel):
     pixel_um: float = Field(gt=0)
     sensor_width_mm: float = Field(gt=0)
     sensor_height_mm: float = Field(gt=0)
+    eyepiece_focal_mm: float | None = Field(default=None, gt=0)
     barlow: float = Field(default=1.0, gt=0, description="Barlow/reducer multiplier.")
     filters: list[str] = Field(default_factory=list)
 

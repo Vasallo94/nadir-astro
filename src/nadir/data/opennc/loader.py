@@ -7,9 +7,7 @@ case-insensitive, spacing-normalised queries so that "M31", "M 31", and
 
 Schema notes
 ------------
-* ``canonical_id`` is always the NGC/IC identifier (e.g. ``"NGC 224"``).
-  The one exception is M 45 (Pleiades), which has no NGC number; there
-  ``canonical_id = "M 45"``.
+* Identifiers include NGC, IC, Messier and supplemental Barnard objects.
 * ``aliases_in_catalog`` is a tuple of alternate names (e.g. ``("M 31",
   "Messier 31")``).  The ``load_opennc`` return dict contains keys for every
   alias and the canonical_id, all pointing at the same entry.
@@ -108,7 +106,7 @@ def _normalise_query(query: str) -> str:
     # "messier 31" → "m 31"
     q = re.sub(r"^messier\s+(\d+)$", r"m \1", q)
     # "m31" → "m 31", "ngc224" → "ngc 224", "ic434" → "ic 434"
-    q = re.sub(r"^(m|ngc|ic)(\d)", r"\1 \2", q)
+    q = re.sub(r"^(m|ngc|ic|b)(\d)", r"\1 \2", q)
     return q
 
 
@@ -133,8 +131,21 @@ def load_opennc() -> dict[str, OpenNGCEntry]:
             yet populated it).
         ValueError: If a row cannot be parsed.
     """
-    path = str(_OPENNC_PATH)
+    entries = _read_entries(str(_OPENNC_PATH))
+    if not entries:
+        raise RuntimeError("The bundled OpenNGC catalog is empty.")
+    result: dict[str, OpenNGCEntry] = {}
+    for entry in entries:
+        result[entry.canonical_id] = entry
+        for alias in entry.aliases_in_catalog:
+            result[alias] = entry
+    # Prefer upstream entries if a future refresh supplies a missing ID.
+    for entry in _read_entries(str(files("nadir.data.opennc") / "supplement.csv")):
+        result.setdefault(entry.canonical_id, entry)
+    return result
 
+
+def _read_entries(path: str) -> list[OpenNGCEntry]:
     entries: list[OpenNGCEntry] = []
 
     with open(path, newline="", encoding="utf-8") as fh:
@@ -170,19 +181,7 @@ def load_opennc() -> dict[str, OpenNGCEntry]:
             )
             entries.append(entry)
 
-    if not entries:
-        raise RuntimeError(
-            "nadir.data.opennc/opennc.csv is empty — "
-            "Sprint 3 Task 4 has not yet populated the catalog."
-        )
-
-    result: dict[str, OpenNGCEntry] = {}
-    for entry in entries:
-        result[entry.canonical_id] = entry
-        for alias in entry.aliases_in_catalog:
-            result[alias] = entry
-
-    return result
+    return entries
 
 
 @lru_cache(maxsize=1)

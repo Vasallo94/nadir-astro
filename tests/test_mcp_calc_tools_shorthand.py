@@ -129,7 +129,15 @@ class TestSamplingCheckContract:
         assert "lucky" in result["assumption"]
 
 
+@pytest.mark.usefixtures("mini_opennc")
 class TestBuildSessionPlanShorthand:
+    @pytest.fixture(autouse=True)
+    def offline(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        async def no_forecast(*args: object, **kwargs: object) -> None:
+            return None
+
+        monkeypatch.setattr("nadir.planner.service._safe_get_forecast", no_forecast)
+
     async def test_uses_default_setup(self) -> None:
         await _seed_imaging_profile()
         await set_default_location(slug="teruel")

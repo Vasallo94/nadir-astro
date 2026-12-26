@@ -12,11 +12,8 @@ from typing import Any
 import httpx
 
 from nadir.feeds.cache import ttl_cached
-from nadir.feeds.errors import (
-    FeedParseError,
-    FeedRateLimitedError,
-    FeedUnavailableError,
-)
+from nadir.feeds.errors import FeedParseError
+from nadir.feeds.http import finite_number, get_json
 
 _BASE_URL = "https://api.open-meteo.com/v1/elevation"
 _TIMEOUT_SECONDS = 10.0
@@ -40,26 +37,10 @@ async def get_elevation(
     owned = client is None
     c = client or httpx.AsyncClient(timeout=_TIMEOUT_SECONDS)
     try:
-        try:
-            response = await c.get(
-                _BASE_URL,
-                params={"latitude": latitude, "longitude": longitude},
-            )
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Open-Meteo unreachable: {exc}"
-            ) from exc
-
-        if response.status_code == 429:
-            raise FeedRateLimitedError("Open-Meteo rate-limited")
-        try:
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Open-Meteo returned {response.status_code}"
-            ) from exc
-
-        payload = response.json()
+        payload = await get_json(
+            c, "Open-Meteo", _BASE_URL,
+            params=httpx.QueryParams(latitude=latitude, longitude=longitude),
+        )
     finally:
         if owned:
             await c.aclose()
@@ -77,9 +58,4 @@ def _parse(payload: Any) -> float:
         raise FeedParseError(
             "Open-Meteo payload missing non-empty 'elevation' array"
         )
-    try:
-        return float(elevation[0])
-    except (ValueError, TypeError) as exc:
-        raise FeedParseError(
-            f"Open-Meteo elevation[0] is not a float: {exc}"
-        ) from exc
+    return finite_number(elevation[0])

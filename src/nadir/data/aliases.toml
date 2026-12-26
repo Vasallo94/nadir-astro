@@ -10,6 +10,7 @@
 # ---------------------------------------------------------------------------
 
 [andromeda]
+synonyms = ["Galaxia de Andrómeda", "Andrómeda"]
 display_name = "Andromeda Galaxy"
 members = ["NGC 224"]
 
@@ -29,9 +30,121 @@ members = ["NGC 5194"]
 display_name = "Ring Nebula"
 members = ["NGC 6720"]
 
+[horsehead]
+display_name = "Horsehead Nebula"
+synonyms = ["Cabeza de Caballo", "Nebulosa Cabeza de Caballo", "Barnard 33", "Barnard33"]
+members = ["B 33"]
+
+[rosette_cluster]
+display_name = "Rosette Cluster"
+synonyms = ["Cúmulo de la Roseta"]
+members = ["NGC 2244"]
+
+[rosette]
+display_name = "Rosette Nebula"
+synonyms = ["Roseta", "Nebulosa de la Roseta"]
+members = ["NGC 2237"]
+
+[california]
+display_name = "California Nebula"
+synonyms = ["Nebulosa California", "Nebulosa de California"]
+members = ["NGC 1499"]
+
+[flame]
+display_name = "Flame Nebula"
+synonyms = ["Nebulosa de la Llama"]
+members = ["NGC 2024"]
+
+[christmas_tree]
+display_name = "Christmas Tree Cluster"
+synonyms = ["Árbol de Navidad", "Cúmulo Árbol de Navidad"]
+members = ["NGC 2264"]
+
+[pleiades]
+display_name = "Pleiades"
+synonyms = ["Pléyades", "Las Pléyades"]
+members = ["M 45"]
+
+[orion_nebula]
+display_name = "Orion Nebula"
+synonyms = ["Nebulosa de Orión"]
+members = ["NGC 1976"]
+
 [eagle_nebula]
 display_name = "Eagle Nebula"
 members = ["NGC 6611"]
+
+# Southern sky
+
+[carina]
+display_name = "Carina Nebula"
+synonyms = ["Nebulosa de Carina", "Eta Carinae Nebula", "Nebulosa de Eta Carinae"]
+members = ["NGC 3372"]
+
+[tarantula]
+display_name = "Tarantula Nebula"
+synonyms = ["Nebulosa de la Tarántula", "30 Doradus", "30 Dor"]
+members = ["NGC 2070"]
+
+[large_magellanic_cloud]
+display_name = "Large Magellanic Cloud"
+synonyms = ["LMC", "Gran Nube de Magallanes"]
+members = ["ESO 056-115"]
+
+[small_magellanic_cloud]
+display_name = "Small Magellanic Cloud"
+synonyms = ["SMC", "Pequeña Nube de Magallanes"]
+members = ["NGC 292"]
+
+[omega_centauri]
+display_name = "Omega Centauri"
+synonyms = ["Omega Cen"]
+members = ["NGC 5139"]
+
+[47_tucanae]
+display_name = "47 Tucanae"
+synonyms = ["47 Tuc"]
+members = ["NGC 104"]
+
+[centaurus_a]
+display_name = "Centaurus A"
+synonyms = ["Centauro A"]
+members = ["NGC 5128"]
+
+[jewel_box]
+display_name = "Jewel Box Cluster"
+synonyms = ["Joyero", "Cúmulo del Joyero", "Kappa Crucis Cluster"]
+members = ["NGC 4755"]
+
+[southern_pleiades]
+display_name = "Southern Pleiades"
+synonyms = ["Pléyades del Sur", "Theta Carinae Cluster"]
+members = ["IC 2602"]
+
+[wishing_well]
+display_name = "Wishing Well Cluster"
+synonyms = ["Cúmulo del Pozo de los Deseos"]
+members = ["NGC 3532"]
+
+[southern_ring]
+display_name = "Southern Ring Nebula"
+synonyms = ["Nebulosa del Anillo del Sur", "Eight-Burst Nebula"]
+members = ["NGC 3132"]
+
+[sculptor_galaxy]
+display_name = "Sculptor Galaxy"
+synonyms = ["Galaxia del Escultor", "Silver Coin Galaxy"]
+members = ["NGC 253"]
+
+[pencil_nebula]
+display_name = "Pencil Nebula"
+synonyms = ["Nebulosa del Lápiz"]
+members = ["NGC 2736"]
+
+[running_chicken]
+display_name = "Running Chicken Nebula"
+synonyms = ["Lambda Centauri Nebula"]
+members = ["IC 2944"]
 
 # ---------------------------------------------------------------------------
 # Group folk names (multi-member)

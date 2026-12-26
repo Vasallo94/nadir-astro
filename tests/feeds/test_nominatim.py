@@ -110,3 +110,10 @@ class TestGeocodeCaching:
         first = await geocode("Mahón")
         second = await geocode("Mahón")
         assert first is second
+
+
+@pytest.mark.parametrize("name", [None, " ", 123])
+async def test_invalid_place_name(httpx_mock: HTTPXMock, name: object) -> None:
+    httpx_mock.add_response(json=[{"display_name": name, "lat": "41", "lon": "0"}])
+    with pytest.raises(FeedParseError):
+        await geocode("Test")

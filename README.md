@@ -1,6 +1,6 @@
 # Nadir
 
-<!-- mcp-name: io.github.vasallo94/nadir-astro -->
+<!-- mcp-name: io.github.Vasallo94/nadir-astro -->
 
 [English](#nadir-english)
 
@@ -11,7 +11,7 @@ Nadir calcula posiciones, encuadres, actividad solar y planes de observación.
 El perfil de lugares y equipos es opcional.
 
 > En consolidación antes de la versión 0.1. Consulta los
-> [criterios de validación](docs/design/2026-12-13-consolidacion.md).
+> [criterios de validación](https://github.com/Vasallo94/nadir-astro/blob/main/docs/design/2026-12-13-consolidacion.md).
 
 ## Qué hace hoy
 
@@ -51,10 +51,10 @@ configurar un servidor.
 Esta compilación de prueba no está notarizada por Apple. El cliente o macOS
 pueden rechazarla. Si ocurre, conserva las protecciones del sistema y usa
 una de las alternativas siguientes. Instala solo una variante por cliente.
-Consulta [los límites y las pruebas de distribución](docs/distribution.md)
+Consulta [los límites y las pruebas de distribución](https://github.com/Vasallo94/nadir-astro/blob/main/docs/distribution.md)
 y [qué datos salen del equipo](#privacidad-y-servicios-externos).
 
-La [compilación automática](docs/distribution.md#compilación-automática-con-pyinstaller)
+La [compilación automática](https://github.com/Vasallo94/nadir-astro/blob/main/docs/distribution.md#compilación-automática-con-pyinstaller)
 está preparada para Windows x64, Linux x86-64 y Mac Intel. La disponibilidad
 de cada extensión depende de que su trabajo de GitHub Actions termine con éxito.
 
@@ -77,18 +77,17 @@ del paquete de abajo. Evita registrar ambos métodos en el mismo cliente.
 Para quitar la extensión, desactívala y elimínala desde el cliente.
 El perfil de Nadir se guarda por separado.
 
-La extensión está en pruebas. La [ficha de distribución](docs/distribution.md)
+La extensión está en pruebas. La [ficha de distribución](https://github.com/Vasallo94/nadir-astro/blob/main/docs/distribution.md)
 describe la preparación para catálogos y las verificaciones pendientes.
 
 ### Paquete Python
 
-Si ya tienes el archivo `.whl` de Nadir, abre la carpeta de descarga y usa
-[`uv`](https://github.com/astral-sh/uv) con Python 3.12. Sustituye el nombre
-del archivo si cambia la versión. La primera instalación necesita acceso a
-las dependencias.
+Instala Nadir desde [PyPI](https://pypi.org/project/nadir-astro/) con
+[`uv`](https://github.com/astral-sh/uv) y Python 3.12. La primera instalación
+necesita internet.
 
 ```bash
-uv tool install --python 3.12 ./nadir_astro-0.0.1-py3-none-any.whl
+uv tool install --python 3.12 nadir-astro
 nadir-mcp --check
 nadir mcp-config
 ```
@@ -141,7 +140,7 @@ necesita una dirección accesible desde su red. El repositorio incluye un
 [Dockerfile](Dockerfile) para alojar el servicio. No hay un servidor público
 incluido. El contenedor acepta la variable `PORT` y escucha en todas sus
 interfaces. **El contenedor exige OAuth incluso si publicas el puerto solo
-en loopback.** Sustituye los valores de [la plantilla](deploy/oauth.env.example)
+en loopback.** Sustituye los valores de [la plantilla](https://github.com/Vasallo94/nadir-astro/blob/main/deploy/oauth.env.example)
 por los del proveedor de identidad y guárdalos en `.env.local`.
 
 ```bash
@@ -151,7 +150,7 @@ docker run --rm --env-file .env.local -p 127.0.0.1:8000:8000 nadir-mcp
 ```
 
 Nadir valida tokens de acceso de un proveedor externo. La
-[guía de despliegue](deploy/README.md) explica el registro del cliente,
+[guía de despliegue](https://github.com/Vasallo94/nadir-astro/blob/main/deploy/README.md) explica el registro del cliente,
 la audiencia, los permisos y la pasarela HTTPS. El operador del servidor
 recibe las coordenadas y el equipo que envíes. Para clientes que acepten
 JSON HTTP usa `nadir mcp-config --remote https://nadir.example.org` con
@@ -372,7 +371,7 @@ geometría del cielo y prescinde del equipo y de la meteorología.
 
 Prueba «Cabeza de Caballo», «Cúmulo de la Roseta» o «Pléyades». Si falta el
 diámetro angular, `target_fits_in_frame` vale `null` y el SVG solo marca la
-posición. Consulta las [referencias del catálogo](src/nadir/data/opennc/README.md).
+posición. Consulta las [referencias del catálogo](https://github.com/Vasallo94/nadir-astro/blob/main/src/nadir/data/opennc/README.md).
 
 ### ¿Cabe si giro la cámara?
 
@@ -450,8 +449,8 @@ uv run mypy src tests
   └───────────────────────┘
 ```
 
-Decisiones documentadas en [`docs/adr/`](docs/adr/) (5 ADRs). Specs por sprint
-en [`docs/superpowers/specs/`](docs/superpowers/specs/).
+Decisiones documentadas en [`docs/adr/`](https://github.com/Vasallo94/nadir-astro/tree/main/docs/adr/) (5 ADRs). Specs por sprint
+en [`docs/superpowers/specs/`](https://github.com/Vasallo94/nadir-astro/tree/main/docs/superpowers/specs/).
 
 ## Roadmap
 
@@ -469,7 +468,7 @@ Cerrado:
 - **Eclipse 2026** — circunstancias locales, contactos, visibilidad geométrica,
   comparación de sitios y avisos de horizonte/precisión.
 
-Prioridad actual: [consolidación](docs/design/2026-12-13-consolidacion.md).
+Prioridad actual: [consolidación](https://github.com/Vasallo94/nadir-astro/blob/main/docs/design/2026-12-13-consolidacion.md).
 
 Propuestas posteriores, pendientes de revisión:
 - **Sprint 6** — restricciones cualitativas del sitio: contaminación por
@@ -488,7 +487,7 @@ Futuro estructurado:
 - **Exporters** — Markdown/CSV/ASIAIR-friendly para bitácoras y secuencias.
 
 Detalle del criterio de producto:
-[`docs/design/2026-06-11-observing-reality-roadmap.md`](docs/design/2026-06-11-observing-reality-roadmap.md).
+[`docs/design/2026-06-11-observing-reality-roadmap.md`](https://github.com/Vasallo94/nadir-astro/blob/main/docs/design/2026-06-11-observing-reality-roadmap.md).
 
 ## Convenciones para contribuir
 
@@ -501,9 +500,9 @@ Pydantic `frozen=True, extra="forbid"`, `nadir.core` debe seguir puro.
 
 Nadir incluye el catálogo [OpenNGC](https://github.com/mattiaverga/OpenNGC)
 de Mattia Verga (~14k entradas), bajo licencia **CC BY-SA 4.0**.
-Texto completo en [`src/nadir/data/LICENSE-OPENNGC.txt`](src/nadir/data/LICENSE-OPENNGC.txt).
+Texto completo en [`src/nadir/data/LICENSE-OPENNGC.txt`](https://github.com/Vasallo94/nadir-astro/blob/main/src/nadir/data/LICENSE-OPENNGC.txt).
 Índice de todas las dependencias y sus licencias en
-[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+[`THIRD_PARTY_LICENSES.md`](https://github.com/Vasallo94/nadir-astro/blob/main/THIRD_PARTY_LICENSES.md).
 
 ## Licencia
 
@@ -531,7 +530,7 @@ This test build has not been notarized by Apple. The client or OS may block
 it. Keep system protections enabled and use an alternative below if needed.
 Choose one variant per client and review [data flows](#interpreting-results-and-privacy).
 
-The [Native MCPB workflow](.github/workflows/native.yml) targets Windows x64,
+The [Native MCPB workflow](https://github.com/Vasallo94/nadir-astro/blob/main/.github/workflows/native.yml) targets Windows x64,
 Linux x86-64 and Intel Macs. Each successful job retains its bundle, checksum
 and test report as a temporary Actions artifact.
 
@@ -551,12 +550,12 @@ profile separately. This build has not been approved by any marketplace.
 
 ### Python package
 
-With a downloaded wheel and [uv](https://github.com/astral-sh/uv), run
-the following from the download directory, adjusting the filename as needed.
-The first install downloads dependencies. There is no need to clone the repository.
+Install Nadir from [PyPI](https://pypi.org/project/nadir-astro/) with
+[uv](https://github.com/astral-sh/uv). The first install needs internet access.
+There is no need to clone the repository.
 
 ```bash
-uv tool install --python 3.12 ./nadir_astro-0.0.1-py3-none-any.whl
+uv tool install --python 3.12 nadir-astro
 nadir-mcp --check
 nadir mcp-config
 ```
@@ -586,7 +585,7 @@ HTTPS endpoint. Check transport and authentication support in your specific
 Claude, ChatGPT or Google client. Vendor applications have not been tested.
 The [Dockerfile](Dockerfile) accepts `PORT` and binds all container interfaces.
 The container requires OAuth. Configure an external authorization server
-using the [deployment guide](deploy/README.md) and [template](deploy/oauth.env.example).
+using the [deployment guide](https://github.com/Vasallo94/nadir-astro/blob/main/deploy/README.md) and [template](https://github.com/Vasallo94/nadir-astro/blob/main/deploy/oauth.env.example).
 Run `docker build -t nadir-mcp .` then
 `docker run --rm --env-file .env.local nadir-mcp --check` to check configuration.
 Keep the container behind HTTPS. The host sees your coordinates and equipment.
@@ -625,7 +624,7 @@ complete curve. For dark-sky targets, `nadir_rank_targets` excludes objects
 with no observable minutes. Try “Horsehead Nebula”, “Rosette Cluster” or
 “Pleiades”. A missing angular diameter gives a null `target_fits_in_frame`.
 The SVG marker then indicates position only. See the
-[catalog references](src/nadir/data/opennc/README.md).
+[catalog references](https://github.com/Vasallo94/nadir-astro/blob/main/src/nadir/data/opennc/README.md).
 
 Use `preferences.session_style="showpiece"` for highlights from both
 hemispheres. The observing site determines visibility for the same calendar

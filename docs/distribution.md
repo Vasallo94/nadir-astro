@@ -57,7 +57,9 @@ Los índices para instalar desde GitHub son `.claude-plugin/marketplace.json`
 un `uv.lock` que apunte a Nadir en PyPI, donde aún no está publicado. Al publicar:
 
 1. Sube la misma versión en el paquete y en los tres manifiestos del plugin.
-2. Publica en PyPI y ejecuta `uv lock --no-config` dentro de la carpeta del plugin.
+2. Sube la etiqueta `vX.Y.Z`. [publish.yml](../.github/workflows/publish.yml)
+   prueba, compila y publica en PyPI sin guardar ningún token. Después ejecuta
+   `uv lock --no-config` dentro de la carpeta del plugin.
 3. Comprueba que todas las dependencias del lock tienen wheel. Claude no admite otras.
 4. Valida con `claude plugin validate plugins/nadir-astro --profile directory`
    y `agy plugin validate plugins/nadir-astro`.

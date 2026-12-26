@@ -57,8 +57,9 @@ nadir-mcp = "nadir.mcp.server:main"
 nadir-astro = "nadir.mcp.server:main"
 
 [project.urls]
-Homepage = "https://nadir.space"
 Repository = "https://github.com/Vasallo94/nadir-astro"
+Issues = "https://github.com/Vasallo94/nadir-astro/issues"
+Changelog = "https://github.com/Vasallo94/nadir-astro/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["uv_build>=0.12.4,<0.13"]

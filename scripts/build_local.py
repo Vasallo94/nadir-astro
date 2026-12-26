@@ -20,7 +20,7 @@ from nadir import __version__
 from nadir.mcp.server import mcp
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY_NAME = "io.github.vasallo94/nadir-astro"
+REGISTRY_NAME = "io.github.Vasallo94/nadir-astro"
 ENTRY = "src/nadir/mcp/server.py"
 DATA = {
     "nadir/data/aliases.toml", "nadir/data/featured.toml", "nadir/data/LICENSE-OPENNGC.txt",

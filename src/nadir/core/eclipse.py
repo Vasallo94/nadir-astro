@@ -261,19 +261,25 @@ def _no_eclipse(location: Location, peak: _Peak) -> EclipseCircumstances:
     )
 
 
+# Heuristic: above this, buildings and haze rarely decide between sites.
+_COMFORTABLE_SUN_ALTITUDE_DEG = 20.0
+
+
 def rank_sites(sites: list[Location], date: datetime) -> list[SiteRanking]:
     """Score candidate sites for one eclipse, best first.
 
     Visible sites always outrank geometric eclipses below the horizon. Central
-    phases outrank partial eclipses; among central sites, solar altitude at
-    maximum wins before duration because this event occurs close to sunset.
+    phases outrank partial eclipses. A Sun below ``_COMFORTABLE_SUN_ALTITUDE_DEG``
+    at maximum counts against a site; above it, duration and then coverage decide.
     """
     computed = [compute_eclipse_circumstances(site, date) for site in sites]
     computed.sort(
         key=lambda c: (
             c.is_visible,
             c.is_total or c.is_annular,
-            c.maximum.sun_altitude_deg if c.is_visible else -90.0,
+            min(c.maximum.sun_altitude_deg, _COMFORTABLE_SUN_ALTITUDE_DEG)
+            if c.is_visible
+            else -90.0,
             c.central_duration_s or 0.0,
             c.obscuration if c.is_visible else 0.0,
         ),

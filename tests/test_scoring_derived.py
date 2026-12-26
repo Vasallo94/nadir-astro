@@ -173,22 +173,7 @@ def test_derive_metrics_returns_frozen_model(mini_opennc: Iterator[None]) -> Non
 
 def test_derive_metrics_none_magnitude(mini_opennc: Iterator[None]) -> None:
     """Targets without a magnitude yield None SB and floor aperture."""
-    # Find an entry without magnitude_v — look for one in the mini catalog
-    from nadir.data.opennc.loader import load_opennc
-
-    entries = load_opennc()
-    no_mag = next(
-        (
-            e
-            for e in entries.values()
-            if e.magnitude_v is None and e.angular_size_major_arcmin is not None
-        ),
-        None,
-    )
-    if no_mag is None:
-        pytest.skip("No entry without magnitude_v in mini catalog")
-
-    target = target_from_opennc(no_mag.canonical_id)
+    target = target_from_opennc("NGC 224").model_copy(update={"magnitude_v": None})
     metrics = derive_metrics(target)
     assert metrics.surface_brightness_mag_arcsec2 is None
     assert metrics.moonlight_sensitivity == 0.6

@@ -97,3 +97,10 @@ class TestGetElevationCaching:
         first = await get_elevation(39.8896, 4.2658)
         second = await get_elevation(39.8896, 4.2658)
         assert first == second
+
+
+@pytest.mark.parametrize("bad", ["NaN", "inf", 10**400, True])
+async def test_invalid_elevation(httpx_mock: HTTPXMock, bad: object) -> None:
+    httpx_mock.add_response(json={"elevation": [bad]})
+    with pytest.raises(FeedParseError):
+        await get_elevation(40, 0)

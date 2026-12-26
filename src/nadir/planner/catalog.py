@@ -23,43 +23,32 @@ from nadir.planner.schemas import SessionPreferences, TimeWindow
 # ---------------------------------------------------------------------------
 
 
-def _current_season(location: Location, window: TimeWindow) -> SeasonName:
-    """Derive the observing season from hemisphere and window month.
+def _catalog_season(window: TimeWindow) -> SeasonName:
+    """Map the month to the catalog's northern calendar labels at all latitudes.
 
-    Northern hemisphere (latitude ≥ 0):
-        spring  → March / April / May
-        summer  → June / July / August
-        autumn  → September / October / November
-        winter  → December / January / February
-
-    Southern hemisphere: spring↔autumn, summer↔winter swapped.
+    The evening right ascension does not shift by 12 hours across the equator.
+    Declination and the actual alt/az track determine local visibility.
     """
     month = window.start.month
     if month in (3, 4, 5):
-        northern: SeasonName = "spring"
-    elif month in (6, 7, 8):
-        northern = "summer"
-    elif month in (9, 10, 11):
-        northern = "autumn"
-    else:
-        northern = "winter"
-
-    if location.latitude >= 0:
-        return northern
-
-    # Southern hemisphere — invert spring/autumn and summer/winter.
-    _invert: dict[SeasonName, SeasonName] = {
-        "spring": "autumn",
-        "autumn": "spring",
-        "summer": "winter",
-        "winter": "summer",
-    }
-    return _invert[northern]
+        return "spring"
+    if month in (6, 7, 8):
+        return "summer"
+    if month in (9, 10, 11):
+        return "autumn"
+    return "winter"
 
 
 # ---------------------------------------------------------------------------
 # Core candidate generator
 # ---------------------------------------------------------------------------
+
+
+def _magnitude_limit(preferences: SessionPreferences, equipment: Equipment) -> float:
+    """The visual aperture heuristic cannot bound photographic integration."""
+    if preferences.mode == "imaging":
+        return math.inf
+    return 5.0 + 5.0 * math.log10(equipment.aperture_mm)
 
 
 def _candidate_targets(
@@ -79,7 +68,7 @@ def _candidate_targets(
     max_dec = location.latitude + 90.0 - preferences.min_altitude_deg
 
     # 2. Magnitude limit: empirical formula gives reasonable DSO reach
-    mag_limit = 2.0 + 5.0 * math.log10(equipment.aperture_mm) + 3.0
+    mag_limit = _magnitude_limit(preferences, equipment)
 
     # 3. Subtype filter
     subtypes = set(preferences.target_classes) if preferences.target_classes else None
@@ -114,7 +103,7 @@ def _candidates_for_session_style(
 ) -> Iterable[DeepSkyTarget]:
     """Select candidate targets based on session style.
 
-    * ``showpiece`` → iterate over seasonal featured list (~15-20 IDs).
+    * ``showpiece`` → iterate over seasonal featured list (both hemispheres).
     * All other styles → full pre-filter via :func:`_candidate_targets`.
 
     Targets that fail the declination or magnitude pre-filters are silently
@@ -122,11 +111,11 @@ def _candidates_for_session_style(
     might not be reachable from this location).
     """
     if preferences.session_style == "showpiece":
-        season = _current_season(location, window)
+        season = _catalog_season(window)
         canonical_ids = featured_for_season(season)
         min_dec = location.latitude - 90.0 + preferences.min_altitude_deg
         max_dec = location.latitude + 90.0 - preferences.min_altitude_deg
-        mag_limit = 2.0 + 5.0 * math.log10(equipment.aperture_mm) + 3.0
+        mag_limit = _magnitude_limit(preferences, equipment)
         subtypes = set(preferences.target_classes) if preferences.target_classes else None
         catalog = load_opennc()
         for cid in canonical_ids:

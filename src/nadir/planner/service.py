@@ -21,12 +21,14 @@ from nadir.planner.schemas import (
 from nadir.planner.scoring import rank_targets as _rank_targets
 
 
-async def get_night_overview(location: Location, window: TimeWindow) -> NightOverview:
+async def get_night_overview(
+    location: Location, window: TimeWindow, *, include_hourly: bool = False,
+) -> NightOverview:
     """Fetch forecast data and summarize an observing window."""
     forecast_task = asyncio.create_task(_safe_get_forecast(location, window))
     grid = build_observation_grid(location, window)
     forecast = await forecast_task
-    return compute_night_overview(location, window, grid, forecast)
+    return compute_night_overview(location, window, grid, forecast, include_hourly=include_hourly)
 
 
 async def get_ranked_targets(
@@ -56,6 +58,7 @@ async def build_session_plan(request: SessionRequest) -> SessionPlan:
         ranked.overview,
         request.equipment,
         request.preferences,
+        excluded_unobservable=ranked.excluded_unobservable,
     )
 
 

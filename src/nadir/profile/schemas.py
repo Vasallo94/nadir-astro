@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from nadir.core.horizon import HorizonProfile
+
 _BARREL_SIZES_MM: frozenset[float] = frozenset({24.5, 31.75, 50.8, 76.2})
 
 TelescopeOpticalDesign = Literal[
@@ -81,6 +83,7 @@ class LocationEntry(BaseModel):
     bortle: int | None = Field(default=None, ge=1, le=9)
     sqm_mag_arcsec2: float | None = Field(default=None, ge=14, le=23)
     horizon_obstruction_deg: float | None = Field(default=None, ge=0, le=90)
+    horizon_profile: HorizonProfile | None = None
     timezone: str | None = None
     notes: str | None = None
     created_at: AwareDatetime

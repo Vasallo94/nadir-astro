@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!THIRD_PARTY_LICENSES.md
+!src/
+!src/nadir/
+!src/nadir/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.fits
+**/*.fit
+**/*.fts

@@ -8,6 +8,7 @@ Layout coordinates are computed in arcminutes of sky and projected onto a
 
 from __future__ import annotations
 
+from datetime import UTC
 from html import escape
 
 from nadir.core.framing.schemas import FrameDescription, FrameGroupDescription
@@ -87,7 +88,7 @@ def _render_solar(frame: FrameDescription) -> str:
     location = frame.location
     title = (
         f"Sun from {escape(location.name, quote=False)} at "
-        f"{pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
+        f"{pos.observed_at.astimezone(UTC).strftime('%Y-%m-%d %H:%M')} UTC"
     )
     fov_label = (
         f"FOV: {frame.fov_width_deg:.3f} x {frame.fov_height_deg:.3f} deg"
@@ -182,7 +183,8 @@ def _render_solar(frame: FrameDescription) -> str:
 
 
 def _render_dso_ellipse(
-    target: DeepSkyTarget, cx: float, cy: float, px_per_arcmin: float
+    target: DeepSkyTarget, cx: float, cy: float, px_per_arcmin: float,
+    *, angle_deg: float | None = None,
 ) -> str:
     """Return an ``<ellipse>`` SVG element for a single DSO.
 
@@ -207,9 +209,10 @@ def _render_dso_ellipse(
         rx = ry = 5.0  # tiny placeholder when no size is catalogued
 
     color = _DSO_COLOR_BY_SUBTYPE.get(target.subtype, _DSO_COLOR_BY_SUBTYPE["other"])
+    angle = angle_deg if angle_deg is not None else target.position_angle_deg
     rotate_attr = (
-        f' transform="rotate({target.position_angle_deg:.2f}, {cx:.2f}, {cy:.2f})"'
-        if target.position_angle_deg is not None
+        f' transform="rotate({angle:.2f}, {cx:.2f}, {cy:.2f})"'
+        if angle is not None
         else ""
     )
     return (
@@ -237,7 +240,11 @@ def _render_dso(frame: FrameDescription) -> str:
     fov_x = _CENTER - fov_w_px / 2.0
     fov_y = _CENTER - fov_h_px / 2.0
 
-    ellipse_line = _render_dso_ellipse(target, _CENTER, _CENTER, px_per_arcmin)
+    rotation = frame.rotation_fit
+    angle = rotation.angle_to_width_deg if rotation else None
+    ellipse_line = _render_dso_ellipse(
+        target, _CENTER, _CENTER, px_per_arcmin, angle_deg=angle
+    )
 
     pos = frame.target_position
     location = frame.location
@@ -245,13 +252,15 @@ def _render_dso(frame: FrameDescription) -> str:
     name_escaped = escape(target.name, quote=False)
     cid_escaped = escape(target.canonical_id, quote=False)
     subtype_label = target.subtype.replace("_", " ")
+    if target.angular_size_major_arcmin is None:
+        subtype_label += " (size unknown)"
     mag_label = (
         f"Mag: {target.magnitude_v:.1f}" if target.magnitude_v is not None else "Mag: N/A"
     )
     title = (
         f"{name_escaped} ({cid_escaped}) from "
         f"{escape(location.name, quote=False)} at "
-        f"{pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
+        f"{pos.observed_at.astimezone(UTC).strftime('%Y-%m-%d %H:%M')} UTC"
     )
     fov_label = f"FOV: {frame.fov_width_deg:.3f} x {frame.fov_height_deg:.3f} deg"
     scale_label = f"Scale: {frame.image_scale_arcsec_per_px:.3f} arcsec/px"
@@ -321,6 +330,14 @@ def _render_dso(frame: FrameDescription) -> str:
         f' text-anchor="middle">S</text>\n'
     )
     line_w = f'  <text x="14" y="{cy_e}" fill="{tc}" {fs14}>W</text>\n'
+    if rotation and angle is not None:
+        pa = rotation.sensor_width_pa_deg
+        label = "unknown" if pa is None else f"{pa:.2f} deg E of N"
+        line_n = (
+            f'  <text x="20" y="90" fill="{tc}" {fs14}>'
+            f'Best relative angle {angle:.2f} deg | Sensor width PA {label}</text>\n'
+        )
+        line_e = line_s = line_w = ""
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
@@ -438,7 +455,7 @@ def _render_group(frame: FrameGroupDescription) -> str:
     title = (
         f"{group_name_escaped} from "
         f"{escape(location.name, quote=False)} at "
-        f"{centroid_pos.observed_at.strftime('%Y-%m-%d %H:%M')} UTC"
+        f"{centroid_pos.observed_at.astimezone(UTC).strftime('%Y-%m-%d %H:%M')} UTC"
     )
     members_label = f"Members: {member_ids}"
     fov_label = f"FOV: {frame.fov_width_deg:.3f} x {frame.fov_height_deg:.3f} deg"

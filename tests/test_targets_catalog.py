@@ -146,3 +146,18 @@ class TestPickDisplayName:
         """'M ' prefix with non-digit after space is not treated as Messier."""
         result = _pick_display_name("NGC 1", ("M Nope",))
         assert result == "M Nope"  # falls through to first-alias fallback
+
+
+@pytest.mark.parametrize(("name", "canonical"), [
+    ("Horsehead Nebula", "B 33"), ("Cabeza de Caballo", "B 33"),
+    ("B33", "B 33"), ("Barnard 33", "B 33"), ("IC434", "IC 434"),
+    ("NGC2244", "NGC 2244"), ("Rosette Cluster", "NGC 2244"),
+    ("Nebulosa de la Roseta", "NGC 2237"), ("Rosette Nebula", "NGC 2237"),
+    ("California Nebula", "NGC 1499"), ("Flame Nebula", "NGC 2024"),
+    ("Christmas Tree Cluster", "NGC 2264"), ("Pleyades", "M 45"),
+    ("Nebulosa de Orión", "NGC 1976"), ("Galaxia de Andromeda", "NGC 224"),
+])
+def test_bundled_names(name: str, canonical: str) -> None:
+    target = resolve_target(name)
+    assert isinstance(target, DeepSkyTarget)
+    assert target.canonical_id == canonical

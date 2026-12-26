@@ -2,24 +2,22 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 
 from nadir.core.weather.schemas import ForecastWindow, WeatherPoint
 from nadir.feeds.cache import ttl_cached
-from nadir.feeds.errors import (
-    FeedParseError,
-    FeedRateLimitedError,
-    FeedUnavailableError,
-)
+from nadir.feeds.errors import FeedParseError
+from nadir.feeds.http import finite_number, get_json
 
 _BASE_URL = "https://api.open-meteo.com/v1/forecast"
 _TIMEOUT_SECONDS = 10.0
 _CACHE_SECONDS = 1800.0
 _HOURLY_FIELDS = (
-    "temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m"
+    "temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,"
+    "dew_point_2m,wind_speed_250hPa"
 )
 
 
@@ -35,7 +33,7 @@ async def get_hourly_forecast(
     """Return hourly forecast points for a UTC window at a given site.
 
     The upstream request fetches whole UTC dates from Open-Meteo and then
-    filters the response to the requested half-open window ``[start, end]``.
+    keeps hourly bins overlapping the half-open window ``[start, end)``.
     """
     start_utc = _to_utc(start)
     end_utc = _to_utc(end)
@@ -45,32 +43,14 @@ async def get_hourly_forecast(
     owned = client is None
     c = client or httpx.AsyncClient(timeout=_TIMEOUT_SECONDS)
     try:
-        try:
-            response = await c.get(
-                _BASE_URL,
-                params={
-                    "latitude": latitude,
-                    "longitude": longitude,
-                    "hourly": _HOURLY_FIELDS,
-                    "timezone": "UTC",
-                    "start_date": start_utc.date().isoformat(),
-                    "end_date": end_utc.date().isoformat(),
-                },
-            )
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Open-Meteo forecast unreachable: {exc}"
-            ) from exc
-
-        if response.status_code == 429:
-            raise FeedRateLimitedError("Open-Meteo forecast rate-limited")
-        try:
-            response.raise_for_status()
-        except httpx.HTTPError as exc:
-            raise FeedUnavailableError(
-                f"Open-Meteo forecast returned {response.status_code}"
-            ) from exc
-        payload = response.json()
+        payload = await get_json(
+            c, "Open-Meteo forecast", _BASE_URL,
+            params=httpx.QueryParams(
+                latitude=latitude, longitude=longitude, hourly=_HOURLY_FIELDS,
+                timezone="UTC", start_date=start_utc.date().isoformat(),
+                end_date=end_utc.date().isoformat(),
+            ),
+        )
     finally:
         if owned:
             await c.aclose()
@@ -110,31 +90,29 @@ def _parse(
         raise FeedParseError("Open-Meteo forecast hourly arrays must have equal length")
 
     points: list[WeatherPoint] = []
-    for time_raw, temp_raw, humidity_raw, cloud_raw, wind_raw in zip(
-        times,
-        temps,
-        humidity,
-        cloud_cover,
-        wind,
-        strict=True,
-    ):
+    for i, time_raw in enumerate(times):
         observed_at = _parse_utc_timestamp(time_raw)
-        if not (start_utc <= observed_at <= end_utc):
+        if observed_at >= end_utc or observed_at + timedelta(hours=1) <= start_utc:
             continue
+        if points and observed_at < points[-1].observed_at + timedelta(hours=1):
+            raise FeedParseError("Open-Meteo forecast hours overlap or are out of order")
         try:
+            upper_wind = _optional_value(hourly, "wind_speed_250hPa", i, len(times))
+            if upper_wind is not None and upper_wind < 0:
+                upper_wind = None
             points.append(
                 WeatherPoint(
                     observed_at=observed_at,
-                    temperature_c=float(temp_raw),
-                    relative_humidity_pct=float(humidity_raw),
-                    cloud_cover_pct=float(cloud_raw),
-                    wind_speed_kph=float(wind_raw),
+                    temperature_c=finite_number(temps[i]),
+                    relative_humidity_pct=finite_number(humidity[i]),
+                    cloud_cover_pct=finite_number(cloud_cover[i]),
+                    wind_speed_kph=finite_number(wind[i]),
+                    dew_point_c=_optional_value(hourly, "dew_point_2m", i, len(times)),
+                    wind_250hpa_kph=upper_wind,
                 )
             )
-        except (TypeError, ValueError) as exc:
-            raise FeedParseError(
-                f"Open-Meteo forecast hourly point is invalid: {exc}"
-            ) from exc
+        except (TypeError, ValueError):
+            raise FeedParseError("Open-Meteo forecast hourly point is invalid") from None
 
     if not points:
         raise FeedParseError("Open-Meteo forecast returned no points in the requested window")
@@ -149,6 +127,17 @@ def _parse(
     )
 
 
+def _optional_value(hourly: dict[str, Any], key: str, index: int, size: int) -> float | None:
+    """Keep the base forecast when a supplemental series is absent or misaligned."""
+    values = hourly.get(key)
+    if not isinstance(values, list) or len(values) != size:
+        return None
+    try:
+        return finite_number(values[index])
+    except FeedParseError:
+        return None
+
+
 def _expect_list(hourly: dict[str, Any], key: str) -> list[Any]:
     value = hourly.get(key)
     if not isinstance(value, list) or not value:
@@ -161,8 +150,8 @@ def _expect_list(hourly: dict[str, Any], key: str) -> list[Any]:
 def _parse_utc_timestamp(raw: Any) -> datetime:
     if not isinstance(raw, str):
         raise FeedParseError(f"Forecast time must be a string, got {type(raw).__name__}")
-    normalized = raw if raw.endswith("+00:00") else f"{raw}+00:00"
     try:
-        return datetime.fromisoformat(normalized).astimezone(UTC)
-    except ValueError as exc:
-        raise FeedParseError(f"Invalid forecast timestamp {raw!r}: {exc}") from exc
+        stamp = datetime.fromisoformat(raw)
+        return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
+    except ValueError:
+        raise FeedParseError("Invalid forecast timestamp") from None

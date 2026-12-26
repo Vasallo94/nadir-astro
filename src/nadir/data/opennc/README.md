@@ -20,10 +20,26 @@ To re-capture the latest upstream data:
 uv run python scripts/refresh_opennc.py
 ```
 
+## Supplemental positions
+
+[`supplement.csv`](supplement.csv) supplies two missing pointing references
+without editing the upstream snapshot. The loader prefers existing IDs.
+Coordinates are in degrees. Magnitudes and angular sizes are intentionally
+blank. Unknown sizes yield a null fit verdict and a marker in SVG output.
+
+- B 33 uses the [Hubble Horsehead field](https://science.nasa.gov/asset/hubble/the-horsehead-nebula/)
+  at 05h 40m 58.99s, −02° 27′ 29.99″. This is a pointing reference for the
+  dark cloud. IC 434 is the emission nebula behind it.
+- NGC 2244 uses the J2000 cluster position in
+  [Table 3, Oxford Academic](https://academic.oup.com/view-large/91753484)
+  at 06h 31m 55s, +04° 56′ 30″. For the extended Rosette Nebula, the
+  name lookup uses NGC 2237 as a representative catalog entry. See the
+  [NASA Rosette field](https://science.nasa.gov/image-article/apod-2024-february-14-rosette-deep-field/).
+
 ## License
 
 Data from OpenNGC is licensed under **CC BY-SA 4.0**.
-See [`src/nadir/data/LICENSE-OPENNGC.txt`](../../../../LICENSE-OPENNGC.txt)
+See [`src/nadir/data/LICENSE-OPENNGC.txt`](../LICENSE-OPENNGC.txt)
 for the full license text, and
 [`THIRD_PARTY_LICENSES.md`](../../../../THIRD_PARTY_LICENSES.md)
 for attribution.

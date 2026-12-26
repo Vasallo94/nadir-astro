@@ -73,6 +73,11 @@ class TestBuildSessionPlan:
             preferences=SessionPreferences(mode="imaging"),
         )
         plan = await planner_service.build_session_plan(request)
+        ranked = await planner_service.get_ranked_targets(
+            request.location, request.window, request.equipment, request.preferences,
+        )
+        assert ranked.excluded_unobservable > 0
+        assert plan.targets_considered == len(ranked.targets) + ranked.excluded_unobservable
         assert plan.overview.weather_summary.forecast_available is False
         assert any("astronomy-only" in note for note in plan.notes)
 

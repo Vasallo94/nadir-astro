@@ -88,8 +88,10 @@ class TestMcpFrameGroup:
             camera=NEWTON_CAMERA,
             when=REFERENCE_TIME,
             include_svg=False,
+            seeing_arcsec=3.1,
         )
         assert "svg" not in response
+        assert response["assumed_seeing_arcsec"] == 3.1
 
     async def test_unknown_alias_errors(self, mini_opennc: None) -> None:
         """An unknown folk name raises ValueError with the queried name."""

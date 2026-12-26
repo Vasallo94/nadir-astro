@@ -9,6 +9,122 @@ work block, then tighten process and release tags as the project matures.
 
 ### Added
 
+- Prepared manual and version-tagged PyInstaller builds for Windows x64,
+  Linux x86-64 and Intel Macs. Each job checks the extracted executable
+  architecture and verifies the bundle, SHA-256 file and report.
+
+- Added a standalone binary MCPB build and a relocated stdio check covering
+  discovery, catalog lookups, solar SVG, synthetic FITS calibration and
+  independent altitude and Moon separation references.
+
+- Added an experimental local MCPB build, an unpublished registry draft,
+  and a package-name stdio launcher for clients that infer the executable.
+
+- Added `nadir mcp-config` for local stdio clients and a portable read-only
+  subset over stdio or stateless Streamable HTTP at `/mcp`. The container
+  requires an external OAuth issuer and HTTPS gateway. Non-loopback HTTP
+  refuses to start without issuer, JWKS and public origin configuration.
+- Added offline installation checks via `nadir-mcp --check`, remote JSON
+  configuration, and a cross-platform wheel installation job in CI.
+
+- Single-DSO framing and observability now report the best rotation for the
+  full catalog ellipse. Imaging rankings and SVG previews use that orientation.
+  An absolute sensor width PA is reported only when known.
+- Added `nadir calibration-gaps` and `nadir_calibration_gaps` to compare local
+  raw FITS lights with darks, flats and bias by capture settings. Each
+  library has an independent per-setup target. Unknown total time stays null.
+
+### Changed
+
+- MCP clients now receive an introduction on connection: what Nadir does, solar
+  filter safety, where to start and that it can remember sites and equipment. Tool summaries
+  state eyepiece, camera, daytime and beginner limits. The missing-camera error
+  no longer suggests an eyepiece that the tool rejects.
+
+- Added 30 southern highlights. Imaging scores now favor continuous time
+  around peak altitude and bypass the visual aperture magnitude cut.
+  Visual scores account for the fraction covered by the eyepiece.
+
+- Night overviews report dew-risk windows and 250 hPa wind with coverage.
+  Use `include_hourly=true` for hourly conditions. Plans flag overlapping
+  dew risk independently of cloud cover. Missing supplemental values leave
+  the rest of the hourly forecast usable.
+- Sampling checks show the assumed FWHM in pixels and the heuristic seeing
+  range for the setup. MCP framing reports its assumed seeing explicitly.
+
+- Night overviews report low-cloud stretches, the longest continuous interval
+  and the first forecast cloud peak. Hourly values are weighted by overlap
+  with astronomical darkness. Missing hours break intervals and prevent a
+  full-night weather rating. Plan slots warn about cloud or missing coverage.
+
+- Observability, rankings and session plans respect saved or inline local
+  horizons. Directional azimuth/altitude pairs override a uniform obstruction.
+  Observability reports hidden peaks and blocked intervals separately.
+  Explicit sites take precedence over setup defaults, then profile defaults.
+
+- Corrected reversed undersampling and oversampling labels in imaging, MCP
+  and SVG output. The sampling check now explains the seeing FWHM in pixels.
+- Target observability includes the exact window end even between five-minute
+  samples and interpolates altitude crossings before counting whole minutes.
+
+- Interpolate astronomical twilight and altitude crossings before counting
+  usable time. Use the same calendar months for featured targets across
+  hemispheres and filter by local visibility. SVG timestamps labeled UTC
+  now convert offset-aware inputs to UTC.
+- Inline MCP locations accept coordinates alone. Single-object observability
+  reports return field dimensions, visual magnification and a nullable fit
+  estimate. Reports retain sky geometry with an incomplete telescope setup
+  and show the sampled peak in the input offset when unambiguous.
+
+- Split MCP registration by domain while preserving the public server imports.
+  Profile saves advertise possible overwrites and non-idempotent retries.
+  The tools still require explicit overwrite flags to replace existing entries.
+- Required feed calls expose recovery codes for empty place searches, rate
+  limits, unavailable providers and invalid data. Invalid forecast JSON now
+  falls back to astronomy-only planning. Nadir feed errors and elevation
+  warnings omit location queries and coordinates.
+
+- MCP `nadir_target_observability` returns an empty `altitude_curve` by default.
+  Pass `include_curve=true` to restore five-minute samples. Both modes return
+  `above_threshold_windows`, which include daylight.
+- `target_fits_in_frame` is nullable when angular size is missing.
+- Rankings and paginated totals exclude targets with zero observable minutes.
+  Session plans still count all candidates evaluated in `targets_considered`.
+  Altitude and duration rewards taper beyond 80 degrees and four hours.
+  The existing Moon tolerance preference now adjusts the visible Moon penalty.
+- Inline eyepieces require both `focal_mm` and `afov_deg`. Use
+  `preferences.mode="visual"` for visual plans and rankings. Mismatched
+  equipment modes are rejected. Saved eyepieces already include both fields.
+- Planning windows are normalized to UTC before validation and sampling.
+  Clients displaying local times should convert each timestamp separately.
+- Deep-sky rankings and plans return no candidates when the grid has no
+  astronomical darkness. Clear weather alone cannot qualify a daylight window.
+
+- Clients with closed rating enums must accept `unknown` for
+  `weather_summary.quality` and `overall_rating` when forecasts are unavailable.
+  Target scores then omit the weather penalty.
+- MCP tools describe inline site, equipment and preference fields. Saved slugs
+  and defaults remain available. Time windows require explicit UTC offsets.
+- Rank ties prefer longer observable time and then higher altitude.
+  Target tracks run in batches over the same observing grid.
+
+### Fixed
+
+- Resolve additional English and Spanish object names, including B 33 and
+  NGC 2244, using [supplemental positions](src/nadir/data/opennc/README.md).
+- Estimate visual field from apparent field divided by magnification after
+  telescope and optical overrides. When saved gear includes both an eyepiece
+  and a camera, use the component matching the setup mode.
+- Handle daylight saving transitions, including repeated wall-clock times.
+
+- Compare topocentric Moon and target directions in the same frame.
+  Suppress lunar penalties and proximity alerts when the Moon is down at
+  the selected time. A set Moon no longer reduces the night rating.
+- Count only intervals within the requested window. Limit recommended
+  slots to the continuous visible stretch containing the best sample.
+
+### Added
+
 - Planning-grade local solar-eclipse circumstances in `nadir.core`, including
   C1-C4, maximum, magnitude, obscuration, central duration, and Sun position.
 - `nadir eclipse` CLI command and `nadir_eclipse_circumstances` MCP tool for

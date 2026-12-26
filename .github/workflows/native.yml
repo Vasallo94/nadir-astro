@@ -1,0 +1,55 @@
+name: Native MCPB
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    # Manual runs need this file on main. Drop this trigger after merging.
+    branches: ["consolidation-0.1"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: PyInstaller · ${{ matrix.target }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: win32-x86_64
+            runner: windows-2022
+          - target: linux-x86_64
+            runner: ubuntu-22.04
+          - target: darwin-x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.12.4"
+      - name: Install locked runtime and build dependencies
+        run: |
+          uv sync --locked --no-dev --managed-python --python 3.12
+          uv pip install --no-build pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+      - name: Build and verify relocated binary over stdio
+        env:
+          UV_OFFLINE: "1"
+          NADIR_PROFILE_DIR: ${{ runner.temp }}/nadir-build-profile
+          NADIR_BUILD_ENVIRONMENT: ${{ runner.environment }}
+        run: uv run --no-sync python scripts/build_native.py pyinstaller --target ${{ matrix.target }}
+      - name: Retain verified bundle, checksum and test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: nadir-${{ matrix.target }}-pyinstaller
+          path: |
+            dist/native/*/*-${{ matrix.target }}-pyinstaller.mcpb
+            dist/native/*/*-${{ matrix.target }}-pyinstaller.mcpb.sha256
+            dist/native/*/${{ matrix.target }}-pyinstaller.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

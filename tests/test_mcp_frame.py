@@ -113,3 +113,30 @@ class TestMcpFrame:
         assert "Leo Triplet" in msg
         assert "frame_group" in msg
         assert "3" in msg  # number of members
+
+
+async def test_unknown_angular_size_has_no_fit_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NADIR_PROFILE_DIR", str(tmp_path))
+    result = await compose_frame(
+        target="Horsehead Nebula", when=datetime(2026, 12, 1, tzinfo=UTC),
+        location={"name": "Test", "latitude": 40, "longitude": 0},
+        telescope={"focal_mm": 800, "aperture_mm": 100},
+        camera={"pixel_um": 4, "sensor_width_mm": 24, "sensor_height_mm": 16},
+    )
+    assert result["target_fits_in_frame"] is None
+    assert "size unknown" in result["svg"]
+
+
+async def test_quito_local_time_has_correct_utc_label(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NADIR_PROFILE_DIR", str(tmp_path))
+    result = await compose_frame(
+        target="Pleiades", when=datetime.fromisoformat("2026-12-15T22:00:00-05:00"),
+        location={"name": "Quito", "latitude": -0.18, "longitude": -78.47},
+        telescope={"focal_mm": 135, "aperture_mm": 48.2},
+        camera={"pixel_um": 3.9, "sensor_width_mm": 23.5, "sensor_height_mm": 15.6},
+    )
+    assert "2026-12-16 03:00 UTC" in result["svg"]

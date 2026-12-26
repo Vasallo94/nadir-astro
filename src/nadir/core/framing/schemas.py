@@ -13,6 +13,7 @@ from __future__ import annotations
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from nadir.core.ephemeris.schemas import GroupPosition, TargetPosition
+from nadir.core.framing.rotation import RotationFit
 from nadir.core.imaging import SamplingResult
 from nadir.core.schemas import Equipment, Location
 
@@ -27,7 +28,10 @@ class FrameDescription(BaseModel):
     image_scale_arcsec_per_px: float = Field(gt=0)
     fov_width_deg: float = Field(gt=0)
     fov_height_deg: float = Field(gt=0)
-    target_fits_in_frame: bool
+    target_fits_in_frame: bool | None = Field(
+        description="Diameter below 90% of the short side. Null if the diameter is unknown."
+    )
+    rotation_fit: RotationFit | None = None
     sampling: SamplingResult
 
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)

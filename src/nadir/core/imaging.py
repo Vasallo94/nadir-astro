@@ -26,6 +26,15 @@ class SamplingResult(NamedTuple):
     nyquist_seeing_arcsec: float
     verdict: Verdict
 
+    @property
+    def well_sampled_seeing_range_arcsec(self) -> tuple[float, float]:
+        """Inclusive FWHM band for the existing seeing-limited heuristic."""
+        return _seeing_band(self.nyquist_seeing_arcsec)
+
+
+def _seeing_band(nyquist: float) -> tuple[float, float]:
+    return 0.7 * nyquist, 1.5 * nyquist
+
 
 def compute_image_scale(focal_mm: float, pixel_um: float) -> float:
     """Compute image scale in arcsec/pixel.
@@ -45,7 +54,7 @@ def compute_image_scale(focal_mm: float, pixel_um: float) -> float:
 
     Examples:
         >>> round(compute_image_scale(800, 9.0), 4)
-        2.3204
+        2.3205
         >>> round(compute_image_scale(4000, 9.0), 4)  # 800mm with 5x Barlow
         0.4641
     """
@@ -54,6 +63,24 @@ def compute_image_scale(focal_mm: float, pixel_um: float) -> float:
     if pixel_um <= 0:
         raise ValueError("pixel_um must be positive")
     return (206.265 * pixel_um) / focal_mm
+
+
+def equivalent_field_stop_mm(
+    effective_focal_mm: float, eyepiece_focal_mm: float, afov_deg: float
+) -> float:
+    """Approximate the field diameter for compute_fov from AFOV / magnification.
+
+    This is an equivalent focal-plane diameter, not a measured physical field stop.
+    """
+    if not all(math.isfinite(x) and x > 0 for x in (
+        effective_focal_mm, eyepiece_focal_mm, afov_deg,
+    )):
+        raise ValueError("Focal lengths and afov_deg must be finite and positive")
+    magnification = effective_focal_mm / eyepiece_focal_mm
+    true_field_deg = afov_deg / magnification
+    if true_field_deg >= 180:
+        raise ValueError("Estimated true field must be below 180 degrees")
+    return 2 * effective_focal_mm * math.tan(math.radians(true_field_deg) / 2)
 
 
 def compute_fov(
@@ -77,7 +104,7 @@ def compute_fov(
     Examples:
         >>> w, h = compute_fov(480, 23.5, 15.7)  # FF80-APO + ASI2600MC
         >>> round(w, 3), round(h, 3)
-        (2.803, 1.874)
+        (2.805, 1.874)
     """
     if focal_mm <= 0:
         raise ValueError("focal_mm must be positive")
@@ -100,8 +127,8 @@ def check_sampling(
     scale is ``2 * scale``.
 
     Tolerance bands:
-        - Expected seeing > 1.5 * Nyquist -> undersampled (losing detail)
-        - Expected seeing < 0.7 * Nyquist -> oversampled (wasting photons)
+        - Expected seeing > 1.5 * Nyquist -> oversampled
+        - Expected seeing < 0.7 * Nyquist -> undersampled
         - Otherwise -> well-sampled
 
     Args:
@@ -114,17 +141,18 @@ def check_sampling(
     Raises:
         ValueError: If arguments are non-positive.
     """
-    if scale_arcsec_per_px <= 0:
-        raise ValueError("scale_arcsec_per_px must be positive")
-    if expected_seeing_arcsec <= 0:
-        raise ValueError("expected_seeing_arcsec must be positive")
+    if not math.isfinite(scale_arcsec_per_px) or scale_arcsec_per_px <= 0:
+        raise ValueError("scale_arcsec_per_px must be finite and positive")
+    if not math.isfinite(expected_seeing_arcsec) or expected_seeing_arcsec <= 0:
+        raise ValueError("expected_seeing_arcsec must be finite and positive")
 
     nyquist = scale_arcsec_per_px * 2.0
+    lower, upper = _seeing_band(nyquist)
     verdict: Verdict
-    if expected_seeing_arcsec > nyquist * 1.5:
-        verdict = "undersampled"
-    elif expected_seeing_arcsec < nyquist * 0.7:
+    if expected_seeing_arcsec > upper:
         verdict = "oversampled"
+    elif expected_seeing_arcsec < lower:
+        verdict = "undersampled"
     else:
         verdict = "well-sampled"
 

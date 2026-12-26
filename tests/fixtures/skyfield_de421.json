@@ -1,0 +1,163 @@
+[
+  {
+    "site": {
+      "name": "Cape Town",
+      "latitude": -33.925,
+      "longitude": 18.424,
+      "elevation_m": 0
+    },
+    "start": "2026-12-15T12:00Z",
+    "target": "M 42",
+    "sun_altaz": [
+      69.788253,
+      296.639667
+    ],
+    "target_altaz": [
+      56.484603,
+      324.220608
+    ],
+    "moon_separation": 103.301108,
+    "dusk": "2026-12-15T19:37:41Z",
+    "dawn": "2026-12-16T01:45:32Z",
+    "sun_below_10": "2026-12-15T16:55:39Z",
+    "sun_above_10": "2026-12-16T04:27:34Z"
+  },
+  {
+    "site": {
+      "name": "Quito",
+      "latitude": -0.18,
+      "longitude": -78.47,
+      "elevation_m": 2850
+    },
+    "start": "2026-12-15T17:00Z",
+    "target": "M 45",
+    "sun_altaz": [
+      66.784373,
+      174.691372
+    ],
+    "target_altaz": [
+      56.234099,
+      317.898832
+    ],
+    "moon_separation": 78.687365,
+    "dusk": "2026-12-16T00:28:13Z",
+    "dawn": "2026-12-16T09:50:28Z",
+    "sun_below_10": "2026-12-15T22:25:55Z",
+    "sun_above_10": "2026-12-16T11:52:47Z"
+  },
+  {
+    "site": {
+      "name": "Madrid",
+      "latitude": 40.4168,
+      "longitude": -3.7038,
+      "elevation_m": 667
+    },
+    "start": "2026-10-15T13:00Z",
+    "target": "M 31",
+    "sun_altaz": [
+      39.058623,
+      199.04941
+    ],
+    "target_altaz": [
+      71.291999,
+      281.210503
+    ],
+    "moon_separation": 121.333489,
+    "dusk": "2026-10-15T19:05:31Z",
+    "dawn": "2026-10-16T04:55:58Z",
+    "sun_below_10": "2026-10-15T16:35:54Z",
+    "sun_above_10": "2026-10-16T07:25:58Z"
+  },
+  {
+    "site": {
+      "name": "Sydney",
+      "latitude": -33.8688,
+      "longitude": 151.2093,
+      "elevation_m": 10
+    },
+    "start": "2026-06-15T02:00Z",
+    "target": "NGC 5139",
+    "sun_altaz": [
+      32.816796,
+      358.791713
+    ],
+    "target_altaz": [
+      41.750046,
+      233.60168
+    ],
+    "moon_separation": 123.983626,
+    "dusk": "2026-06-15T08:22:16Z",
+    "dawn": "2026-06-15T19:29:09Z",
+    "sun_below_10": "2026-06-15T05:51:06Z",
+    "sun_above_10": "2026-06-15T22:00:23Z"
+  },
+  {
+    "site": {
+      "name": "Kathmandu",
+      "latitude": 27.7172,
+      "longitude": 85.324,
+      "elevation_m": 1400
+    },
+    "start": "2026-12-15T06:00Z",
+    "target": "M 42",
+    "sun_altaz": [
+      38.907463,
+      175.953982
+    ],
+    "target_altaz": [
+      56.63627,
+      171.968992
+    ],
+    "moon_separation": 105.871013,
+    "dusk": "2026-12-15T12:49:15Z",
+    "dawn": "2026-12-15T23:38:41Z",
+    "sun_below_10": "2026-12-15T10:29:29Z",
+    "sun_above_10": "2026-12-16T01:58:31Z"
+  },
+  {
+    "site": {
+      "name": "Chatham",
+      "latitude": -43.95,
+      "longitude": -176.55,
+      "elevation_m": 0
+    },
+    "start": "2026-12-15T00:00Z",
+    "target": "M 42",
+    "sun_altaz": [
+      68.940121,
+      347.828752
+    ],
+    "target_altaz": [
+      51.302233,
+      354.495286
+    ],
+    "moon_separation": 108.355423,
+    "dusk": "2026-12-15T09:48:44Z",
+    "dawn": "2026-12-15T13:33:48Z",
+    "sun_below_10": "2026-12-15T06:16:09Z",
+    "sun_above_10": "2026-12-15T17:06:23Z"
+  },
+  {
+    "site": {
+      "name": "Tromso",
+      "latitude": 69.6492,
+      "longitude": 18.9553,
+      "elevation_m": 0
+    },
+    "start": "2026-03-19T11:00Z",
+    "target": "M 31",
+    "sun_altaz": [
+      19.877842,
+      182.148034
+    ],
+    "target_altaz": [
+      21.285291,
+      352.30198
+    ],
+    "moon_separation": 35.426693,
+    "dusk": "2026-03-19T20:55:49Z",
+    "dawn": "2026-03-20T00:46:19Z",
+    "sun_below_10": "2026-03-19T14:47:04Z",
+    "sun_above_10": "2026-03-20T06:53:09Z"
+  }
+]

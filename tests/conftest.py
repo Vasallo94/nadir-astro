@@ -30,7 +30,7 @@ def _reset_feed_caches() -> Iterator[None]:
 
 @pytest.fixture()
 def mini_opennc(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Redirect the OpenNGC loader to the 30-row mini fixture and clear the LRU caches."""
+    """Redirect the OpenNGC loader to the mini fixture and clear the LRU caches."""
     load_opennc.cache_clear()
     _load_opennc_lowercase.cache_clear()
     monkeypatch.setattr(_loader_module, "_OPENNC_PATH", _MINI_CSV)

@@ -137,7 +137,7 @@ def test_lookup_andromeda_variants(_clear_alias_cache: None, query: str) -> None
 
 
 def test_lookup_returns_none_when_unknown(_clear_alias_cache: None) -> None:
-    assert lookup_alias("horsehead nebula") is None
+    assert lookup_alias("unknown nebula") is None
     assert lookup_alias("") is None
     assert lookup_alias("xyz_unknown") is None
 
@@ -171,15 +171,19 @@ def test_all_member_ids_resolve_in_opennc(
 
 
 def test_load_aliases_returns_all_entries(_clear_alias_cache: None) -> None:
-    """The TOML file must contain exactly 9 entries (6 singular + 3 group)."""
+    """Every indexed synonym resolves back to the same entry."""
     aliases = load_aliases()
-    assert len(aliases) == 9
+    for entry in aliases.values():
+        for synonym in entry.synonyms:
+            assert lookup_alias(synonym) == entry
 
 
 def test_load_aliases_keyed_by_section_name(_clear_alias_cache: None) -> None:
     """Keys in the returned dict match the TOML section names."""
     aliases = load_aliases()
     expected_keys = {
+        "horsehead", "rosette_cluster", "rosette", "california", "flame",
+        "christmas_tree", "pleiades", "orion_nebula",
         "andromeda",
         "pinwheel",
         "sombrero",

@@ -71,6 +71,9 @@ class TestResolvePlaceFallbacks:
             loc = await resolve_place("Mahón")
         assert loc.elevation_m == 0.0
         assert any("elevation" in rec.message for rec in caplog.records)
+        assert loc.name not in caplog.text
+        assert f"{lat:.4f}" not in caplog.text
+        assert f"{lon:.4f}" not in caplog.text
 
     async def test_nominatim_failure_propagates(
         self, httpx_mock: HTTPXMock

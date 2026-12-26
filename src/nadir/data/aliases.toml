@@ -10,6 +10,7 @@
 # ---------------------------------------------------------------------------
 
 [andromeda]
+synonyms = ["Galaxia de Andrómeda", "Andrómeda"]
 display_name = "Andromeda Galaxy"
 members = ["NGC 224"]
 
@@ -28,6 +29,46 @@ members = ["NGC 5194"]
 [ring_nebula]
 display_name = "Ring Nebula"
 members = ["NGC 6720"]
+
+[horsehead]
+display_name = "Horsehead Nebula"
+synonyms = ["Cabeza de Caballo", "Nebulosa Cabeza de Caballo", "Barnard 33", "Barnard33"]
+members = ["B 33"]
+
+[rosette_cluster]
+display_name = "Rosette Cluster"
+synonyms = ["Cúmulo de la Roseta"]
+members = ["NGC 2244"]
+
+[rosette]
+display_name = "Rosette Nebula"
+synonyms = ["Roseta", "Nebulosa de la Roseta"]
+members = ["NGC 2237"]
+
+[california]
+display_name = "California Nebula"
+synonyms = ["Nebulosa California", "Nebulosa de California"]
+members = ["NGC 1499"]
+
+[flame]
+display_name = "Flame Nebula"
+synonyms = ["Nebulosa de la Llama"]
+members = ["NGC 2024"]
+
+[christmas_tree]
+display_name = "Christmas Tree Cluster"
+synonyms = ["Árbol de Navidad", "Cúmulo Árbol de Navidad"]
+members = ["NGC 2264"]
+
+[pleiades]
+display_name = "Pleiades"
+synonyms = ["Pléyades", "Las Pléyades"]
+members = ["M 45"]
+
+[orion_nebula]
+display_name = "Orion Nebula"
+synonyms = ["Nebulosa de Orión"]
+members = ["NGC 1976"]
 
 [eagle_nebula]
 display_name = "Eagle Nebula"

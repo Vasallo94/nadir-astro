@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from nadir.core.imaging import compute_fov
 from nadir.core.schemas import Equipment, Location
 from nadir.profile import store
 from nadir.profile.resolve import (
@@ -63,6 +64,29 @@ def _seed_basic_catalog() -> None:
 
 
 class TestResolveLocation:
+    @pytest.mark.parametrize(("explicit", "expected"), [(None, 42), ("teruel", None)])
+    def test_setup_horizon_precedes_global_location(
+        self, explicit: str | None, expected: int | None,
+    ) -> None:
+        _seed_basic_catalog()
+        store.save_location(LocationEntry(
+            name="Garden", slug="garden", latitude=40, longitude=0, elevation_m=20,
+            horizon_obstruction_deg=42, created_at=NOW,
+        ))
+        store.save_setup(SetupEntry(
+            name="Garden setup", slug="garden-kit", mode="visual",
+            telescope="newton-1200", eyepiece="ethos-21", default_location="garden",
+            created_at=NOW,
+        ))
+        store.save_profile(ProfileMeta(
+            default_location="teruel", default_visual_setup="garden-kit",
+        ))
+        site, _ = resolve_observation_context(
+            location=explicit, setup=None, telescope=None, camera=None, eyepiece=None,
+            barlow=None, reducer=None, filters=None, required_mode="visual",
+        )
+        assert site.horizon_obstruction_deg == expected
+
     def test_dict_passes_through(self) -> None:
         _seed_basic_catalog()
         loc, _ = resolve_observation_context(
@@ -121,7 +145,8 @@ class TestResolveLocation:
                 required_mode="imaging",
             )
         msg = str(exc.value)
-        assert "ghost" in msg
+        assert "ghost" not in msg
+        assert "LOCATION_NOT_SAVED" in msg
         assert "register_missing" in msg
 
     def test_dict_missing_lat_lon_errors(self) -> None:
@@ -161,10 +186,40 @@ class TestResolveEquipmentFromSetup:
             barlow=None, reducer=None, filters=None,
             required_mode="visual",
         )
-        # In visual mode the sensor fields are derived from the eyepiece:
-        # we expose AFOV via Equipment.sensor_width/height_mm computed against focal.
-        # Implementation detail covered in Step 9.3 — assert the obvious eq.focal:
-        assert eq.focal_length_mm == 1200
+        field, _ = compute_fov(
+            eq.effective_focal_mm, eq.sensor_width_mm, eq.sensor_height_mm
+        )
+        assert field == pytest.approx(1.75)  # 100 degrees at 1200 / 21 magnification
+
+    @pytest.mark.parametrize("visual", [True, False])
+    def test_mixed_setup_uses_component_for_mode(self, visual: bool) -> None:
+        _seed_basic_catalog()
+        setup = SetupEntry(
+            slug="mixed", name="Mixed equipment", mode="visual" if visual else "imaging",
+            telescope="newton-1200", camera="asi533", eyepiece="ethos-21", created_at=NOW,
+        )
+        store.save_setup(setup)
+        _, eq = resolve_observation_context(
+            location="teruel", setup="mixed", telescope=None, camera=None,
+            eyepiece=None, barlow=None, reducer=None, filters=None, required_mode=setup.mode,
+        )
+        if visual:
+            assert eq.camera == "Ethos 21"
+        else:
+            assert eq.camera == "ASI533"
+            assert eq.pixel_um == 3.76
+
+    def test_visual_override_recomputes_field(self) -> None:
+        _seed_basic_catalog()
+        _, eq = resolve_observation_context(
+            location="teruel", setup="vis-newton-ethos",
+            telescope={"focal_mm": 800, "aperture_mm": 100}, camera=None,
+            eyepiece=None, barlow=2, reducer=None, filters=None, required_mode="visual",
+        )
+        field, _ = compute_fov(
+            eq.effective_focal_mm, eq.sensor_width_mm, eq.sensor_height_mm
+        )
+        assert field == pytest.approx(1.3125)
 
 
 class TestResolveOverrides:

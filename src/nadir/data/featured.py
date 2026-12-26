@@ -4,7 +4,7 @@ Loads ``featured.toml`` (bundled with the package) on first call and caches
 the result for the process lifetime.  Exposes helpers to retrieve the list of
 canonical IDs for a given season.
 
-Season definitions (northern hemisphere, v0)
+Season definitions (calendar months)
 --------------------------------------------
 * **spring** -- March / April / May, RA ~10h-14h.
   Ursa Major galaxies, Virgo cluster, Leo, Coma, Canes Venatici.
@@ -15,8 +15,8 @@ Season definitions (northern hemisphere, v0)
 * **winter** -- December / January / February, RA ~04h-08h.
   Orion, Taurus, Auriga, Gemini, Monoceros, Canis Major.
 
-Note: southern-hemisphere observers should swap spring↔autumn and
-summer↔winter.  A hemisphere-aware variant is deferred to a later sprint.
+The names are calendar labels. Use the same month group in both hemispheres.
+Actual visibility must be checked at the site.
 
 Usage
 -----

@@ -19,13 +19,14 @@ def _json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_versions_match_the_package() -> None:
+def test_plugin_versions_agree() -> None:
+    # The plugin can trail the package: its lock needs files already on PyPI.
+    version = _json(PLUGIN / "plugin.json")["version"]
     project = tomllib.loads((PLUGIN / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert _json(PLUGIN / "plugin.json")["version"] == __version__
     for client in (".claude-plugin", ".antigravity-plugin"):
-        assert _json(PLUGIN / client / "plugin.json")["version"] == __version__
-    assert project["version"] == __version__
-    assert project["dependencies"] == [f"nadir-astro=={__version__}"]
+        assert _json(PLUGIN / client / "plugin.json")["version"] == version
+    assert project["version"] == version
+    assert project["dependencies"] == [f"nadir-astro=={version}"]
 
 
 def test_plugin_lock_pins_the_tested_versions() -> None:
@@ -34,10 +35,9 @@ def test_plugin_lock_pins_the_tested_versions() -> None:
         return {package["name"]: package["version"] for package in packages}
 
     plugin = versions(PLUGIN / "uv.lock")
-    assert plugin["nadir-astro"] == __version__
-    assert plugin.items() - {("nadir-astro-plugin", __version__)} <= versions(
-        ROOT / "uv.lock"
-    ).items()
+    own = {plugin.pop("nadir-astro"), plugin.pop("nadir-astro-plugin")}
+    assert own == {_json(PLUGIN / "plugin.json")["version"]}
+    assert plugin.items() <= versions(ROOT / "uv.lock").items()
 
 
 def test_registry_entry_matches_the_release() -> None:

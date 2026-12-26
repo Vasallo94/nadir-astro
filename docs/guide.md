@@ -8,7 +8,7 @@ Other ways to install, client setup, detailed use and privacy.
 
 ### Experimental standalone extension
 
-On Apple Silicon Macs, import `nadir-astro-0.0.1-darwin-arm64-pyinstaller.mcpb`
+On Apple Silicon Macs, import `nadir-astro-0.0.2-darwin-arm64-pyinstaller.mcpb`
 in a client that accepts binary MCPB extensions. Review permissions and ask
 Nadir to resolve M 31. Expect NGC 224. Python, scientific libraries and catalog
 data are bundled. No uv, Nadir account or hosted server is required.
@@ -24,7 +24,7 @@ and test report as a temporary Actions artifact.
 ### Experimental desktop extension with uv
 
 If your client can import MCPB files and run [uv](https://github.com/astral-sh/uv),
-import `nadir-astro-0.0.1.mcpb` and review its permissions. No Nadir account,
+import `nadir-astro-0.0.2.mcpb` and review its permissions. No Nadir account,
 server URL or JSON editing is needed. The first launch needs network access
 for Python 3.12 and missing dependencies, plus a writable extension directory.
 Ask Nadir to resolve M 31 and expect NGC 224.

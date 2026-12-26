@@ -7,6 +7,8 @@ work block, then tighten process and release tags as the project matures.
 
 ## Unreleased
 
+## 0.0.2 · 2026-12-26
+
 - Night planning and observability now answer in the UTC offset of `start` instead
   of UTC, so local plans no longer need converting by hand (issue 11).
 - Added contributing and security guides, issue and PR templates, and Dependabot.

@@ -37,7 +37,7 @@ what the user mentioned. Save only if they agree.
 - Picture framing with a camera: nadir_compose_frame
 - Solar activity now: nadir_get_sun_now. Eclipses: nadir_eclipse_circumstances
 
-Some popular names are missing, mostly southern ones. Retry with the NGC number.
+Some popular names are missing. Retry with the NGC number.
 Give times in the user's local time and explain catalog names in plain words.
 Say when a forecast is missing. Never present it as clear or bad weather.
 """

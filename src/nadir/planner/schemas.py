@@ -306,7 +306,9 @@ class ObservingField(BaseModel):
     width_deg: float
     height_deg: float
     magnification: float | None
-    catalog_major_deg: float | None
+    catalog_major_deg: float | None = Field(
+        description="Longest catalog dimension, or the Sun's apparent diameter on the date."
+    )
     rotation_fit: RotationFit | None = None
     fits_entire_target: bool | None = Field(
         description="Null for unknown size or when camera rotation could change the verdict."

@@ -19,6 +19,7 @@ from math import hypot
 from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_body, get_sun
 from astropy.time import Time
 
+from nadir.core.ephemeris.positions import compute_target_position
 from nadir.core.framing.rotation import optimal_rotation
 from nadir.core.horizon import horizon_at
 from nadir.core.imaging import compute_fov
@@ -43,14 +44,18 @@ from nadir.planner.schemas import (
 _SAMPLE_MINUTES = 5
 
 
-def _observing_field(equipment: Equipment, target: DeepSkyTarget) -> ObservingField:
+def _observing_field(
+    equipment: Equipment,
+    major: float | None,
+    minor: float | None,
+    position_angle_deg: float | None,
+) -> ObservingField:
     focal = equipment.effective_focal_mm
     width, height = compute_fov(focal, equipment.sensor_width_mm, equipment.sensor_height_mm)
     ocular = equipment.eyepiece_focal_mm
-    major = target.angular_size_major_arcmin
     diameter = major / 60 if major is not None else None
     rotation = None if ocular else optimal_rotation(
-        width, height, major, target.angular_size_minor_arcmin, target.position_angle_deg
+        width, height, major, minor, position_angle_deg
     )
     fits = None
     if diameter is not None:
@@ -156,9 +161,20 @@ def compute_target_observability(
     field = None
     fit_score: float | None = None
     fit_label: FramingLabel | None = None
-    if equipment is not None and isinstance(target, DeepSkyTarget):
-        field = _observing_field(equipment, target)
-        fit_score, fit_label = _framing_fit(target, equipment)
+    if equipment is not None and not isinstance(target, TargetGroup):
+        extent: tuple[float | None, float | None, float | None]
+        if isinstance(target, SolarTarget):
+            disk = compute_target_position(
+                target, location, culmination.when
+            ).angular_diameter_arcmin
+            extent = disk, disk, None
+        else:
+            extent = (
+                target.angular_size_major_arcmin, target.angular_size_minor_arcmin,
+                target.position_angle_deg,
+            )
+        field = _observing_field(equipment, *extent)
+        fit_score, fit_label = _framing_fit(equipment, *extent)
 
     rating: NightRating = _rate(max_alt, minutes_above, moon_sep_deg if moon_visible else None)
     if not intervals or peak_blocked:

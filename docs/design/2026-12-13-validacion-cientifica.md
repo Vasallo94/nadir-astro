@@ -174,15 +174,43 @@ El último retoque de textos (planetas y Luna no disponibles, revisión de
 
 Quedan problemas de cálculo o catálogo que los textos solo advierten:
 
-- El ranking antepone altura a encuadre. Con 135 mm, M 42 (`excellent`) queda
-  sexta tras objetos de 5′ a 12′ (`too_wide`) y fuera del plan. Los objetos sin
-  tamaño conocido reciben una nota de encuadre neutra y pueden superarla.
-- NGC 3372 (Carina) no figura entre los destacados. Faltan los nombres de Carina,
-  Tarántula y las Nubes de Magallanes.
-- La observabilidad del Sol devuelve `field_of_view` nulo aunque haya ocular.
 - No hay previsión diurna para el Sol ni hora de salida de la Luna.
 - La adquisición aconseja refrigeración y ganancia a quien usa una réflex y no
   tiene en cuenta la montura. Casi todas las horas se devuelven solo en UTC.
+
+## Encuadre en el ranking · 26 de diciembre
+
+El encuadre movía la nota de foto unos 13 puntos, frente a 35 de altura y 25
+de duración. Ahora mueve hasta 40. El tope sigue siendo +10, así que un
+objeto con encuadre `excellent` conserva su nota. Un objeto sin tamaño
+conocido se puntúa como un encuadre malo y lleva un aviso.
+
+Prueba con 135 mm, sensor APS-C, 8 de enero de 2027 y sin previsión:
+
+| Lugar y estilo | Posición de M 42 antes | Después |
+|---|---|---|
+| Wellington, `showpiece` | 4 | 1 |
+| Madrid, `showpiece` | Fuera de los 10 primeros | 3 |
+| Wellington, `efficient` | Fuera de los 10 primeros | 4 |
+
+En Wellington con `efficient`, nueve de los diez primeros no tenían tamaño
+conocido. Ahora encabeza la lista Carina. Los pesos son una heurística propia,
+no un modelo físico. La nota sigue sin medir lo vistoso que es un objeto: en
+Madrid con `efficient` aparecen nebulosas IC extensas y poco conocidas. En
+visual no cambia nada.
+
+## Sol con ocular y cielo austral · 26 de diciembre
+
+La observabilidad del Sol ya devuelve campo, aumentos y encuadre, con ocular o
+cámara. El diámetro se toma en el instante de mayor altura de la ventana. El 26
+de diciembre de 2026 son 32,53′. Con 400 mm y un ocular de 20 mm y 50° aparentes
+salen 20 aumentos y 2,5° de campo, y el disco cabe entero.
+
+Se añadieron nombres populares de 14 objetos australes, entre ellos la Gran
+Nube de Magallanes, que faltaba en la captura de OpenNGC. Carina, Omega Centauri, 47 Tucanae
+y otros objetos al sur de −40° figuran ahora en varias estaciones, porque desde
+el sur siguen altos durante meses. La Gran Nube mide casi 11° en el catálogo y
+no cabe con 135 mm en APS-C.
 
 ## Límites
 
@@ -190,7 +218,7 @@ El máximo de observabilidad se muestrea cada cinco minutos y sus intervalos
 de altura pueden incluir luz diurna. Para tiempo útil en oscuridad se consulta
 el ranking. Las etiquetas estacionales del catálogo se aplican por mes en
 ambos hemisferios y la visibilidad se calcula en el lugar. La selección de
-destacados sigue favoreciendo al norte. Quedan por contrastar cruces rasantes,
+destacados sigue teniendo más objetos del norte. Quedan por contrastar cruces rasantes,
 oculares reales y aplicaciones MCP de escritorio. Las pruebas no miden
 las nubes ni la probabilidad de distinguir un objeto a simple vista. El
 horizonte se aplica al centro del objeto o grupo. El encuadre y los cálculos

@@ -236,9 +236,6 @@ async def target_observability(
 
     Works by day for the Sun. Remind the user that it requires a dedicated solar
     telescope or a certified solar filter over the front of any optics.
-    For the Sun field_of_view is null: estimate the eyepiece field as afov_deg / (telescope
-    focal_mm / eyepiece focal_mm) and compare it with about 0.53 degrees, or use
-    nadir_compose_frame with a camera.
     Time is counted above min_altitude_deg (default 30). If the peak is lower,
     zero minutes and a poor rating reflect that threshold. Say so and retry with
     a lower one, for example for the winter Sun.
@@ -257,7 +254,7 @@ async def target_observability(
     Imaging: telescope (focal_mm, aperture_mm) and camera (pixel_um,
     sensor_width_mm, sensor_height_mm). Use lens focal length for focal_mm.
     Use the returned field_of_view.width_deg and height_deg directly in degrees.
-    For a single DSO, fits_entire_target tests all orientations. For cameras,
+    For the Sun or a single DSO, fits_entire_target tests all orientations. For cameras,
     rotation_fit.fits tests the full catalog ellipse at the optimal angle.
     angle_to_width_deg is relative to the object, not an absolute camera PA.
     The rating measures sky geometry, independent of weather and equipment.

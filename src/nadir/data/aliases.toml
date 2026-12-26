@@ -74,6 +74,78 @@ members = ["NGC 1976"]
 display_name = "Eagle Nebula"
 members = ["NGC 6611"]
 
+# Southern sky
+
+[carina]
+display_name = "Carina Nebula"
+synonyms = ["Nebulosa de Carina", "Eta Carinae Nebula", "Nebulosa de Eta Carinae"]
+members = ["NGC 3372"]
+
+[tarantula]
+display_name = "Tarantula Nebula"
+synonyms = ["Nebulosa de la Tarántula", "30 Doradus", "30 Dor"]
+members = ["NGC 2070"]
+
+[large_magellanic_cloud]
+display_name = "Large Magellanic Cloud"
+synonyms = ["LMC", "Gran Nube de Magallanes"]
+members = ["ESO 056-115"]
+
+[small_magellanic_cloud]
+display_name = "Small Magellanic Cloud"
+synonyms = ["SMC", "Pequeña Nube de Magallanes"]
+members = ["NGC 292"]
+
+[omega_centauri]
+display_name = "Omega Centauri"
+synonyms = ["Omega Cen"]
+members = ["NGC 5139"]
+
+[47_tucanae]
+display_name = "47 Tucanae"
+synonyms = ["47 Tuc"]
+members = ["NGC 104"]
+
+[centaurus_a]
+display_name = "Centaurus A"
+synonyms = ["Centauro A"]
+members = ["NGC 5128"]
+
+[jewel_box]
+display_name = "Jewel Box Cluster"
+synonyms = ["Joyero", "Cúmulo del Joyero", "Kappa Crucis Cluster"]
+members = ["NGC 4755"]
+
+[southern_pleiades]
+display_name = "Southern Pleiades"
+synonyms = ["Pléyades del Sur", "Theta Carinae Cluster"]
+members = ["IC 2602"]
+
+[wishing_well]
+display_name = "Wishing Well Cluster"
+synonyms = ["Cúmulo del Pozo de los Deseos"]
+members = ["NGC 3532"]
+
+[southern_ring]
+display_name = "Southern Ring Nebula"
+synonyms = ["Nebulosa del Anillo del Sur", "Eight-Burst Nebula"]
+members = ["NGC 3132"]
+
+[sculptor_galaxy]
+display_name = "Sculptor Galaxy"
+synonyms = ["Galaxia del Escultor", "Silver Coin Galaxy"]
+members = ["NGC 253"]
+
+[pencil_nebula]
+display_name = "Pencil Nebula"
+synonyms = ["Nebulosa del Lápiz"]
+members = ["NGC 2736"]
+
+[running_chicken]
+display_name = "Running Chicken Nebula"
+synonyms = ["Lambda Centauri Nebula"]
+members = ["IC 2944"]
+
 # ---------------------------------------------------------------------------
 # Group folk names (multi-member)
 # ---------------------------------------------------------------------------

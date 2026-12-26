@@ -136,7 +136,10 @@ def _score_target(
         aperture_bonus = -10.0
     fit_bonus = 0.0
     if preferences.mode == "imaging":
-        fit_bonus = visibility.framing_fit_score * 15.0 - 5.0
+        # A poor fit must outweigh altitude: a tiny object overhead is still tiny.
+        # Without a catalog size nothing supports the framing, so assume a poor fit.
+        fit = 0.25 if visibility.framing_label == "unknown" else visibility.framing_fit_score
+        fit_bonus = fit * 45.0 - 35.0
     elif equipment.eyepiece_focal_mm is not None and visibility.framing_label == "too_tight":
         fit_bonus = -10.0 * (1.0 - visibility.framing_fit_score)
     filter_adjustment = 0.0
@@ -255,6 +258,8 @@ def _build_warnings(
         warnings.append("Catalog extent exceeds the estimated eyepiece field. Try a wider field.")
     if preferences.mode == "imaging" and visibility.framing_label in {"too_wide", "too_tight"}:
         warnings.append("Current focal length is a weak framing match for this target.")
+    if preferences.mode == "imaging" and visibility.framing_label == "unknown":
+        warnings.append("Catalog size is missing, so framing with this setup is unverified.")
     if preferences.mode == "imaging":
         warnings.extend(filter_score_adjustment_for_specs(target, filter_specs)[2])
     if (

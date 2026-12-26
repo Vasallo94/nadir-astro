@@ -436,7 +436,10 @@ def _visibility(
             value += best_fraction * (values[best_index + 1] - value)
         return value
 
-    framing_score, framing_label = _framing_fit(target, equipment)
+    framing_score, framing_label = _framing_fit(
+        equipment, target.angular_size_major_arcmin, target.angular_size_minor_arcmin,
+        target.position_angle_deg,
+    )
     return TargetVisibility(
         target=target,
         best_time=best_time,
@@ -465,8 +468,13 @@ def _build_time_sequence(
     return tuple(times)
 
 
-def _framing_fit(target: DeepSkyTarget, equipment: Equipment) -> tuple[float, FramingLabel]:
-    if target.angular_size_major_arcmin is None:
+def _framing_fit(
+    equipment: Equipment,
+    major_arcmin: float | None,
+    minor_arcmin: float | None,
+    position_angle_deg: float | None,
+) -> tuple[float, FramingLabel]:
+    if major_arcmin is None:
         return 0.5, "unknown"
     fov_width_deg, fov_height_deg = compute_fov(
         equipment.effective_focal_mm,
@@ -474,14 +482,13 @@ def _framing_fit(target: DeepSkyTarget, equipment: Equipment) -> tuple[float, Fr
         equipment.sensor_height_mm,
     )
     min_fov_arcmin = min(fov_width_deg, fov_height_deg) * 60.0
-    ratio = target.angular_size_major_arcmin / min_fov_arcmin
+    ratio = major_arcmin / min_fov_arcmin
     if equipment.eyepiece_focal_mm is not None:
         if ratio > 1:
             return 1.0 / ratio, "too_tight"
         return 1.0, "tight" if ratio > 0.95 else "good"
     rotation = optimal_rotation(
-        fov_width_deg, fov_height_deg, target.angular_size_major_arcmin,
-        target.angular_size_minor_arcmin, target.position_angle_deg,
+        fov_width_deg, fov_height_deg, major_arcmin, minor_arcmin, position_angle_deg,
     )
     if rotation is not None:
         ratio = rotation.field_fraction

@@ -9,6 +9,15 @@ work block, then tighten process and release tags as the project matures.
 
 ### Added
 
+- Added a tag-triggered PyPI release workflow that uses trusted publishing.
+
+- Target observability now reports the field of view, magnification and
+  framing for the Sun, using its apparent diameter on the date.
+
+- Added popular names in English and Spanish for 14 southern objects,
+  including the Large Magellanic Cloud, now in the catalog. Main southern
+  showpieces repeat across seasons.
+
 - Added one shared plugin folder for Claude, Codex, Antigravity and Agent
   Plugins clients, with three skills and GitHub marketplace files. It cannot
   be installed until Nadir is on PyPI and the plugin lockfile is generated.
@@ -39,6 +48,10 @@ work block, then tighten process and release tags as the project matures.
   library has an independent per-setup target. Unknown total time stays null.
 
 ### Changed
+
+- Imaging rankings now weigh framing up to 40 points instead of 13, so tiny
+  objects overhead no longer beat well-framed ones. Targets without a catalog
+  size count as a poor fit and carry a warning.
 
 - Replaced `astroplan` with a local Moon illumination function. Every
   dependency now installs from a wheel.

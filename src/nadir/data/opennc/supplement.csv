@@ -1,3 +1,4 @@
 canonical_id,aliases,object_type,ra_deg,dec_deg,magnitude_v,major_arcmin,minor_arcmin,position_angle_deg,constellation
 B 33,,dark_nebula,85.245792,-2.458331,,,,,Ori
 NGC 2244,,open_cluster,97.979167,4.941667,,,,,Mon
+ESO 056-115,,galaxy,80.893750,-69.756111,0.29,646.0,550.0,170.0,Dor

@@ -136,6 +136,32 @@ async def test_equipment_and_input_offset_summary(
         assert field["fits_entire_target"] is True
 
 
+@pytest.mark.parametrize(
+    ("eyepiece_mm", "fits", "label"), [(20, True, "good"), (4, False, "too_tight")]
+)
+async def test_sun_reports_the_eyepiece_field(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    eyepiece_mm: float, fits: bool, label: str,
+) -> None:
+    monkeypatch.setenv("NADIR_PROFILE_DIR", str(tmp_path))
+    async with Client(mcp) as client:
+        response = await client.call_tool("nadir_target_observability", {
+            "location": {"latitude": 41.76, "longitude": -2.47}, "target": "Sun",
+            "start": "2026-12-26T10:00+01:00", "end": "2026-12-26T16:00+01:00",
+            "telescope": {"focal_mm": 400, "aperture_mm": 40},
+            "eyepiece": {"focal_mm": eyepiece_mm, "afov_deg": 50}, "min_altitude_deg": 10,
+        })
+    data = response.structured_content
+    assert data is not None
+    field = data["field_of_view"]
+    assert field["magnification"] == 400 / eyepiece_mm
+    assert field["width_deg"] == pytest.approx(50 * eyepiece_mm / 400)
+    # Near perihelion the disk is about 32.5 arcmin across.
+    assert field["catalog_major_deg"] * 60 == pytest.approx(32.53, abs=0.02)
+    assert field["fits_entire_target"] is fits
+    assert data["framing_label"] == label
+
+
 async def test_incomplete_equipment_keeps_sky_geometry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

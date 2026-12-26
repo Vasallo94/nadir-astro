@@ -17,7 +17,7 @@ from nadir.planner.overview import (
     compute_night_overview,
     compute_target_visibility,
 )
-from nadir.planner.schemas import SessionPreferences, TimeWindow
+from nadir.planner.schemas import RankedTarget, SessionPreferences, SessionStyle, TimeWindow
 from nadir.planner.scoring import _diminishing_score, _score_target, rank_targets
 
 
@@ -340,3 +340,48 @@ def test_camera_does_not_inherit_visual_magnitude_cut(mini_opennc: None) -> None
     visual = _candidate_targets(SessionPreferences(mode="visual"), _mahon(), lens)
     assert "NGC 3623" in {t.canonical_id for t in imaging}
     assert "NGC 3623" not in {t.canonical_id for t in visual}
+
+
+_WELLINGTON = Location(name="Wellington", latitude=-41.3, longitude=174.8, elevation_m=50.0)
+_MADRID = Location(name="Madrid", latitude=40.4, longitude=-3.7, elevation_m=650.0)
+
+
+def _rank_135mm(site: Location, start: datetime, style: SessionStyle) -> list[RankedTarget]:
+    """Full catalogue, 135 mm lens on an APS-C camera, dark January night."""
+    window = TimeWindow(start=start, end=start + timedelta(hours=11))
+    lens = Equipment(
+        telescope="135 mm lens", camera="APS-C", focal_length_mm=135, aperture_mm=48,
+        pixel_um=3.7, sensor_width_mm=22.3, sensor_height_mm=14.9,
+    )
+    grid = build_observation_grid(site, window)
+    overview = compute_night_overview(site, window, grid, forecast=None)
+    preferences = SessionPreferences(mode="imaging", session_style=style)
+    return rank_targets(site, window, lens, preferences, overview, grid).targets
+
+
+@pytest.mark.parametrize(
+    ("site", "start"),
+    [
+        (_WELLINGTON, datetime(2027, 1, 8, 8, tzinfo=UTC)),
+        (_MADRID, datetime(2027, 1, 8, 18, tzinfo=UTC)),
+    ],
+)
+def test_well_framed_orion_beats_higher_but_tiny_objects(site: Location, start: datetime) -> None:
+    ranked = _rank_135mm(site, start, "showpiece")
+    orion = next(t for t in ranked if t.target.canonical_id == "NGC 1976")
+    tiny = [t for t in ranked if t.framing_label == "too_wide"]
+    assert orion.framing_label == "excellent"
+    assert max(t.max_altitude_deg for t in tiny) > orion.max_altitude_deg + 30
+    assert all(orion.score > t.score for t in tiny)
+
+
+def test_unknown_size_never_beats_a_comparable_known_fit() -> None:
+    ranked = _rank_135mm(_WELLINGTON, datetime(2027, 1, 8, 8, tzinfo=UTC), "efficient")
+    assert all(t.framing_label in {"excellent", "good"} for t in ranked[:4])
+    unknown = next(t for t in ranked if t.framing_label == "unknown")
+    assert any("size is missing" in warning for warning in unknown.warnings)
+
+
+def test_carina_is_a_january_showpiece_in_the_south() -> None:
+    ranked = _rank_135mm(_WELLINGTON, datetime(2027, 1, 8, 8, tzinfo=UTC), "showpiece")
+    assert ranked[0].target.canonical_id == "NGC 3372"

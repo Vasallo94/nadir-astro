@@ -1,7 +1,7 @@
 # Nadir MCP · despliegue remoto
 
 Esta guía prepara el servicio portátil de ocho herramientas. Para usarlo
-en el mismo ordenador basta con [instalar Nadir](../README.md#instalación)
+en el mismo ordenador basta con [instalar Nadir](../README.es.md#instalación)
 y utilizar stdio. El servidor remoto necesita un proveedor OAuth externo y
 un dominio con HTTPS. No incluye cuentas de usuario ni emite tokens.
 

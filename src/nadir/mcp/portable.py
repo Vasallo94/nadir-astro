@@ -20,7 +20,7 @@ from nadir.mcp.contracts import (
     ResolvedTarget,
     SamplingCheckResult,
 )
-from nadir.mcp.planning import eclipse_report, ranking_page
+from nadir.mcp.planning import eclipse_report, in_offset_of, ranking_page
 from nadir.mcp.registry import _OFFLINE_READ_ONLY, INTRODUCTION
 from nadir.planner.overview import build_observation_grid, compute_night_overview
 from nadir.planner.plan import build_session_plan
@@ -70,12 +70,19 @@ def _window(start: AwareDatetime, end: AwareDatetime) -> TimeWindow:
     return window
 
 
-@portable.tool(name="nadir_get_night_overview", annotations=_OFFLINE_READ_ONLY)
-def overview(start: AwareDatetime, end: AwareDatetime, location: InlineLocation) -> NightOverview:
-    """Summarize darkness and Moon geometry for up to 24 hours, without weather."""
+@portable.tool(
+    name="nadir_get_night_overview", annotations=_OFFLINE_READ_ONLY,
+    output_schema=NightOverview.model_json_schema(),
+)
+def overview(start: AwareDatetime, end: AwareDatetime, location: InlineLocation) -> dict[str, Any]:
+    """Summarize darkness and Moon geometry for up to 24 hours, without weather.
+
+    Returned times use the UTC offset of start, so pass local time.
+    """
     window = _window(start, end)
     grid = build_observation_grid(location, window)
-    return compute_night_overview(location, window, grid, forecast=None)
+    night = compute_night_overview(location, window, grid, forecast=None)
+    return in_offset_of(start, night.model_dump(mode="json"))
 
 
 def _rank(
@@ -105,25 +112,31 @@ def rank(
 ) -> dict[str, Any]:
     """Rank targets within 24 hours. Use visual mode with eyepiece or imaging with camera.
 
+    Returned times use the UTC offset of start, so pass local time.
     Supply effective focal_mm. Results exclude weather. Use next_offset for more targets.
     """
     prefs = preferences or SessionPreferences()
     _, ranked = _rank(_window(start, end), location, telescope, camera, eyepiece, prefs)
-    return ranking_page(ranked, prefs, offset)
+    return in_offset_of(start, ranking_page(ranked, prefs, offset))
 
 
-@portable.tool(name="nadir_build_session_plan", annotations=_OFFLINE_READ_ONLY)
+@portable.tool(
+    name="nadir_build_session_plan", annotations=_OFFLINE_READ_ONLY,
+    output_schema=SessionPlan.model_json_schema(),
+)
 def plan(
     start: AwareDatetime, end: AwareDatetime, location: InlineLocation,
     telescope: InlineTelescope, camera: InlineCamera | None = None,
     eyepiece: InlineEyepiece | None = None, preferences: SessionPreferences | None = None,
-) -> SessionPlan:
+) -> dict[str, Any]:
     """Plan up to 24 hours without weather. Pass effective focal_mm and a camera for imaging
-    or an eyepiece with preferences.mode set to visual.
+    or an eyepiece with preferences.mode set to visual. Returned times use the
+    UTC offset of start, so pass local time.
     """
     prefs = preferences or SessionPreferences()
     equipment, ranked = _rank(_window(start, end), location, telescope, camera, eyepiece, prefs)
-    return build_session_plan(
+    result = build_session_plan(
         ranked.targets, ranked.overview, equipment, prefs,
         excluded_unobservable=ranked.excluded_unobservable,
     )
+    return in_offset_of(start, result.model_dump(mode="json"))

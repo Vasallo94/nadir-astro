@@ -117,7 +117,7 @@ El seeing por sí solo no modela la respuesta óptica completa.
 
 ## Horizonte local y clientes MCP
 
-Se tomó la [estimación anotada en noviembre](../feedback/USAGE_LOG.md#missing-feature-horizon-obstruction-should-be-a-profile-by-azimuth-not-one-number)
+Se tomó la estimación anotada en noviembre
 como ejemplo de un entorno con árboles y edificios. Se asignaron los cuatro
 valores a los puntos cardinales, con interpolación lineal circular. El perfil
 de prueba fue `[[0,45],[90,22],[180,38],[270,45]]`. En los tres lugares se

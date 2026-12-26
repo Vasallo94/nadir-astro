@@ -7,7 +7,7 @@ Canonical conventions for all coding agents contributing to this repo. `CLAUDE.m
 - **Code**: English (identifiers, docstrings, comments, log messages, errors).
 - **Design docs** (`docs/design/*.md`): Spanish is fine.
 - **Commit messages**: English.
-- **User-facing README**: bilingual (Spanish first, English second).
+- **User-facing README**: `README.md` in English, `README.es.md` in Spanish. Update both together.
 
 ## Quality gates
 

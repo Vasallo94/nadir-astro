@@ -156,9 +156,9 @@ async def test_hourly_conditions_across_midnight(
     weather = full["weather_summary"]
     assert compact["weather_summary"] == {**weather, "hourly": []}
     assert weather["dew_risk_windows"] == [
-        {"start": "2026-12-11T00:00:00Z", "end": "2026-12-11T01:45:00Z"}
+        {"start": "2026-12-11T01:00:00+01:00", "end": "2026-12-11T02:45:00+01:00"}
     ]
-    assert weather["hourly"][0]["start"] == "2026-12-10T20:15:00Z"
+    assert weather["hourly"][0]["start"] == "2026-12-10T21:15:00+01:00"
     assert weather["hourly"][-1]["dew_spread_c"] == pytest.approx(1.0)
     assert weather["peak_wind_250hpa_kph"] == 90
     assert weather["wind_250hpa_coverage"] == "complete"
@@ -185,7 +185,7 @@ async def test_trip_cloud_peak_and_fragmentation(
     weather = data["weather_summary"]
     assert weather["mean_cloud_cover_pct"] == 40
     assert weather["max_cloud_cover_pct"] == 85
-    assert weather["cloudiest_window"]["start"] == "2026-12-10T22:00:00Z"
+    assert weather["cloudiest_window"]["start"] == "2026-12-10T23:00:00+01:00"
     assert weather["clear_dark_minutes"] == 120
     assert weather["longest_clear_minutes"] == 60
     assert weather["quality"] == data["overall_rating"] == "fair"

@@ -1,6 +1,6 @@
 # Guía de Nadir
 
-[English](guide.md) · [Volver al README](../README.md)
+[English](guide.md) · [Volver al README](../README.es.md)
 
 Instalación alternativa, configuración de clientes, uso detallado y privacidad.
 
@@ -154,8 +154,9 @@ Para indicar un lugar sin guardarlo, usa por ejemplo
 Las coordenadas se expresan en grados decimales, con norte y este positivos.
 Indica la zona horaria en cada fecha mediante `Z` o un desplazamiento UTC.
 
-El planificador devuelve las horas en UTC. Para mostrar la hora local, convierte
-cada instante a la zona del observador, especialmente si cambia la hora esa noche.
+El planificador responde con el mismo desfase que pongas en `start`. Si esa noche
+cambia la hora, los instantes posteriores al cambio conservan el desfase inicial.
+La versión 0.0.1 responde siempre en UTC.
 
 Para una sesión visual sin perfil, pasa estos campos a `nadir_build_session_plan`
 junto con `location`, `start` y `end`.
@@ -199,7 +200,7 @@ busca un tramo de al menos 240 minutos en `longest_clear_minutes`.
 
 Se cuentan los intervalos de oscuridad astronómica con menos del 30 % de
 nubosidad prevista. Cada valor horario se aplica a la hora que empieza en
-esa marca UTC. Un hueco interrumpe el tramo. Si falta previsión para parte
+esa marca. Un hueco interrumpe el tramo. Si falta previsión para parte
 de la oscuridad, las valoraciones meteorológica y global son `unknown`.
 Sin oscuridad, la noche se califica como `poor` para cielo profundo.
 El plan mantiene los horarios astronómicos y avisa si un bloque queda
@@ -328,7 +329,7 @@ totales con el tramo recomendado alrededor del máximo de altura útil.
 
 Puedes pasar solo `latitude` y `longitude` en `location`. El máximo muestreado
 se muestra también en `culmination_at_input_offset` si los extremos tienen el
-mismo desfase UTC. Si cambia, consulta `culmination_time` en UTC.
+mismo desfase UTC. Si cambia, consulta `culmination_time`.
 Para un objeto de cielo profundo, envía el telescopio junto con la cámara o
 el ocular. Consulta el campo en grados en `field_of_view` y los aumentos en
 `magnification` para visual. Si `fits_entire_target` es `null`, faltan datos

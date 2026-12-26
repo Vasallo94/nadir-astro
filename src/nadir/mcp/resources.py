@@ -117,7 +117,7 @@ def _capabilities_markdown() -> str:
         - ``nadir_target_observability(target, start, end, [location], [include_curve])``
 
         For setup decisions, use weather_summary.clear_windows in the overview.
-        These are UTC stretches of astronomical darkness with forecast cloud
+        These are stretches of astronomical darkness with forecast cloud
         cover below 30%. Compare longest_clear_minutes with the exposure plan.
         Missing hours break a stretch and leave the night unrated. A low cloud
         forecast does not predict seeing, transparency or dew.

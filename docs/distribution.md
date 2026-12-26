@@ -53,7 +53,7 @@ cliente para estas operaciones. El catálogo OpenNGC conserva su licencia CC BY-
 Los índices para instalar desde GitHub son `.claude-plugin/marketplace.json`
 (Claude) y `.agents/plugins/marketplace.json` (Codex).
 
-El plugin arranca Nadir 0.0.1 desde PyPI con `uv run --frozen` y su propio
+El plugin arranca Nadir 0.0.2 desde PyPI con `uv run --frozen` y su propio
 `uv.lock`. Los índices se leen de `main`, así que para instalarlo desde GitHub
 hay que integrar antes la rama. Para sacar otra versión:
 

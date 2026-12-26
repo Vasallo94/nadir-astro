@@ -211,6 +211,13 @@ class TestRanking:
         names = [entry.circumstances.location.name for entry in ranked]
         assert names.index("Ponferrada") < names.index("Mallorca")
 
+    def test_duration_decides_when_the_sun_is_high(self) -> None:
+        """On 2 August 2027 Málaga's Sun is 1° higher but Ceuta gets 3 more minutes."""
+        malaga = Location(name="Málaga", latitude=36.721, longitude=-4.421, elevation_m=0)
+        ceuta = Location(name="Ceuta", latitude=35.889, longitude=-5.316, elevation_m=0)
+        ranked = rank_sites([malaga, ceuta], datetime(2027, 8, 2, tzinfo=UTC))
+        assert [r.circumstances.location.name for r in ranked] == ["Ceuta", "Málaga"]
+
     def test_totality_outranks_any_partial(self, ranked: list[SiteRanking]) -> None:
         """A 99.9% partial must never outrank a site with real totality."""
         totals = [r.rank for r in ranked if r.circumstances.is_total]

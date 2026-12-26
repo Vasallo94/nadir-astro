@@ -7,6 +7,10 @@ work block, then tighten process and release tags as the project matures.
 
 ## Unreleased
 
+- Eclipse site comparisons now put longer totality first once the Sun is at least
+  20° high. Before, a slightly higher Sun could beat minutes of totality.
+- Rewrote the README around what Nadir answers and moved the details to
+  `docs/guia.md` and `docs/guide.md`.
 - Removed the unused `agent` extra and its vulnerable dependencies; no Nadir code used it.
 - Added a plugin icon, an Antigravity manifest and an MCP Registry entry.
 

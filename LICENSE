@@ -19,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-## Third-party data
-
-Nadir bundles the **OpenNGC** catalog (~14,000 deep-sky objects) in
-`src/nadir/data/opennc/`. OpenNGC is distributed under the
-**Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA-4.0)**.
-See `src/nadir/data/LICENSE-OPENNGC.txt` for the full license text and
-attribution to the OpenNGC project (https://github.com/mattiaverga/OpenNGC).
-
-The CC-BY-SA-4.0 license applies only to the bundled data files, not to the
-Nadir source code, which is MIT-licensed.

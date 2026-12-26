@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#0a0a1a"/>
+  <ellipse cx="300.00" cy="300.00" rx="230.77" ry="90.40" fill="#dadada" opacity="0.6" transform="rotate(29.29, 300.00, 300.00)"/>
+  <rect x="81.63" y="154.10" width="436.73" height="291.81" fill="none" stroke="#ff3030" stroke-width="2"/>
+  <text x="20" y="30" fill="#ffffff" font-size="16">M 31 (NGC 224) from (40.3400, -1.1100) at 2026-10-15 22:00 UTC</text>
+  <text x="20" y="50" fill="#ffffff" font-size="14">galaxy</text>
+  <text x="20" y="70" fill="#ffffff" font-size="14">Mag: 3.4</text>
+  <text x="20" y="490" fill="#ffffff" font-size="14">FOV: 2.805 x 1.874 deg</text>
+  <text x="20" y="510" fill="#ffffff" font-size="14">Scale: 1.616 arcsec/px</text>
+  <text x="20" y="530" fill="#ffffff" font-size="14">Alt: 76.6 deg</text>
+  <text x="20" y="550" fill="#ffffff" font-size="14">Az: 79.6 deg</text>
+  <text x="20" y="570" fill="#ffffff" font-size="14">Airmass: 1.03</text>
+  <text x="20" y="590" fill="#ffffff" font-size="14">Sampling: undersampled</text>
+  <text x="20" y="90" fill="#ffffff" font-size="14">Best relative angle 29.29 deg | Sensor width PA 5.71 deg E of N</text>
+</svg>

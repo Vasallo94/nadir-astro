@@ -59,7 +59,8 @@ hay que integrar antes la rama. Para sacar otra versión:
 
 1. Sube la versión en el paquete y `server.json`. El plugin sigue con la
    anterior, porque su lock necesita los archivos ya publicados.
-2. Sube la etiqueta `vX.Y.Z`. [publish.yml](../.github/workflows/publish.yml)
+2. Comprueba en el PR que pasa el ensayo de «Publish to PyPI», que hace todo
+   menos subir los archivos. Después sube la etiqueta `vX.Y.Z`. [publish.yml](../.github/workflows/publish.yml)
    prueba, compila y publica en PyPI sin guardar ningún token. Después, en
    otro PR, sube la versión en los archivos del plugin, copia el `uv.lock` de la raíz en la carpeta del plugin y ejecuta allí
    `uv lock --no-config`. Así conserva las versiones ya probadas.

@@ -27,6 +27,18 @@ def test_versions_match_the_package() -> None:
     assert project["dependencies"] == [f"nadir-astro=={__version__}"]
 
 
+def test_plugin_lock_pins_the_tested_versions() -> None:
+    def versions(path: Path) -> dict[str, str]:
+        packages = tomllib.loads(path.read_text(encoding="utf-8"))["package"]
+        return {package["name"]: package["version"] for package in packages}
+
+    plugin = versions(PLUGIN / "uv.lock")
+    assert plugin["nadir-astro"] == __version__
+    assert plugin.items() - {("nadir-astro-plugin", __version__)} <= versions(
+        ROOT / "uv.lock"
+    ).items()
+
+
 def test_every_client_starts_the_same_server() -> None:
     commands = set()
     for name in ("mcp.json", ".mcp.json", "mcp_config.json"):

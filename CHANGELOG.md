@@ -7,6 +7,8 @@ work block, then tighten process and release tags as the project matures.
 
 ## Unreleased
 
+## 0.0.1 · 2026-12-26
+
 ### Added
 
 - Added a tag-triggered PyPI release workflow that uses trusted publishing.
@@ -19,8 +21,8 @@ work block, then tighten process and release tags as the project matures.
   showpieces repeat across seasons.
 
 - Added one shared plugin folder for Claude, Codex, Antigravity and Agent
-  Plugins clients, with three skills and GitHub marketplace files. It cannot
-  be installed until Nadir is on PyPI and the plugin lockfile is generated.
+  Plugins clients, with three skills and GitHub marketplace files. It runs
+  Nadir 0.0.1 from PyPI with a committed lockfile.
 
 - Prepared manual and version-tagged PyInstaller builds for Windows x64,
   Linux x86-64 and Intel Macs. Each job checks the extracted executable

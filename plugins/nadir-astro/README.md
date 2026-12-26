@@ -11,6 +11,20 @@ It runs on your computer: no account and no Nadir server.
 - Python 3.12 or newer.
 - Internet the first time it starts, to download its locked Python packages.
 
+## Install
+
+In Claude Code:
+
+```
+/plugin install nadir-astro --marketplace Vasallo94/nadir-astro
+```
+
+For Codex, add the marketplace, then install Nadir from the ChatGPT desktop app:
+
+```bash
+codex plugin marketplace add Vasallo94/nadir-astro
+```
+
 ## What you can ask
 
 - "What can I observe tonight from my town with binoculars?"

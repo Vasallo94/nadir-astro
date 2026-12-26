@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: uv
-    directories: ["/", "/plugins/nadir-astro"]
+    directory: / # The plugin lock is copied from this one at release time.
     schedule: {interval: monthly}
     groups:
       python: {patterns: ["*"]}

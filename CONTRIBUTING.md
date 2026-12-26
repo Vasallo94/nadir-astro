@@ -30,5 +30,5 @@ uv run pytest
 
 1. Set the version in `pyproject.toml` and `server.json`, and date the changelog.
 2. Merge, then push a `v*` tag. GitHub publishes it to PyPI.
-3. Update the plugin's pinned version and lock file.
+3. In a second pull request, move the plugin to the version now on PyPI.
 4. Run the "Publish to MCP Registry" workflow on `main`.

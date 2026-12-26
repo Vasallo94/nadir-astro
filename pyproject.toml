@@ -1,6 +1,6 @@
 [project]
 name = "nadir-astro"
-version = "0.0.1"
+version = "0.0.2"
 description = "Solar-first astronomy calculations and observing plans for MCP clients and the CLI."
 readme = "README.md"
 license = "MIT"

@@ -3,7 +3,7 @@
   "name": "io.github.Vasallo94/nadir-astro",
   "title": "Nadir Astronomy",
   "description": "Plan solar and night-sky observing for your place and equipment. Runs locally.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "repository": {
     "url": "https://github.com/Vasallo94/nadir-astro",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "nadir-astro",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

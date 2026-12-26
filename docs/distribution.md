@@ -57,10 +57,11 @@ El plugin arranca Nadir 0.0.1 desde PyPI con `uv run --frozen` y su propio
 `uv.lock`. Los índices se leen de `main`, así que para instalarlo desde GitHub
 hay que integrar antes la rama. Para sacar otra versión:
 
-1. Sube la misma versión en el paquete, el plugin y `server.json`.
+1. Sube la versión en el paquete y `server.json`. El plugin sigue con la
+   anterior, porque su lock necesita los archivos ya publicados.
 2. Sube la etiqueta `vX.Y.Z`. [publish.yml](../.github/workflows/publish.yml)
-   prueba, compila y publica en PyPI sin guardar ningún token. Después copia
-   el `uv.lock` de la raíz en la carpeta del plugin y ejecuta allí
+   prueba, compila y publica en PyPI sin guardar ningún token. Después, en
+   otro PR, sube la versión en los archivos del plugin, copia el `uv.lock` de la raíz en la carpeta del plugin y ejecuta allí
    `uv lock --no-config`. Así conserva las versiones ya probadas.
 3. Comprueba que todas las dependencias del lock tienen wheel. Claude no admite otras.
 4. Valida con `claude plugin validate plugins/nadir-astro --profile directory`

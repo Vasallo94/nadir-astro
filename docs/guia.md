@@ -41,7 +41,7 @@ uv run nadir-mcp                 # arranca el servidor MCP en stdio
 ### Extensión autónoma · experimental
 
 En un Mac con Apple Silicon y un cliente que admita extensiones MCPB binarias,
-selecciona `nadir-astro-0.0.1-darwin-arm64-pyinstaller.mcpb` en la opción de
+selecciona `nadir-astro-0.0.2-darwin-arm64-pyinstaller.mcpb` en la opción de
 importar extensiones. Revisa los permisos y pide «Resuelve M 31 con Nadir».
 La respuesta esperada es NGC 224. Python, las bibliotecas científicas y el
 catálogo van incluidos. No se necesita instalar `uv`, crear una cuenta ni
@@ -61,7 +61,7 @@ de cada extensión depende de que su trabajo de GitHub Actions termine con éxit
 
 Si tu cliente importa extensiones MCPB y puede ejecutar [`uv`](https://github.com/astral-sh/uv),
 elige **Importar extensión** o la opción equivalente y selecciona
-`nadir-astro-0.0.1.mcpb`. Revisa los permisos antes de habilitarla.
+`nadir-astro-0.0.2.mcpb`. Revisa los permisos antes de habilitarla.
 No necesitas una cuenta de Nadir, una URL ni editar JSON.
 
 El primer arranque requiere conexión para descargar Python 3.12 y las
